@@ -51,7 +51,7 @@ nav>a,.menu a{text-decoration:none}
 footer{border-top:1px solid var(--hair);padding-block:36px 40px;margin-top:75px}
 footer .brand{font-size:22px}
 footer .brand img{width:32px}
-footer nav{font-weight:560;font-size:15px}
+footer nav{font-weight:560;font-size:15px;gap:12px clamp(15px,2.5vw,36px);flex-wrap:wrap;justify-content:flex-end}
 .back{display:inline-flex;text-decoration:none;gap:7px;font-weight:680;font-size:15px;margin-bottom:21px}
 .back .ic{width:17px}
 .eyebrow{font-size:13px;letter-spacing:.095em;text-transform:uppercase;font-weight:820}
