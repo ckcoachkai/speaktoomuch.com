@@ -47,6 +47,10 @@ function setup(){
   const s=Number(val('level')),l=stages[s]
   $('.coach-cue').innerHTML=`<p class="eyebrow">Stage ${s+1}</p><h2>${l[1]}</h2><p>${l[2]}</p>`
  }
+ const params=new URL(location.href).searchParams
+ const stage=Number(params.get('stage')),seconds=Number(params.get('seconds'))
+ if(Number.isInteger(stage)&&stage>=1&&stage<=stages.length)$$('input[name=level]')[stage-1].checked=true
+ if([...$('#length').options].some(o=>Number(o.value)===seconds))$('#length').value=String(seconds)
  $$('input[name=level]').forEach(b=>b.onchange=show);show()
  $('#start').onclick=start
  $('.cancel').onclick=()=>{thisLoad++;resetSetup('Ready when you are.')}

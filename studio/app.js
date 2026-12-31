@@ -3,7 +3,10 @@ import {runRound} from '../assets/round.js'
 import {formats,plans,planBy,firstFor,assemble,wordsIn} from './plans.js'
 import {blank,content,nameOf,isOld,freshCopy,findIn,newLibrary} from './drafts.js'
 const host=$('#app'),db=newLibrary()
-let d=db.current()||blank(firstFor('toast')),p,f,page,fields,rate=130
+// A class link contains an outline identifier only. Never fill a shared
+// worksheet with the last student's work or send draft details in a URL.
+const requested=planBy(new URL(location.href).searchParams.get('outline'))
+let d=requested?blank(requested):db.current()||blank(firstFor('toast')),p,f,page,fields,rate=130
 const targetSec=()=>Math.round(Number(d.target)*60)
 const stat=(text=content(d))=>{
  const count=wordsIn(text)
@@ -24,7 +27,8 @@ function navigation(){
  <div class="step-list">${Array.from({length:p.steps.length+2},(_,i)=>`<button data-step="${i}" ${i===page?'aria-current="step"':''}><span class="step-icon">${stepNumber(i)}</span><span>${stepTitle(i)}</span><small>${i>0&&i<=p.steps.length?counter(p.steps[i-1]):''}</small></button>`).join('')}</div>
  <select id="jump" aria-label="Jump to a section">${Array.from({length:p.steps.length+2},(_,i)=>`<option value="${i}" ${page===i?'selected':''}>${i&&i<=p.steps.length?i+'. ':''}${stepTitle(i)}</option>`).join('')}</select>
  <div class="step-meta"><span id="word-count"></span><span>Target · ${time(targetSec())}</span></div>
- <div class="bottom-links">${printBtn()}${action('download-plan','Save worksheet','download','text-action')}</div></aside>`
+ <div class="bottom-links">${printBtn()}${action('download-plan','Save worksheet','download','text-action')}
+ <a class="text-action" target="_blank" rel="noopener" href="?outline=${p.id}" title="Open or share a blank copy of this structure. Your work stays in this browser.">${icon('arrow-up-right')} Blank worksheet link</a></div></aside>`
 }
 function prewrite(){
  const bank=p.format==='bank'
@@ -85,6 +89,15 @@ function render(aim=false){
 }
 
 function update(){
+ // Once writing starts, refreshing should reopen the saved work.
+ if(requested&&location.search){
+  const url=new URL(location.href)
+  if(url.searchParams.has('outline')){
+   if(d.updated)url.searchParams.delete('outline')
+   else url.searchParams.set('outline',d.plan)
+   if(url.href!==location.href)window.history.replaceState(null,'',url)
+  }
+ }
  const filled=fields.filter(k=>d.lines[k.key]?.trim()).length
  $('#count').textContent=filled+' / '+fields.length+' lines'
  $('.step-progress div').style.width=100*filled/fields.length+'%'

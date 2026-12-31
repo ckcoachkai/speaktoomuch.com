@@ -20,9 +20,28 @@ export function runRound({title,seconds,prep=5,theme='',setup,tick,finish,again,
  document.body.append(box)
  const get=q=>$(q,box),stage=get('.stage'),counter=get('.count'),pause=get('.pause'),paused=get('.paused'),full=get('.full'),tm=get('time'),bar=get('.track div')
  let start=performance.now()+prep*1000,stopped=null,ticker,finished=false,started=false,closed=false,lastSecond=Infinity,ownsScreen=false
+ // A speaker may go several minutes without touching the phone. A lock
+ // belongs only to this visible, running round, even if the grant is late.
+ let screenLock=null,lockVersion=0
+ function releaseScreen(){
+   ++lockVersion
+   const held=screenLock;screenLock=null
+   if(held)held.release().catch(()=>{})
+ }
+ async function keepScreenOn(){
+   const api=window.navigator.wakeLock
+   if(!api||document.hidden||closed||finished||stopped!==null||screenLock)return
+   const version=++lockVersion
+   try{
+     const held=await api.request('screen')
+     if(version!==lockVersion||closed||finished||stopped!==null||document.hidden){await held.release();return}
+     screenLock=held
+     held.addEventListener('release',()=>{if(screenLock===held)screenLock=null},{once:true})
+   }catch{} // Unsupported power settings never block practice.
+ }
  function cleanup(){
    if(closed)return
-   closed=true;clearInterval(ticker)
+   closed=true;clearInterval(ticker);releaseScreen()
    document.removeEventListener('visibilitychange',visibility)
    document.removeEventListener('fullscreenchange',fullscreen)
    if(ownsScreen&&document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{})
@@ -35,7 +54,7 @@ export function runRound({title,seconds,prep=5,theme='',setup,tick,finish,again,
     else{ownsScreen=true;await document.documentElement.requestFullscreen()}
  }catch{ownsScreen=false;full.hidden=true}}
  function showResult(){
-   clearInterval(ticker);finished=true;pause.hidden=true;tm.hidden=true
+   clearInterval(ticker);finished=true;releaseScreen();pause.hidden=true;tm.hidden=true
    stage.className='stage result'
    stage.innerHTML=`<div class="result-in"><div class="badge">${icon('check')}</div><h2>Time’s up!</h2>${finish?.()||''}
     <div class="buttons">${again?'<button class="btn dark again">'+icon('refresh-cw')+' New round</button>':''}<button class="btn settings">Back to setup</button></div></div>`
@@ -60,10 +79,10 @@ export function runRound({title,seconds,prep=5,theme='',setup,tick,finish,again,
  function toggle(){
    if(closed||finished)return
    if(stopped===null){
-    stopped=performance.now();paused.hidden=false;stage.inert=true
+    stopped=performance.now();releaseScreen();paused.hidden=false;stage.inert=true
     pause.innerHTML=icon('play');pause.setAttribute('aria-label','Resume round');get('.resume').focus({preventScroll:true})
    }else{
-    start+=performance.now()-stopped;stopped=null;paused.hidden=true;stage.inert=false
+    start+=performance.now()-stopped;stopped=null;paused.hidden=true;stage.inert=false;keepScreenOn()
     pause.innerHTML=icon('pause');pause.setAttribute('aria-label','Pause');pause.focus({preventScroll:true});step()
    }
  }
@@ -77,6 +96,6 @@ export function runRound({title,seconds,prep=5,theme='',setup,tick,finish,again,
  document.addEventListener('visibilitychange',visibility)
  document.addEventListener('fullscreenchange',fullscreen)
  document.body.classList.add('playing');box.showModal();pause.focus({preventScroll:true})
- visibility();step();ticker=setInterval(step,60)
+ visibility();keepScreenOn();step();ticker=setInterval(step,60)
  return {pause:toggle,close:cleanup}
 }

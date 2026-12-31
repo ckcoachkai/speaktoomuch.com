@@ -76,6 +76,13 @@ async function init(){
  next=shuffleBag(await read('prompts.json'))
  app.innerHTML=`<p class="lead">Start with the picture. Tell an original story or describe what you notice in an interview.</p><div class="stage-config photos"><div id="frames"></div><div class="settings-stack">${options('mode','Practice mode',[['normal','Normal'],['vericant','Vericant-style']],'normal')}<div id="prompt" tabindex="-1"></div><div id="timing"></div>${startBtn('Start speaking')}</div></div><div class="tips" id="source-note" hidden>${icon('circle-help')}<span>Independent practice based on the <a href="https://www.vericant.com/the-vericant-interview/" target="_blank" rel="noopener">Vericant interview format</a>. The photo conversation lasts about 150 seconds for K–12 or 180 seconds for university applicants, including follow-ups. These are practice materials only.</span></div>`
  $$('input[name=mode]').forEach(b=>b.onchange=()=>{selectedSeconds=val('mode')==='vericant'?150:90;fresh()})
+ const params=new URL(location.href).searchParams
+ if(params.get('mode')==='vericant'){
+   $('input[name=mode][value=vericant]').checked=true
+   selectedSeconds=150
+ }
+ const seconds=Number(params.get('seconds'))
+ if([60,90,120,180].includes(seconds))selectedSeconds=seconds
  fresh()
 }
 init().catch(()=>retry())
