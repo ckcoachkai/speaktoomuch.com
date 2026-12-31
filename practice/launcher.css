@@ -1,0 +1,43 @@
+#practice-games{margin-top:62px;scroll-margin-top:24px}
+#practice-games .games-intro{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:23px}
+#practice-games h2{font-size:clamp(29px,2.85vw,40px)}
+#practice-games .games-intro p{margin-top:9px;font-size:17px;max-width:46em;text-wrap:pretty;color:#393938}
+#practice-games .games-intro .btn{white-space:nowrap;flex:none}
+#practice-games .stm-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+#practice-games .stm-game{display:grid;grid-column:auto;align-items:center;grid-template-columns:105px minmax(0,1fr) 23px;gap:19px;border:var(--line);padding:13px 18px 13px 13px;border-radius:21px;background:#fff;min-width:0}
+#practice-games .stm-game img{width:100%;height:auto;border-radius:13px;display:block}
+#practice-games .stm-game h3{font-size:clamp(21px,2vw,26px)}
+#practice-games .stm-game p{font-size:16px;line-height:1.4;letter-spacing:-.01em;margin-top:6px;max-width:35ch;color:#444}
+#practice-games .stm-game .ic{width:23px;height:23px;stroke-width:2.2}
+.page-home .hero .stm-jump{font-weight:670;text-decoration-color:#dfb901;text-decoration-thickness:2px;text-underline-offset:3px}
+.page-home .hero .stm-jump:hover{text-decoration-color:currentColor}
+@media(max-width:1050px){
+ .page-home .mast nav{gap:clamp(11px,2.1vw,23px)}
+ #practice-games .stm-game{grid-template-columns:85px minmax(0,1fr) 19px;gap:13px;padding:13px}
+ #practice-games .stm-game p{font-size:15px}
+}
+@media(min-width:761px) and (max-width:920px){
+ .page-home .mast nav{gap:13px;font-size:15px}
+ .page-home .mast .btn{font-size:14px;padding-inline:12px;gap:5px}
+ .page-home .mast .brand{font-size:21px;gap:7px}
+ .page-home .mast .brand img{width:37px}
+}
+@media(max-width:830px){
+ #practice-games .stm-catalog{gap:13px}
+ #practice-games .stm-game{grid-template-columns:75px minmax(0,1fr);gap:12px}
+ #practice-games .stm-game .ic{display:none}
+}
+@media(max-width:700px){
+ #practice-games{margin-top:43px}
+ #practice-games .games-intro{align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+ #practice-games .games-intro p{font-size:16px}
+ #practice-games .stm-catalog{grid-template-columns:1fr}
+ #practice-games .stm-game{grid-template-columns:min(22vw,94px) minmax(0,1fr) 18px;gap:15px}
+ #practice-games .stm-game .ic{display:block;width:20px;height:20px}
+ #practice-games .stm-game p{font-size:15.5px}
+}
+@media(max-width:415px){
+ #practice-games .stm-game{grid-template-columns:23vw minmax(0,1fr);gap:13px;padding:11px}
+ #practice-games .stm-game .ic{display:none}
+ #practice-games .stm-game p{font-size:15px}
+}

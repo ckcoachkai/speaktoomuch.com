@@ -1,0 +1,31 @@
+{
+  "name": "Read the Room",
+  "short_name": "Read the Room",
+  "id": "/practice/read-the-room/",
+  "scope": "/practice/read-the-room/",
+  "start_url": "/practice/read-the-room/",
+  "display": "standalone",
+  "background_color": "#faf9f5",
+  "theme_color": "#faf9f5",
+  "description": "Choose what to say next in a tricky conversation. Make two choices, see how the other person reacts, then try your own words.",
+  "icons": [
+    {
+      "src": "/practice/art/room192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/room512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

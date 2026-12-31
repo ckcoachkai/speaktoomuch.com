@@ -1,0 +1,31 @@
+{
+  "name": "Take the Chair",
+  "short_name": "Take the Chair",
+  "id": "/practice/take-the-chair/",
+  "scope": "/practice/take-the-chair/",
+  "start_url": "/practice/take-the-chair/",
+  "display": "standalone",
+  "background_color": "#faf9f5",
+  "theme_color": "#faf9f5",
+  "description": "Give three people the floor and close with a clear decision. Use four turns to find a constraint, a solution and a volunteer. Close with a decision, owner and deadline.",
+  "icons": [
+    {
+      "src": "/practice/art/chair192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/chair512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

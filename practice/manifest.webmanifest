@@ -1,0 +1,77 @@
+{
+  "name": "Speak Too Much",
+  "short_name": "Speak Too Much",
+  "id": "/practice/",
+  "scope": "/practice/",
+  "start_url": "/practice/",
+  "display": "standalone",
+  "background_color": "#faf9f5",
+  "theme_color": "#faf9f5",
+  "description": "Practice public speaking, debate, listening and clear communication with quick, free English and Chinese games. No sign-up.",
+  "icons": [
+    {
+      "src": "/practice/art/icon192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/icon512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ],
+  "shortcuts": [
+    {
+      "name": "On the Spot",
+      "url": "/practice/on-the-spot/",
+      "icons": [
+        {
+          "src": "/practice/art/spot192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Counterpoint",
+      "url": "/practice/counterpoint/",
+      "icons": [
+        {
+          "src": "/practice/art/counter192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Read the Room",
+      "url": "/practice/read-the-room/",
+      "icons": [
+        {
+          "src": "/practice/art/room192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Cut to It",
+      "url": "/practice/cut-to-it/",
+      "icons": [
+        {
+          "src": "/practice/art/cut192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

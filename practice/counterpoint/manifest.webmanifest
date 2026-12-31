@@ -1,0 +1,31 @@
+{
+  "name": "Counterpoint",
+  "short_name": "Counterpoint",
+  "id": "/practice/counterpoint/",
+  "scope": "/practice/counterpoint/",
+  "start_url": "/practice/counterpoint/",
+  "display": "standalone",
+  "background_color": "#faf9f5",
+  "theme_color": "#faf9f5",
+  "description": "Challenge a claim and handle the pushback. Question a claim, make your case and respond to a stronger objection.",
+  "icons": [
+    {
+      "src": "/practice/art/counter192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/counter512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}
