@@ -20,8 +20,10 @@ async function main(){
  if(photo&&/^\d+$/.test(photo))query.value=photo
  function render(){
   const q=query.value.trim().toLowerCase(),terms=q.split(/\s+/)
+  const specific=photos.some(p=>p[0]===q)
   const matches=photos.filter(([id,i,description,author])=>{
    if(theme.value!==''&&Number(theme.value)!==i)return false
+   if(specific)return id===q
    const haystack=[id,description,author,themes[i]].join(' ').toLowerCase()
    return terms.every(t=>haystack.includes(t))
   })

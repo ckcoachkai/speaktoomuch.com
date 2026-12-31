@@ -44,6 +44,18 @@ $$('input[name=kind]').forEach(el=>el.onchange=choose)
 $$('input[name=pace],input[name=howmany],input[name=chosen]').forEach(el=>el.onchange=update)
 function setAll(v){$$('input[name=chosen]').forEach(el=>el.checked=v);update()}
 $('#every').onclick=()=>setAll(true);$('#none').onclick=()=>setAll(false)
+// A video lesson can suggest one of these lines. Never hydrate user content from a link.
+const practice=new URL(location.href).searchParams.get('practice')
+const examples=new Map([['voices','I’ll be there.'],['door','Open up.'],['stress','You said it was today.'],['no','No.']])
+if(examples.has(practice)){
+ $('input[name=kind][value=custom]').checked=true
+ $('#mine').value=examples.get(practice)
+ if(practice==='no'){
+  const chosen=new Set(['Relieved','Disappointed','Happy','Scared','Angry'])
+  for(const el of $$('input[name=chosen]'))el.checked=chosen.has(el.value)
+  $('input[name=howmany][value="5"]').checked=true
+ }
+}
 choose()
 
 function start(){
