@@ -1,0 +1,6 @@
+* -text
+*.webp binary
+*.woff2 binary
+*.task binary
+*.wasm binary
+*.woff binary

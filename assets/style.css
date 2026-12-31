@@ -1,0 +1,97 @@
+@font-face{font-family:DM;src:url(fonts/dm-sans.woff2) format('woff2');font-weight:100 1000;font-display:swap}
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--ink:#121212;--gray:#555;--paper:white;--sun:#ffea00;--cream:#faf9f6;--hair:#dededb;--line:2px solid var(--ink);--radius:18px;--head:Archivo,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:white;font:17px/1.52 DM,Arial,sans-serif;-webkit-font-smoothing:antialiased;display:flex;min-height:100svh;flex-direction:column}
+main{flex:1}
+::selection{color:#111;background:var(--sun)}
+a{color:inherit;text-underline-offset:4px}
+img,svg{display:block;max-width:100%}
+h1,h2,h3,h4,p,fieldset{margin:0}
+h1,h2,h3,h4,.brand{font-family:var(--head);font-weight:810;line-height:1.07;text-wrap:balance;letter-spacing:-.045em}
+h1{font-size:clamp(42px,5vw,68px)}
+h2{font-size:clamp(29px,3.15vw,43px)}
+h3{font-size:clamp(22px,2vw,28px)}
+button,input,textarea,select{font:inherit;color:inherit}
+button,summary,label:has(input[type=radio]){cursor:pointer}
+button{padding:0;background:none;border:0;touch-action:manipulation}
+button:disabled{opacity:.52;cursor:wait}
+:focus-visible,.choices input:focus-visible+span{outline:3px solid #1458bd;outline-offset:4px}
+[hidden]{display:none!important}
+.ic{display:inline-block;vertical-align:middle;width:21px;height:21px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row,.brand,.btn,.back,.square,nav,.menu summary,.menu a{display:flex;align-items:center}
+.row,.menu a{justify-content:space-between}
+.wrap{width:min(90%,1140px);margin-inline:auto}
+.btn,.square{display:inline-flex;line-height:1.16;gap:10px;justify-content:center;font-weight:730;font-size:16px;text-decoration:none;border:var(--line);border-radius:100px;min-height:50px;padding:12px 21px;transition:background .17s,box-shadow .17s,transform .17s}
+.square{width:43px;height:43px;min-height:43px;padding:0}
+.btn.dark{color:white;background:var(--ink)}
+.btn.sun{background:var(--sun)}
+.btn.plain{border-color:transparent}
+.btn.small{min-height:42px;padding:9px 16px;font-size:15px}
+.btn:active,.square:active{transform:translateY(2px)}
+.brand{font-weight:855;font-size:clamp(22px,2.1vw,28px);text-decoration:none;gap:10px;letter-spacing:-.055em;white-space:nowrap}
+.brand img{width:43px;height:auto;transform:rotate(-7deg)}
+.skip{position:fixed;top:-100px;left:10px;z-index:100;background:white;padding:6px}
+.skip:focus{top:10px}
+header{z-index:5;position:relative;border-bottom:1px solid var(--hair)}
+.mast{height:82px}
+nav{gap:clamp(16px,3.4vw,42px);font-size:16px;font-weight:690}
+nav>a,.menu a{text-decoration:none}
+.mast .btn{min-height:44px;padding:9px 18px;font-size:15px}
+.menu{position:relative}
+.menu summary{list-style:none;gap:5px;padding:10px 0}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary svg{width:16px}
+.menu[open] summary svg{transform:rotate(180deg)}
+.menu div{position:absolute;left:-19px;top:100%;width:278px;background:white;border:var(--line);box-shadow:3px 4px 0 #111;border-radius:14px;padding:7px}
+.menu a{padding:9px 10px;gap:8px;font-size:15px;border-radius:9px}
+.menu a:last-child{border-top:1px solid var(--hair);border-radius:0}
+.menu a svg{width:18px}
+.mobile-nav,#navmobile{display:none}
+footer{border-top:1px solid var(--hair);padding-block:36px 40px;margin-top:75px}
+footer .brand{font-size:22px}
+footer .brand img{width:32px}
+footer nav{font-weight:560;font-size:15px}
+.back{display:inline-flex;text-decoration:none;gap:7px;font-weight:680;font-size:15px;margin-bottom:21px}
+.back .ic{width:17px}
+.eyebrow{font-size:13px;letter-spacing:.095em;text-transform:uppercase;font-weight:820}
+.lead{font-size:clamp(17px,1.52vw,20px);max-width:65ch;margin-top:13px;color:#393939;line-height:1.5;text-wrap:pretty}
+.fine,small{font-size:14px;font-weight:480;color:#555}
+.error{font-weight:680;font-size:18px;padding:28px 0}
+@media(hover:hover){
+ .btn:hover:not(:disabled),.square:hover:not(:disabled){background:var(--sun);color:#111;border-color:var(--ink);box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
+ .btn.plain:hover{background:#f3f3f0;border-color:transparent;box-shadow:none}
+ .menu div a:hover{background:#fff7a3}
+ nav>a:not(.btn):hover,.menu summary:hover,.back:hover{text-decoration:underline;text-underline-offset:5px}
+}
+@media(max-width:760px){
+ body{font-size:16px}.wrap{width:91%}.mast{height:67px}.mast>nav{display:none}.mobile-nav{display:inline-flex;border:0}
+ #navmobile{display:flex;flex-direction:column;gap:0;align-items:stretch;padding-bottom:12px}
+ #navmobile a{display:flex;justify-content:space-between;border-top:1px solid var(--hair);padding:12px 0}
+ .brand img{width:36px}.brand{gap:7px}
+ footer{margin-top:50px;padding-block:30px}footer .row{flex-direction:column;gap:22px}footer nav{gap:12px 20px;flex-wrap:wrap;justify-content:center}
+ .btn{min-height:46px;padding-inline:17px}.back{margin-bottom:13px}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+h1,h2,h3,h4,.brand{letter-spacing:-.032em;word-spacing:.025em}.brand{letter-spacing:-.046em;word-spacing:.05em}
+.trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.contact{display:grid;grid-template-columns:1fr 1.06fr;align-items:start;gap:7%;padding-top:48px}
+.contact h1{font-size:clamp(40px,4.6vw,68px)}
+.contact .lead{margin-top:20px;max-width:420px}
+.contact img{height:auto;max-width:70%;margin:32px 0 0 5%}
+.sign{margin-top:14px;font-weight:800;width:fit-content;background:linear-gradient(transparent 57%,var(--sun) 57% 87%,transparent 88%)}
+#leadForm,.ack{border:var(--line);border-radius:20px;padding:clamp(21px,3vw,40px)}
+#leadForm label,#leadForm>.fine{display:block;margin-bottom:18px}
+#leadForm label{font-weight:720;font-size:16px}
+#leadForm small{margin-left:5px}
+#leadForm input,#leadForm select,#leadForm textarea{margin-top:6px}
+#leadForm button{width:100%;font-size:18px}
+#leadForm .status{color:#a21915;font-size:16px}
+#leadForm .status:not(:empty){margin:10px 0}
+#leadForm #policy{font-size:13px;margin:13px 0 0}
+.ack .ic{width:42px;height:42px}.ack h2{margin:17px 0}.ack .btn{margin-top:25px}
+@media(max-width:780px){.contact{display:block;padding-top:23px;max-width:610px}.contact .lead{margin-top:14px}.contact img{display:none}.contact #app{margin-top:26px}}
+
+.skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}

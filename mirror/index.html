@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Practice a line or rehearse your speech in a private camera mirror. See how your eyes, brows and mouth move, then try one small change.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Expression Mirror · Speak Too Much</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/brand.svg">
+  <link rel="preload" as="font" href="./assets/archivo.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="./assets/dm-sans.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./mirror.css">
+  <script type="module" src="./mirror.js"></script>
+</head>
+<body data-phase="idle">
+  <header>
+    <nav class="frame" aria-label="Site">
+      <a class="brand" href="../"><img width="36" height="31" alt="" src="./assets/brand.svg">Speak Too Much</a>
+      <a class="all" href="../"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M20 12H4m7-7-7 7 7 7"/></svg> All tools</a>
+    </nav>
+  </header>
+  <main class="frame">
+    <div class="intro">
+      <h1>Expression <mark>Mirror</mark></h1>
+      <button id="help" class="quiet" aria-label="How it works"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.83Q12 12.2 12 13.5M12 17v.1"/></svg> <span>How it works</span></button>
+    </div>
+    <noscript>Turn on JavaScript to use this camera exercise.</noscript>
+    <div class="studio">
+      <section class="preview" aria-label="Camera preview">
+        <div class="stage" id="stage">
+          <div class="art" id="art" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+            <img id="diagram" alt="" src="./assets/mesh.svg">
+          </div>
+          <video id="feed" aria-label="Your mirrored camera feed" muted autoplay playsinline disablepictureinpicture hidden></video>
+          <canvas id="overlay" aria-hidden="true" hidden></canvas>
+          <div class="hud">
+            <span class="status"><i></i><span id="cameraStatus" role="status">Camera off</span></span>
+            <button type="button" role="switch" aria-checked="true" id="mesh" class="switch">Face mesh <i></i></button>
+          </div>
+          <div id="screenNote" class="screenNote" hidden>
+            <div id="spinner" class="spinner" hidden></div>
+            <div id="failure" hidden><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M2 2l20 20M15 7q0-2-2-2h-3m5 5.5V7m.1 3 6.9-4v12l-2-1M3.5 5.5Q2 6 2 7.5v9q0 2 2 2h9q2 0 2-2"/></svg></div>
+            <div id="pauseIcon" hidden><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path d="M7 5v14m10-14v14"/></svg></div>
+            <div role="status">
+              <strong id="screenTitle"></strong>
+              <p id="screenText"></p>
+            </div>
+          </div>
+          <div id="hint" class="hint" role="status" hidden></div>
+          <div id="calibration" class="calibration" hidden><div></div></div>
+        </div>
+        <div class="signals" id="signals" aria-label="Change from your neutral pose" hidden>
+          <div class="signal"><strong><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M1.5 12Q12-2.5 22.5 12 12 26.5 1.5 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg> Eyes</strong><div class="bar" aria-hidden="true"><div id="eyesBar"></div></div><small id="eyesLabel">—</small></div>
+<div class="signal"><strong><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 4h4M4 4v4m16-4h-4m4 0v4M4 20h4m-4 0v-4m16 4h-4m4 0v-4M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z"/></svg> Gaze</strong><div class="bar" aria-hidden="true"><div id="gazeBar"></div></div><small id="gazeLabel">—</small></div>
+<div class="signal"><strong><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M1 9q4-4 9 0m4 0q5-4 9 0M3 16q2.5-3 6 0m6 0q3-3 6 0"/></svg> Brows</strong><div class="bar" aria-hidden="true"><div id="browsBar"></div></div><small id="browsLabel">—</small></div>
+<div class="signal"><strong><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M1.5 12Q7 8 8.5 7.5 10.5 7 12 8.6q1.5-1.6 3.5-1.1 2 .5 7 4.5Q12 24 1.5 12Zm0 0q10 1.5 21 0"/></svg> Mouth</strong><div class="bar" aria-hidden="true"><div id="mouthBar"></div></div><small id="mouthLabel">—</small></div>
+        </div>
+      </section>
+      <section class="lesson" aria-label="Practice settings">
+        <div class="modes" role="group" aria-label="Practice mode">
+          <button id="guided" aria-pressed="true"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 8h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2v-9q0-2 2-2ZM5 4h14M7 13h10m-10 4h6"/></svg> Guided</button>
+          <button id="free" aria-pressed="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M21.5 11.3c0 5.4-4.5 9-9.5 9-1.55 0-2.8-.2-4-.7L2.5 21l1.44-5.15a9 9 0 0 1-1.44-4.6C2.5 6.2 6.8 3 12 3s9.5 3.2 9.5 8.3ZM8 11.6h.1m3.9 0h.1m3.9 0h.1"/></svg> Free speech</button>
+        </div>
+        <div id="exercise" class="exercise">
+          <div class="promptNav">
+            <div class="picker">
+              <span class="expressionFace" aria-hidden="true" id="expressionFace"></span>
+              <span id="expressionName"></span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M6 9l6 6 6-6"/></svg>
+              <select id="expression" aria-label="Choose an expression"></select>
+            </div>
+            <div class="stepper">
+              <span id="position" aria-live="polite"></span>
+              <button class="circle" id="prev" aria-label="Previous expression"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m15 5-7 7 7 7"/></svg></button>
+              <button class="circle" id="next" aria-label="Next expression"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+          </div>
+          <div class="exerciseText" aria-live="polite" aria-atomic="true">
+            <p id="scene"></p>
+            <blockquote id="line"></blockquote>
+            <p id="direction"></p>
+          </div>
+        </div>
+        <div id="speechExercise" class="exercise" hidden>
+          <h2>Your own speech</h2>
+          <p>Rehearse a story, a pitch or a few lines from your next talk. Watch for changes as you reach a key word.</p>
+          <button id="cues" class="switch" role="switch" aria-checked="true">Coaching cues <i></i></button>
+        </div>
+        <div id="feedback" class="feedback" hidden>
+          <div aria-hidden="true"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M9 5c.6 6.3 1.8 7.1 7 8-5.2.9-6.4 2-7 8-.6-6-1.8-7.1-7-8 5.2-.9 6.4-1.7 7-8ZM18 2c.3 3.2 1.1 4.6 4 5-2.9.4-3.7 1.8-4 5-.3-3.2-1.1-4.6-4-5 2.9-.4 3.7-1.8 4-5Z"/></svg></div><p id="advice" role="status"></p>
+        </div>
+        <label class="time" id="timerPanel">
+          <span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M20.2 13.6a8.2 8.2 0 1 1-16.4 0 8.2 8.2 0 1 1 16.4 0ZM12 13.6l3-3.6M9.5 2h5M18 7.5l2-2"/></svg> Timer</span>
+          <span class="timerPicker"><span id="durationText">No limit</span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M6 9l6 6 6-6"/></svg>
+            <select id="duration" aria-label="Practice timer">
+              <option value="0">No limit</option><option value="30">30 seconds</option>
+              <option value="60">1 minute</option><option value="90">90 seconds</option>
+              <option value="120">2 minutes</option><option value="180">3 minutes</option>
+              <option value="300">5 minutes</option>
+            </select>
+          </span>
+        </label>
+        <div class="time" id="clockPanel" hidden>
+          <span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M20.2 13.6a8.2 8.2 0 1 1-16.4 0 8.2 8.2 0 1 1 16.4 0ZM12 13.6l3-3.6M9.5 2h5M18 7.5l2-2"/></svg> <span id="clockLabel">Elapsed</span></span>
+          <time id="clock" role="timer">00:00</time>
+        </div>
+        <div class="actions">
+          <button class="primary" id="start" disabled><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 5.5h10q2 0 2 2v9q0 2-2 2H4q-2 0-2-2v-9q0-2 2-2ZM16 10l6-3.5v11L16 14"/></svg> <span>Start camera</span></button>
+          <button class="secondary" id="cancel" hidden><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 5l14 14M5 19 19 5"/></svg> Cancel</button>
+          <button class="secondary" id="pause" hidden><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path d="M7 5v14m10-14v14"/></svg> Pause</button>
+          <button class="primary" id="resume" hidden><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M6 4v16l14-8Z"/></svg> Resume</button>
+          <button class="primary" id="stop" hidden><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M6 5h12q1 0 1 1v12q0 1-1 1H6q-1 0-1-1V6q0-1 1-1Z"/></svg> Stop</button>
+        </div>
+      </section>
+      <div class="privacy"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2Zm1 0V7a5 5 0 1 1 10 0v3m-5 4v3"/></svg> <span>On your device only. No recording or microphone.</span></div>
+    </div>
+  </main>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="dialogTitle"><h2 id="guideTitle">How it works</h2><button class="circle" aria-label="Close instructions" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+    <ol>
+      <li><b>Choose a line or speak freely.</b> Pick an expression for a guided exercise, or use your own speech. The timer is optional.</li>
+      <li><b>Start the camera.</b> Face the light, look toward the lens and relax for two seconds. This sets your neutral pose.</li>
+      <li><b>Try the line two ways.</b> Say it naturally, then change one feature on a key word. Switch off the mesh to see how the change looks.</li>
+      <li><b>Stop to review.</b> You’ll see how long each feature differed from neutral and one thing to try next.</li>
+    </ol>
+    <p>The mesh follows 478 points on your face. The bars compare movement with your neutral pose. Gaze is an estimate of eye movement. Lighting, head turns and glasses can affect it. The mirror can’t tell how you feel.</p>
+    <p class="small">Frames stay on this device. Pause keeps the camera connected but suspends tracking. Stop or leave the page to turn it off. Nothing is saved.</p>
+    <a class="small" href="./notices.txt" target="_blank" rel="noopener">Software, model and illustration credits</a>
+  </dialog>
+  <dialog id="report" aria-labelledby="reportTitle">
+    <div class="dialogTitle"><h2 id="reportTitle">Session report</h2><button class="circle" aria-label="Close report" data-close><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+    <p id="sessionDetails"></p>
+    <p id="summary"></p>
+    <div id="stats"></div>
+    <p id="statsNote" class="small">Time away from your neutral pose. These are estimates of visible changes. Longer isn’t always better.</p>
+    <div class="try"><b>Try this next</b><p id="tip"></p></div>
+    <button class="primary" id="again"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M3 10a9 9 0 1 1 1.1 7M3 4v6h6"/></svg> Practice again</button>
+  </dialog>
+</body>
+</html>
