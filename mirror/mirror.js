@@ -474,15 +474,31 @@ var stage = $("stage");
 var duration = $("duration");
 var selector = $("expression");
 var names = ["eyes", "gaze", "brows", "mouth"];
-var statusText = { idle: t("Camera off", "摄像头已关闭"), opening: t("Starting", "正在开启"), loading: t("Camera on", "摄像头已开启"), baseline: t("Neutral pose", "校准自然表情"), active: t("Live", "练习中"), paused: t("Paused", "已暂停"), error: t("Camera off", "摄像头已关闭") };
+var statusText = { idle: t("Camera off", "摄像头已关闭"), opening: t("Starting", "正在开启"), loading: t("Camera on", "摄像头已开启"), baseline: t("Neutral pose", "校准自然表情"), active: t("Live", "练习中"), paused: t("Paused", "已暂停"), resuming: t("Resuming camera", "正在恢复摄像头"), error: t("Camera off", "摄像头已关闭") };
 var phase = "idle";
 var session = null;
 var free = false;
 var cueOn = true;
 var meshOn = true;
 let completedTake = null;
+const intro = document.querySelector(".intro-copy");
+const defaultIntro = intro.textContent;
 const ownText = () => $("ownLine").value.trim();
-const contextKey = () => free ? "free:" + ownText() : prompts[index].id;
+// Compare the same draft without retaining the speaker's text in a report.
+let ownVersion = 0;
+const contextKey = () => free ? "free:" + ownVersion : prompts[index].id;
+const syncBusy = () => window.stmBusy?.(!!session || !!ownText());
+function updateOwnLine() {
+  ownVersion++;
+  show("clearOwn", !!$("ownLine").value);
+  syncBusy();
+}
+$("ownLine").addEventListener("input", updateOwnLine);
+control("clearOwn", () => {
+  $("ownLine").value = "";
+  updateOwnLine();
+  focus("ownLine");
+});
 $("ownLine").placeholder = t("Add a line or speak freely","输入一句话，或自由发挥");
 var index = 0;
 var show = (id, visible) => $(id).hidden = !visible;
@@ -577,14 +593,15 @@ control("mesh", () => {
 duration.addEventListener("change", () => words("durationText", duration.selectedOptions[0].text));
 function setPhase(next, title = "", copy = "") {
   phase = next;
+  if (intro.textContent !== defaultIntro) intro.textContent = defaultIntro;
   document.body.dataset.phase = phase;
   const running = !!session;
   document.body.classList.toggle("running", running);
-  window.stmBusy?.(running);
+  syncBusy();
   const setup = ["opening", "baseline", "loading"].includes(phase);
   const paused = phase === "paused";
   show("art", phase === "idle");
-  show("feed", ["active", "loading", "baseline"].includes(phase));
+  show("feed", ["active", "loading", "baseline", "resuming"].includes(phase));
   show("screenNote", ["error", "opening", "paused"].includes(phase));
   show("failure", phase === "error");
   show("spinner", phase === "opening");
@@ -599,7 +616,7 @@ function setPhase(next, title = "", copy = "") {
   show("cancel", setup);
   show("pause", phase === "active");
   show("resume", paused);
-  show("stop", phase === "active" || paused);
+  show("stop", phase === "active" || paused || phase === "resuming");
   show("timerPanel", !running);
   show("clockPanel", running);
   duration.disabled = running;
@@ -629,6 +646,7 @@ function release() {
   session = null;
   stopFrames(s);
   clearTimeout(s.deadline);
+  clearTimeout(s.signalTimer);
   s.controller.abort();
   closeTracks(s.stream);
   feed.pause();
@@ -681,6 +699,21 @@ function deadline(s, ms, fn) {
 function useSession(s) {
   return session === s && !s.controller.signal.aborted;
 }
+function checkCameraSignal(s) {
+  clearTimeout(s.signalTimer);
+  const track = s.stream?.getVideoTracks()[0];
+  if (!useSession(s) || !track?.muted || !track.enabled) return;
+  // A mobile camera can briefly lose its route. Do not score frozen frames or
+  // leave an enabled camera behind an indefinite search for a face.
+  s.lastGood = null;
+  if (phase === "active" || phase === "baseline") {
+    lose(s, t("Waiting for the camera signal…", "正在等待摄像头信号…"));
+    words("cameraStatus", t("Camera interrupted", "摄像头连接中断"));
+  }
+  s.signalTimer = setTimeout(() => {
+    if (useSession(s) && track.enabled && track.muted) cameraError({ name: "AbortError" });
+  }, 2000);
+}
 async function start(previous = null) {
   if (session || document.hidden) return;
   if (!window.isSecureContext) return fail(t("Secure connection needed", "需要安全连接"), t("Open this page over HTTPS, then retry. Camera access is blocked on insecure pages.", "非安全页面无法使用摄像头。请用 HTTPS 打开本页后重试。"));
@@ -725,14 +758,19 @@ async function start(previous = null) {
     const aspect = () => stage.classList.toggle("portrait", feed.videoHeight > feed.videoWidth);
     feed.addEventListener("resize", aspect, { signal: s.controller.signal });
     feed.srcObject = stream;
+    setPhase("loading");
+    hint(t("Starting the camera…", "正在启动摄像头…"));
     await feed.play();
     if (!useSession(s)) return;
+    const signal = () => checkCameraSignal(s);
+    track.addEventListener("mute", signal, { signal: s.controller.signal });
+    track.addEventListener("unmute", signal, { signal: s.controller.signal });
+    signal();
     aspect();
   } catch (err) {
     if (useSession(s)) cameraError(err);
     return;
   }
-  setPhase("loading");
   hint(t("Loading the face model… Keep your face in view.", "正在载入面部模型…请保持面部入镜。"));
   deadline(s, 6e4, trackerError);
   try {
@@ -754,6 +792,7 @@ async function start(previous = null) {
   }
 }
 function runFrames(s) {
+  const camera = s.stream.getVideoTracks()[0];
   s.videoCallback = typeof feed.requestVideoFrameCallback === "function";
   s.lastFrame = performance.now();
   s.watchdog = setInterval(() => {
@@ -766,7 +805,7 @@ function runFrames(s) {
     s.frameId = null;
     if (!useSession(s) || phase === "paused") return;
     const now = performance.now();
-    if (feed.readyState >= 2 && feed.videoWidth && feed.currentTime !== s.lastVideoTime && now - s.lastTick >= 48) {
+    if (!camera.muted && feed.readyState >= 2 && feed.videoWidth && feed.currentTime !== s.lastVideoTime && now - s.lastTick >= 48) {
       s.lastVideoTime = feed.currentTime;
       s.lastFrame = now;
       s.lastTick = now;
@@ -864,15 +903,19 @@ function pause() {
   focus("resume");
 }
 async function resume() {
-  if (phase !== "paused") return;
+  if (phase !== "paused" || document.hidden) return;
   const s = session;
-  if (s.resuming) return;
-  s.resuming = true;
+  // Playback may stall after a system interruption. Keep Stop reachable and
+  // give up the stream if the camera cannot deliver another frame.
+  setPhase("resuming");
+  focus("stop");
+  deadline(s, 12e3, () => cameraError({ name: "NotReadableError" }));
   try {
     for (const track of s.stream.getVideoTracks()) track.enabled = true;
+    checkCameraSignal(s);
     await feed.play();
     if (!useSession(s)) return;
-    s.resuming = false;
+    clearTimeout(s.deadline);
     setPhase("active");
     runFrames(s);
     focus("pause");
@@ -930,12 +973,13 @@ control("start", () => start());
 control("manual", () => {
   if(session || document.hidden)return;
   if(phase==="error")setPhase("idle");
+  intro.textContent = defaultIntro;
   runWithoutCamera({
     t, say, free, ownLine:ownText(), limit:Number(duration.value),
     getPrompt:()=>exercises[index],
     advance:()=>{index=(index+1)%prompts.length;exercise();},
     gesture:(prompt,change)=>cues[prompt.targets[change]][1],
-    onClose:()=>focus("manual")
+    onClose:()=>{syncBusy();focus("manual")}
   });
 });
 control("cancel", cancel);
@@ -964,19 +1008,29 @@ $("report").addEventListener("close", () => {
   if(!session)focus($("report").dataset.returnTo || "start");
   delete $("report").dataset.returnTo;
 });
-function exit() {
+function interrupt() {
   if (session) {
     release();
     setPhase("idle");
+    intro.textContent = t("Camera off. Start a fresh take when you’re ready.", "摄像头已关闭。准备好后，请重新开始练习。");
   }
+}
+function exit() {
+  // A restored page may be opened by the next person sharing this device.
+  $("ownLine").value = "";
+  updateOwnLine();
+  interrupt();
+  intro.textContent = defaultIntro;
   if ($("report").open) {
     $("report").close();
     clearReport();
   }
 }
 window.addEventListener("pagehide", exit);
+window.addEventListener("stm:pause", interrupt);
+window.addEventListener("stm:interrupt", interrupt);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && session) exit();
+  if (document.hidden) interrupt();
 });
 window.addEventListener("pageshow", () => {
   if (!session) {

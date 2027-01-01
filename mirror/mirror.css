@@ -418,13 +418,28 @@ body:not(.running) .primary,body:not(.running) .secondary{min-height:50px;border
 #manual:hover{background:#f8f9ff}
 #speechExercise{overflow-wrap:anywhere}
 #ownField{display:grid;gap:6px;font-size:15px;font-weight:670}
+.ownEntry{position:relative;min-width:0}
+#clearOwn{position:absolute;inset-inline-end:1px;top:1px;display:grid;place-items:center;width:44px;height:44px;border:none;border-radius:10px;background:transparent;color:inherit;cursor:pointer}
+#clearOwn:hover,#clearOwn:focus-visible{background:#ffe000}
+#clearOwn .ico{width:19px;height:19px}
 #ownLine{width:100%;font:inherit;font-weight:450;font-size:16px;border:1px solid #81838c;border-radius:11px;min-height:46px;padding:9px 12px}
+#ownLine:not(:placeholder-shown){padding-inline-end:46px}
 #ownLine::placeholder{color:#64657a}
 #speechExercise #cues{margin-top:8px}
 #speechExercise #spokenLine{font-size:21px}
 body.running #scene{display:block;font-size:14px}
 body.running #speechExercise{display:block}
 body.running .hud .switch,.stepper .circle,.circle,.modes button,.timerPicker,.picker{min-height:44px}
+body.running .actions button,.time .timerPicker{min-height:44px}
+body.running .hud .switch{font-size:14px}
+@media(max-width:850px){
+ .intro #help,.modes button,#cues{font-size:14px}
+ .signal small{font-size:12px;line-height:1.2}
+}
+/* Keep Pause and Stop in place when a live label wraps on a narrow phone. */
+@media(max-width:370px){
+ html:lang(en) .signal small{min-height:2.4em}
+}
 .stepper .circle,.circle{width:44px}
 #firstTake{background:#f0f3ff;border-radius:12px;padding:12px 14px;margin:13px 0}
 #firstTake p{margin:3px 0 0}
@@ -510,4 +525,13 @@ body:has(.manual-room[open]){overflow:hidden}
 @media(max-width:355px){
  header nav.frame.stm-special-header:has(.stm-sound) .brand{font-size:13px;gap:3px}
  header nav.frame.stm-special-header:has(.stm-sound) .brand img{width:22px}
+}
+
+/* The privacy footer already includes the lower safe area. */
+@media screen {
+ body {
+  padding-top:env(safe-area-inset-top,0px);
+  padding-right:env(safe-area-inset-right,0px);
+  padding-left:env(safe-area-inset-left,0px);
+ }
 }

@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Try two replies and see how they land. Make two choices, see how the other person reacts, then try your own words.",
+  "description": "Choose a reply. See how they react. Respond to what changed, then rehearse the conversation in your own words.",
   "icons": [
     {
       "src": "/practice/art/room192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "情景对话选择",
+    "zh-Hans": "情景对话选择",
+    "zh-CN": "情景对话选择"
+  },
+  "short_name_localized": {
+    "zh": "情景对话选择",
+    "zh-Hans": "情景对话选择",
+    "zh-CN": "情景对话选择"
+  },
+  "description_localized": {
+    "zh": "选一句回应，看看对方怎么接话。根据对方的反应再回一句，然后用自己的话练习。",
+    "zh-Hans": "选一句回应，看看对方怎么接话。根据对方的反应再回一句，然后用自己的话练习。",
+    "zh-CN": "选一句回应，看看对方怎么接话。根据对方的反应再回一句，然后用自己的话练习。"
+  }
 }

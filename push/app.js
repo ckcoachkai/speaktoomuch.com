@@ -84,6 +84,7 @@ function setupPage(){
  id('next').querySelector('span').textContent='换一题';
  id('start').querySelector('span').textContent='开始计时';
  id('restart').lastChild.textContent=' 重新计时';
+ id('mark-undo').querySelector('span').textContent='撤销';
  document.querySelector('.grade-tip').textContent='抽题后点“提示”，就能看到思路和英文原题。';
  const options=id('options');
  for(const [name,label] of Object.entries({spin:'滚动时长',motion:'即使系统设置了减少动态效果也滚动',speed:'滚动速度',prep:'准备时间',speech:'演讲时间',auto:'自动开始计时',sound:'提示音效'})){
@@ -94,7 +95,8 @@ function setupPage(){
  const intro=[
   '抽题后，倒计时结束就开讲。点“提示”可以查看思路和英文原题。',
   '可以这样讲：“我最喜欢早晨。今天吃早饭前，我就写完了作业。这样下午就有空去玩了。”',
-  '勾选讲到的内容。可以再讲一次，也可以接受 20 秒的追问。点“收藏题目”会在本机保留一道题、用时和自评。',
+  '蓝条提示什么时候可以进入下一部分。想记录自己的节奏，就在开始举例和开始收尾时各点一次按钮。',
+  '勾选讲到的内容。可以再讲一次，也可以回答 20 秒的追问。点“收藏题目”会在本机保留一道题、总用时和自评。',
   '“简单”适合小学一至六年级。“按年级”里也有成人题。组合题库会把不同话题和情境拼成问题，点“设置”可调整时间。'
  ];
  id('intro').querySelectorAll('p').forEach((p,i)=>{p.textContent=intro[i]});
@@ -418,6 +420,7 @@ const shapes={
  whatif:'<circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3v.1"/>',
  table:'<rect x="3" y="4" width="18" height="14" rx="4"/><path d="m7 21 4-3M8 9h8m-8 4h5"/>',
  connection:'<path d="M12 21 4 13C-2 6 7-1 12 6c5-7 14 0 8 7z"/>',
+ undo:'<path d="m9 4-6 6 6 6M3 10h11a7 7 0 0 1 7 7v2"/>',
  check:'<path d="m4 12 5 5L20 6"/>'
 };
 const icon=name=>'<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+shapes[name]+'</svg>';
@@ -619,7 +622,7 @@ function reflectLevel(){
  search.placeholder=qMode?t('Search this level','搜索本级别题目'):expanded?t('Keyword or number','关键词或题号'):t('Search prompts','搜索题目');
  search.setAttribute('aria-label',qMode?t('Search all questions for '+gradeLabel(grade),'搜索'+gradeLabel(grade)+'的全部题目'):expanded?t('Search by keyword or question number','按关键词或题号搜索'):t('Search prompts','搜索题目'));
  edition.href=page(!edition2,simple?'simple':'harder');
- edition.textContent=edition2?t('Classic topics','经典题库'):t('1M topic mixer','百万组合题库');
+ edition.textContent=edition2?t('Classic topics','经典题库'):t('Mix a random topic','随机组合题目');
  edition.title=edition2?t('Classic topics','经典题库'):t('Build questions from a million combinations','从一百万种组合里抽题');
 }
 let questionLoad;
@@ -723,7 +726,7 @@ function goHome(){
  if(!ready||launchPending||changing)return;
  skipReveal();body.classList.add('home');
  topic=current=followUp=null;inReply=false;attempts=[[],[]];reset();
- for(const id of ['prompt','pinyin','equivalent','definition','subject','english','chinese','tag','tip','previous','summary'])$(id).replaceChildren();
+ for(const id of ['prompt','pinyin','equivalent','definition','subject','english','chinese','tag','tip','previous','summary','part-times'])$(id).replaceChildren();
  $('pinyin').removeAttribute('aria-label');
  $('source').removeAttribute('href');$('source').hidden=true;
  list.replaceChildren();search.value='';
@@ -873,6 +876,7 @@ function fit(){
  if(!w||!h)return;
  const contents=[...copy.children].filter(el=>!el.hidden);
  const fits=()=>contents.reduce((t,el)=>t+el.offsetHeight+parseFloat(getComputedStyle(el).marginTop),0)<=h-1
+    && copy.scrollHeight<=h+1
     && contents.every(el=>el.scrollWidth<=w+1)
     && prompt.scrollWidth<=prompt.clientWidth+1;
  if(current.pinyin){
@@ -921,6 +925,7 @@ $('help').onclick=explain;
 $('source').onclick=()=>{if(active())toggle()};
 // A take records only button choices and elapsed timer time. No microphone.
 let topic=null,followUp=null,inReply=false,attempt=null,attempts=[[],[]],finishedAt=null;
+let marks=[];
 const buttons=Array.from($('checks').children);
 const bookmarkKey='speak60.saved-topic.v1';
 const bookmarkData=()=>{
@@ -1041,6 +1046,71 @@ function makeFollowUp(card){
  return {text:t(en,zh),group:'follow',en:ZH?en:'Answer directly. Give one reason and link it to your speech.',zh:ZH?'先回答，再给一个理由，最后联系刚才的发言。':zh};
 }
 function checkLabels(){return beats[inReply?2:1]}
+// Optional manual marks. Use the speech clock so prep, hints and pauses cost no time.
+// Marks stay with this attempt in memory and never enter the saved topic.
+function renderMarks(){
+ const live=phase==='running',paused=phase==='paused',full=marks.length===2;
+ const label=checkLabels(),next=$('mark-next'),undo=$('mark-undo');
+ const times=marks.map((s,i)=>t(label[i+1]+' at '+secondsLabel(s),s+' 秒'+(inReply?['说理由','扣题']:['举例','收尾'])[i])).join(' · ');
+ $('mark-actions').hidden=phase==='done';
+ $('mark-actions').classList.toggle('marked',full&&(live||paused));
+ $('mark-tip').hidden=live||paused;
+ $('mark-tip').textContent=t('Use the blue guide or tap to track your timing.','参考蓝条把握节奏，也可以点按记录每段用时。');
+ $('mark-times').textContent=times;
+ next.hidden=(!live&&!paused)||full;
+ next.disabled=!live;
+ next.textContent=inReply?
+  (marks.length?t('Tap as you link back','回扣原题时点这里'):t('Tap as you give your reason','开始说理由时点这里')):
+  (marks.length?t('Tap as you wrap up','开始收尾时点这里'):t('Tap as you start your example','开始举例时点这里'));
+ undo.hidden=(!live&&!paused)||!marks.length;
+ if(marks.length)undo.setAttribute('aria-label',t('Undo mark at '+secondsLabel(marks.at(-1)),'撤销第 '+marks.at(-1)+' 秒的标记'));
+}
+$('mark-next').onclick=()=>{
+ if(phase!=='running'||marks.length>=2)return;
+ tick();
+ if(phase!=='running')return;
+ marks.push(Math.round((SPEECH-remaining)/1000));
+ renderMarks();
+ if(marks.length===2&&!usingPointer)$('mark-undo').focus({preventScroll:true});
+};
+$('mark-undo').onclick=()=>{
+ if(!['running','paused'].includes(phase)||!marks.length)return;
+ marks.pop();renderMarks();
+ if(!usingPointer)$(phase==='running'?'mark-next':'start').focus({preventScroll:true});
+};
+function renderPartReview(){
+ const label=checkLabels();
+ const [first,last]=attempt.marks;
+ $('part-review').hidden=first===undefined;
+ $('part-bar').hidden=last===undefined||!attempt.seconds;
+ if(first===undefined){$('part-times').textContent='';return}
+ if(last===undefined){
+  $('part-times').textContent=t(label[1]+' started at '+secondsLabel(first)+'.','第 '+first+' 秒开始'+(inReply?'说理由。':'举例。'));
+  return;
+ }
+ const parts=[first,last-first,attempt.seconds-last];
+ const bars=$('part-bar').children;
+ parts.forEach((s,i)=>bars[i].style.flexGrow=s);
+ $('part-times').textContent=parts.map((s,i)=>label[i]+' '+secondsLabel(s)).join(' · ');
+}
+function timingTip(){
+ const [first,last]=attempt.marks;
+ if(first===undefined)return '';
+ const [edge]=structure(attempt.limit,inReply),slack=Math.max(1,Math.round(edge*.25));
+ if(first>edge+slack)return inReply?
+  t('Keep your answer to one sentence. Aim to give your reason at '+secondsLabel(edge)+'.','先用一句话回答，试试在第 '+edge+' 秒开始说理由。'):
+  t('Make one point. Try starting your example at '+secondsLabel(edge)+'.','开头只说一个观点，试试在第 '+edge+' 秒开始举例。');
+ if(last===undefined)return '';
+ if(attempt.seconds-last<edge-slack)return inReply?
+  t('Leave '+secondsLabel(edge)+' to connect the answer to your speech.','留 '+edge+' 秒把回答和刚才的演讲联系起来。'):
+  t('Leave '+secondsLabel(edge)+' to say why your example matters.','留 '+edge+' 秒说说这个例子为什么重要。');
+ if(attempt.seconds<attempt.limit*.7)return '';
+ if(attempt.seconds-last>edge+slack)return inReply?
+  t('Make the link to your speech in one sentence.','用一句话把回答和演讲联系起来。'):
+  t('Give the example one more detail. Keep the ending to one sentence.','给例子再添一个细节，用一句话收尾。');
+ return inReply?t('Keep that timing. Link back with one detail from the speech.','保持这个节奏，用演讲里的一个细节扣题。'):
+  t('Keep that timing. Try a more specific example.','保持这个节奏，试试举个更具体的例子。');
+}
 function topicBrief(card){
  if(card.def)return card.def;
  if(card.text.length>45||/[?？]$/.test(card.text))return '';
@@ -1055,6 +1125,8 @@ function topicBrief(card){
 }
 function reviewTip(){
  const missed=buttons.findIndex((_,i)=>!attempt.checks[i]);
+ const timing=timingTip();
+ if(timing&&(missed<0||!attempt.checks.some(Boolean)))return timing;
  if(missed>=0){
    const reminders=inReply?[
      t('Lead with a direct answer in your first sentence.','第一句就直接回答问题。'),
@@ -1098,7 +1170,7 @@ buttons.forEach((b,i)=>{b.onclick=()=>{
 function renderReview(){
  const log=attempts[inReply?1:0];
  if(!attempt){
-   attempt={seconds:finishedAt??SPEECH/1000,limit:SPEECH/1000,checks:[false,false,false]};
+   attempt={seconds:finishedAt??SPEECH/1000,limit:SPEECH/1000,checks:[false,false,false],marks:marks.slice()};
    log.push(attempt);
  }
  const label=inReply?t('Reply ','追问 · 第 '):t('Take ','第 ');
@@ -1112,7 +1184,7 @@ function renderReview(){
  }else $('previous').textContent='';
  $('ask-review').textContent=t('Which parts did you include?','这次你讲到了哪些部分？');
  $('follow').querySelector('span').textContent=inReply?t('Retry speech','重讲原题'):t('20s follow-up','20 秒追问');
- renderChecks();syncBookmark();
+ renderPartReview();renderChecks();syncBookmark();
 }
 function updateStructure(){
  const edge=structure(SPEECH/1000,inReply)[0]*1000;
@@ -1288,6 +1360,7 @@ function state(s){
  $('restart').hidden=s!=='paused';
  $('speak-now').hidden=s!=='preparing';
  $('finish').hidden=s!=='running';
+ renderMarks();
  $('review').hidden=$('extras').hidden=s!=='done';
  if(s==='done'){
   renderReview();
@@ -1299,7 +1372,7 @@ function state(s){
  if(wasDone||s==='done')fit();
 }
 function reset(){
- attempt=null;finishedAt=null;
+ attempt=null;finishedAt=null;marks=[];
  ({SPEECH,ROUND,cues,clockReadout}=modules["timing.mjs"](inReply?{...settings,speech:20}:settings));
  clearTimeout(timer);quiet();remaining=ROUND;flip(false);state('ready');
 }
@@ -1323,6 +1396,7 @@ function begin(){
  if(!remaining)reset();
  if(phase==='help')flip(false);
  clearTimeout(timer);
+ if(document.hidden){quiet();state('paused');return}
  deadline=performance.now()+remaining;
  schedule(cues(remaining));
  state(remaining>SPEECH?'preparing':'running');
@@ -1339,9 +1413,11 @@ $('start').onclick=toggle;
 $('next').onclick=draw;
 $('restart').onclick=()=>{reset();begin()};
 document.addEventListener('visibilitychange',()=>{
-  if(active())tick();
-  if(document.hidden&&phase==='drawing'){skipReveal();if(active())toggle()}
-  if(!document.hidden&&active())unlock();
+  if(document.hidden){
+    if(phase==='drawing')skipReveal();
+    if(active())toggle();
+    quiet();
+  }
   syncWake();
 });
 function familyKeys(i){return Object.keys(groups).filter(k=>groups[k][3]===i)}

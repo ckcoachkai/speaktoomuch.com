@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Tell a short story as the cues disappear. Study three beats. Hide the notes and recover the next idea at each break.",
+  "description": "Practice three lines with fewer cues. Try a sample script or your own. Hide the middle cue and pick up where you left off.",
   "icons": [
     {
       "src": "/practice/art/recall192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "脱稿演讲",
+    "zh-Hans": "脱稿演讲",
+    "zh-CN": "脱稿演讲"
+  },
+  "short_name_localized": {
+    "zh": "脱稿演讲",
+    "zh-Hans": "脱稿演讲",
+    "zh-CN": "脱稿演讲"
+  },
+  "description_localized": {
+    "zh": "逐步收起提示，脱稿讲三句话。用示例或自己的讲稿练习。隐藏中间的提示词，从第二句接着讲。",
+    "zh-Hans": "逐步收起提示，脱稿讲三句话。用示例或自己的讲稿练习。隐藏中间的提示词，从第二句接着讲。",
+    "zh-CN": "逐步收起提示，脱稿讲三句话。用示例或自己的讲稿练习。隐藏中间的提示词，从第二句接着讲。"
+  }
 }

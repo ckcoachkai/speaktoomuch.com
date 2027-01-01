@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Roll up to six dice or draw a speaking task. Choose how many dice and roll again to draw another number.",
+  "description": "Roll up to six dice or draw a speaking task. With two or more dice, tap one to keep it and roll the others again.",
   "icons": [
     {
       "src": "/practice/art/dice192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "掷骰子",
+    "zh-Hans": "掷骰子",
+    "zh-CN": "掷骰子"
+  },
+  "short_name_localized": {
+    "zh": "掷骰子",
+    "zh-Hans": "掷骰子",
+    "zh-CN": "掷骰子"
+  },
+  "description_localized": {
+    "zh": "掷一到六颗骰子，或随机抽个话题。有多颗骰子时，轻点一颗保留点数，再重掷其余的骰子。",
+    "zh-Hans": "掷一到六颗骰子，或随机抽个话题。有多颗骰子时，轻点一颗保留点数，再重掷其余的骰子。",
+    "zh-CN": "掷一到六颗骰子，或随机抽个话题。有多颗骰子时，轻点一颗保留点数，再重掷其余的骰子。"
+  }
 }

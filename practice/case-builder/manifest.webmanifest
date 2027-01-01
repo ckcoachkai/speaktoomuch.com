@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Choose four lines to convince a judge. Read the facts, choose four lines to support a proposal and rebuild the case for another judge.",
+  "description": "Choose four lines to convince a judge. Use the facts to support a proposal. Change judges and adapt your opening.",
   "icons": [
     {
       "src": "/practice/art/case192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "搭建立论",
+    "zh-Hans": "搭建立论",
+    "zh-CN": "搭建立论"
+  },
+  "short_name_localized": {
+    "zh": "搭建立论",
+    "zh-Hans": "搭建立论",
+    "zh-CN": "搭建立论"
+  },
+  "description_localized": {
+    "zh": "选四句话说服评委。根据材料为提案辩护。换一位评委，调整开篇陈词。",
+    "zh-Hans": "选四句话说服评委。根据材料为提案辩护。换一位评委，调整开篇陈词。",
+    "zh-CN": "选四句话说服评委。根据材料为提案辩护。换一位评委，调整开篇陈词。"
+  }
 }

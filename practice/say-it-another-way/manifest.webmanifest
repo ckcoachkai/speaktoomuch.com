@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Give clues without using three banned words. Give a clue that avoids the blocked words. Check it and try another approach.",
+  "description": "Give clues without using three banned words. Let a partner guess or check your own clue. Try a different description.",
   "icons": [
     {
       "src": "/practice/art/rephrase192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "避词猜词",
+    "zh-Hans": "避词猜词",
+    "zh-CN": "避词猜词"
+  },
+  "short_name_localized": {
+    "zh": "避词猜词",
+    "zh-Hans": "避词猜词",
+    "zh-CN": "避词猜词"
+  },
+  "description_localized": {
+    "zh": "避开三个禁用词，让对方猜出答案。让搭档猜词，或自己核对线索。再换种说法试试。",
+    "zh-Hans": "避开三个禁用词，让对方猜出答案。让搭档猜词，或自己核对线索。再换种说法试试。",
+    "zh-CN": "避开三个禁用词，让对方猜出答案。让搭档猜词，或自己核对线索。再换种说法试试。"
+  }
 }

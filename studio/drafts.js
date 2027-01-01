@@ -24,7 +24,10 @@ function usable(item,key){
 }
 export function newLibrary(){
  const cache=new Map(),unsaved=new Set(),temporary=new Set()
- let offline=false,removed=new Set(),conflictId=null
+ // Compare against the exact record this editor loaded. Keep it in memory
+ // only, including across a failed save, and never add it to a draft.
+ const original=new WeakMap(),elsewhere=new WeakMap(),recovered=new WeakSet()
+ let offline=false,conflictId=null
  function getAll(){
    try{
      const existing=new Set()
@@ -32,11 +35,11 @@ export function newLibrary(){
        const key=localStorage.key(i)
        if(!key?.startsWith(prefix))continue
        try{
-        const item=JSON.parse(localStorage.getItem(key))
+        const raw=localStorage.getItem(key),item=JSON.parse(raw)
         if(!usable(item,key))continue
         item.tags??='';item.script??=null;item.base??='';item.updated??=0
         existing.add(item.id)
-        if(!unsaved.has(item.id)&&!removed.has(item.id))cache.set(item.id,item)
+        if(!unsaved.has(item.id)){original.set(item,raw);cache.set(item.id,item)}
        }catch{}
      }
      for(const id of cache.keys())if(!existing.has(id)&&!unsaved.has(id))cache.delete(id)
@@ -48,35 +51,72 @@ export function newLibrary(){
    const list=getAll()
    try{return list.find(d=>d.id===localStorage.getItem(lastKey))}catch{}
  }
+ function select(d){
+   // Opening a saved talk shouldn't look like a new edit in another tab.
+   if(unsaved.has(d.id))return d
+   if(!original.has(d)){if(hasWork(d))save(d);return d}
+   try{
+     if(localStorage.getItem(prefix+d.id)!==original.get(d)){
+       const latest=getAll().find(x=>x.id===d.id)
+       if(!latest){
+         original.delete(d);d.id=uid();recovered.add(d);inMemory(d)
+         return d
+       }
+       d=latest
+     }
+     localStorage.setItem(lastKey,d.id)
+   }catch{offline=true}
+   return d
+ }
+ function observe(event,d){
+   if(!original.has(d)||(event.key!==null&&event.key!==prefix+d.id))return false
+   try{
+     const value=localStorage.getItem(prefix+d.id)
+     if(value===original.get(d))elsewhere.delete(d)
+     else elsewhere.set(d,value===null?'deleted':'changed')
+     return true
+   }catch{return false}
+ }
+ function inMemory(d){
+   cache.set(d.id,d);unsaved.add(d.id);temporary.add(d.id)
+   return true
+ }
  function save(d,retain=false){
    if(!hasWork(d)){
      if(temporary.has(d.id)){
        temporary.delete(d.id);unsaved.delete(d.id);cache.delete(d.id)
        d.updated=0
      }
-     if(!d.updated)return
+     if(!d.updated&&!original.has(d))return
    }
-   let old=d.updated
+   d.updated=Math.max(Date.now(),d.updated+1)
    // New work stays in memory until the writer chooses Save on this device.
    // Drafts already saved in this browser keep their existing autosave behavior.
-   if(!retain&&(!old||temporary.has(d.id))){
-     d.updated=Math.max(Date.now(),old+1)
-     cache.set(d.id,d);unsaved.add(d.id);temporary.add(d.id)
-     return true
-   }
+   if(!retain&&!original.has(d)&&(!unsaved.has(d.id)||temporary.has(d.id)))return inMemory(d)
    temporary.delete(d.id)
    try{
-     const disk=JSON.parse(localStorage.getItem(prefix+d.id))
-     if(old&&!unsaved.has(d.id)&&(!disk||disk.updated!==old)){
-       d.id=uid();d.title=nameOf(d).slice(0,60)+t(' (another tab)','（另一标签页的副本）');conflictId=d.id
+     const disk=localStorage.getItem(prefix+d.id)
+     if(disk!==(original.get(d)??null)){
+       cache.delete(d.id);unsaved.delete(d.id)
+       original.delete(d);elsewhere.delete(d)
+       d.id=uid()
+       if(disk===null){
+         // A deletion elsewhere revokes autosave. Do not recreate the
+         // deleted talk on this device without an explicit choice to save.
+         recovered.add(d)
+         if(!retain)return inMemory(d)
+       }else{
+         d.title=nameOf(d).slice(0,60)+t(' (another tab)','（另一标签页的副本）')
+         conflictId=d.id
+       }
      }
-   }catch{}
-   d.updated=Math.max(Date.now(),old+1)
-   cache.set(d.id,d)
-   try{
-     localStorage.setItem(prefix+d.id,JSON.stringify(d));unsaved.delete(d.id);offline=false
+     const raw=JSON.stringify(d)
+     localStorage.setItem(prefix+d.id,raw)
+     original.set(d,raw);elsewhere.delete(d);recovered.delete(d)
+     unsaved.delete(d.id);offline=false
      try{localStorage.setItem(lastKey,d.id)}catch{}
    }catch{unsaved.add(d.id);offline=true}
+   cache.set(d.id,d)
    return !unsaved.has(d.id)
  }
  function persistAll(){
@@ -86,16 +126,24 @@ export function newLibrary(){
    }
    return !unsaved.size
  }
- function remove(id){
-   if(!temporary.has(id))try{localStorage.removeItem(prefix+id)}catch{if(!unsaved.has(id))return false}
-   cache.delete(id);removed.add(id);unsaved.delete(id);temporary.delete(id);return true
+ function remove(id,item=cache.get(id)){
+   if(!item||item.id!==id)return false
+   if(original.has(item))try{
+     const raw=localStorage.getItem(prefix+id)
+     if(raw!==null&&raw!==original.get(item))return 'changed'
+     if(raw!==null)localStorage.removeItem(prefix+id)
+   }catch{return false}
+   cache.delete(id);unsaved.delete(id);temporary.delete(id);return true
  }
  function status(d){
+   if(temporary.has(d.id)&&recovered.has(d))return t('Deleted elsewhere. Save to keep a new copy.','原稿已在别处删除。点“保存”可保留一份新副本。')
    if(temporary.has(d.id))return t('Only in this tab. Save to keep it.','仅在本页保留，点“保存”即可留在本机。')
    if(unsaved.has(d.id)||(!d.updated&&offline))return t('Unable to save. Download a copy before leaving.','无法保存，离开前请下载副本。')
+   if(elsewhere.get(d)==='deleted')return t('Deleted elsewhere. Further edits stay here until you save.','原稿已在别处删除。继续编辑后需手动保存。')
+   if(elsewhere.has(d))return t('Changed elsewhere. Further edits will create a copy.','原稿已在别处更新。继续编辑会另存为副本。')
    if(conflictId===d.id)return t('Another tab changed this draft. Saved your version as a separate copy.','另一个标签页改动了这份草稿。你的版本已另存为副本。')
-   if(d.updated)return t('Autosaved in this browser','已自动保存在本机浏览器中')
+   if(d.updated||original.has(d))return t('Autosaved in this browser','已自动保存在本机浏览器中')
    return t('Save to keep a draft in this browser.','点“保存”，把草稿留在本机浏览器中。')
  }
- return {getAll,current,save,remove,status,persistAll,isPending:id=>unsaved.has(id),pendingCount:()=>unsaved.size,needsBackup:()=>unsaved.size>0}
+ return {getAll,current,select,save,remove,status,persistAll,observe,isStale:d=>elsewhere.has(d),isPending:id=>unsaved.has(id),pendingCount:()=>unsaved.size,needsBackup:()=>unsaved.size>0}
 }

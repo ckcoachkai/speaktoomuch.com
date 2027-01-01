@@ -861,7 +861,7 @@ body:not(.home) .foot #home,body:not(.home) .foot .gear{width:44px;height:44px;m
 #panel .searchbox{min-height:44px}
 .stack .sheet{display:none}
 .stack .card{
- min-height:0;height:clamp(244px,100svh - 335px,510px);
+ min-height:0;height:clamp(210px,100svh - 384px,510px);
  border-radius:22px;border:2px solid var(--ink);box-shadow:0 3px var(--ink)
 }
 body[data-phase=done] .stack .card{height:clamp(180px,100svh - 445px,315px)}
@@ -894,6 +894,24 @@ body:not(.home) .clock-area{margin-top:clamp(14px,2.5svh,24px)}
 #pace-strip [aria-current]{color:var(--ink)}
 #pace-strip .focus-beat{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:#f0bc00;text-underline-offset:2px;color:var(--ink)}
 #pace-strip [aria-current]::before{background:var(--s60-blue)}
+#mark-actions{
+ position:relative;display:flex;align-items:center;justify-content:center;gap:6px;
+ min-height:44px;max-width:520px;margin:6px auto 0;text-align:center;font-size:.96rem;line-height:1.26
+}
+#mark-actions button{
+ min-height:44px;border:1px solid #687087;border-radius:12px;padding:5px 8px;
+ letter-spacing:0;line-height:1.2;gap:5px
+}
+#mark-actions #mark-next{flex:1;color:#143dd0;border-color:var(--s60-blue)}
+#mark-actions #mark-next:disabled{background:#f4f5f8;color:#51576a;border-color:#b0b6c5;cursor:default}
+#mark-actions #mark-undo .ico{width:17px;height:17px}
+#mark-actions button:enabled:active{background:#00e9ad;color:var(--ink)}
+#mark-tip{color:#41465a;margin:0;text-wrap:balance}
+#mark-actions:not(.marked) #mark-times{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#mark-actions.marked #mark-times{
+ display:flex;align-items:center;justify-content:center;flex:1;background:#00e9ad;
+ border-radius:12px;min-height:44px;font-weight:700;line-height:1.2;padding:4px 6px
+}
 #speak-now,#finish{
  min-height:44px;text-align:center;padding:0 12px;font-size:.96rem;
  text-decoration:underline;text-underline-offset:3px
@@ -910,6 +928,12 @@ body[data-phase=done] .clock-area{margin-top:17px}
 #review{max-width:520px;margin:auto}
 #review #summary{font:700 1.35rem/1.2 var(--headline);letter-spacing:-.025em;text-align:left;outline:none}
 #review #previous{margin-top:4px;font-size:.92rem;line-height:1.25;color:#44495a}
+#part-review{margin-top:8px;font-size:.96rem;line-height:1.28;font-weight:700}
+#part-bar{display:flex;overflow:hidden;border-radius:5px;margin-bottom:4px}
+#part-bar span{height:7px;flex:0 0 0;background:var(--s60-yellow)}
+#part-bar span+span{background:#00d599}
+#part-bar span:last-child{background:var(--s60-blue)}
+#part-times{margin:0}
 #ask-review{font:700 1rem/1.3 DM,Arial,sans-serif;margin:12px 0 7px}
 #checks button,#extras button{
  min-height:44px;padding:6px 4px;font:700 .98rem/1.2 DM,Arial,sans-serif;
@@ -931,6 +955,11 @@ body[data-phase=done] .foot{margin-top:0;border-top:1px solid #e4e5ea}
 body[data-phase=done] #status{font-size:.96rem;color:#40465a}
 html:lang(zh) :is(#tip,#ask-review,#checks button,#extras button,#summary,#previous){letter-spacing:0;line-height:1.35}
 @media(max-width:520px){
+ body[data-phase=done] #result.is-idiom .copy{top:17%;height:79%}
+ body[data-phase=done] #result.is-idiom #prompt{font-size:2.7em}
+ body[data-phase=done] #result.is-idiom #pinyin{font-size:1.12em;margin-top:.1em}
+ body[data-phase=done] #result.is-idiom #equivalent{margin-top:.39em;font-size:1.25em}
+ body[data-phase=done] #result.is-idiom #definition{font-size:1.14em;margin-top:4px;line-height:1.18}
  body:not(.home) #categories .ico:first-child{display:none}
  body:not(.home) #categories,body:not(.home) #help{padding:0 10px;gap:4px}
  body:not(.home) #level button,body:not(.home) #level #questions{padding-inline:7px;font-size:.84rem}
@@ -943,6 +972,8 @@ html:lang(zh) :is(#tip,#ask-review,#checks button,#extras button,#summary,#previ
 }
 @media(max-width:355px){
  body:not(.home) main .practice{width:calc(100% - 22px)}
+ #mark-actions,#part-review{font-size:.9rem}
+ #mark-actions button{padding-inline:5px}
  body:not(.home) .toolbar{gap:3px}
  body:not(.home) #categories,body:not(.home) #help{font-size:.83rem;min-width:44px;padding:0 7px}
  body:not(.home) #level button,body:not(.home) #level #questions{padding-inline:5px;font-size:.79rem}
@@ -960,8 +991,14 @@ html:lang(zh) :is(#tip,#ask-review,#checks button,#extras button,#summary,#previ
  body[data-phase=done] .controls{margin-top:10px}
  #ask-review{margin-top:7px}
  #tip{margin-top:8px}
- .stack .card{height:clamp(236px,100svh - 285px,400px)}
+ .stack .card{height:clamp(204px,100svh - 335px,400px)}
  body[data-phase=done] .stack .card{height:clamp(168px,100svh - 392px,283px)}
+ body[data-phase=done]:has(#part-review:not([hidden])) .stack .card:not(:has(.is-idiom)){
+  height:clamp(126px,100svh - 445px,258px)
+ }
+ body[data-phase=done] #part-review{margin-top:5px}
+ body[data-phase=done] #part-bar{height:6px;margin-bottom:3px}
+ body[data-phase=done] #tip{line-height:1.26}
 }
 @media(max-height:550px) and (orientation:landscape){
  body:not(.home) main{display:block;padding-top:max(6px,env(safe-area-inset-top))}
@@ -973,6 +1010,10 @@ html:lang(zh) :is(#tip,#ask-review,#checks button,#extras button,#summary,#previ
  body:not(.home) .foot{grid-column:2;width:100%;margin:0}
  body:not(.home) .clock-readout{font-size:clamp(2.6rem,14svh,4rem)}
  body:not(.home) #pace-strip span{font-size:.83rem}
+ #mark-actions,#part-review{font-size:.88rem}
+ #mark-actions button{padding-inline:4px}
+ #mark-actions #mark-undo{width:44px}
+ #mark-actions #mark-undo span{display:none}
  body:not(.home) .controls{margin-top:8px;gap:7px;flex-direction:row}
  body:not(.home) .controls .action{min-height:44px;font-size:.92rem}
  body:not(.home) .controls .action .ico{display:none}
@@ -987,4 +1028,16 @@ html:lang(zh) :is(#tip,#ask-review,#checks button,#extras button,#summary,#previ
 }
 @media(prefers-reduced-motion:reduce){
  #pace-strip span,#pace-strip span::before{transition:none}
+}
+
+/* The main panel already handles the top and bottom bars. */
+@media screen {
+ body {
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
+ }
+}
+@media screen and (max-width:520px){
+ .home main #level{grid-template-columns:minmax(min-content,1fr) minmax(min-content,1fr) minmax(min-content,1fr)}
+ .home main #level button{white-space:normal;line-height:1.2}
 }

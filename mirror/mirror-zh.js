@@ -68,6 +68,7 @@ const labels = {
   "No recording or microphone. Everything stays here.": "只在本机处理，不录制，不使用麦克风。",
   "Say a line naturally. Try one small change, then compare the two takes.": "先自然地说一遍，再换一个小动作，比较两遍的效果。",
   "My line (optional)": "我的台词（可选）",
+  "Clear my line": "清空我的台词",
   "Practice without a camera": "不开摄像头练习",
   "Without a camera.": "不用摄像头。",
   "Use a mirror or a partner. Compare your first take with one small change.": "对着镜子或请同伴观察。第二遍只改一个动作，比较两遍的效果。",

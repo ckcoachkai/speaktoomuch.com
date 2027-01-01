@@ -74,6 +74,8 @@
 .page-emotions #pool { float:none; margin-left:auto; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .page-emotions .settings-stack .feel-pick summary .ic:last-child { margin-left:0; }
 .page-emotions .partner-explain p { padding:1px 13px 13px; max-width:53ch; font-size:16px; line-height:1.42; }
+.page-emotions .partner-explain a { display:flex; align-items:center; width:fit-content; gap:5px; min-height:44px; margin-top:5px; }
+.page-emotions .partner-explain a .ic { width:18px; height:18px; }
 .page-emotions .pool-inside:not(:empty) { padding:0 13px 13px; }
 .page-emotions .pool-actions { position:sticky; top:0; z-index:1; display:flex; gap:6px; align-items:center; padding-block:7px; margin:0 0 8px; background:white; border-bottom:1px solid var(--rule); }
 .page-emotions .pool-actions button { min-height:44px; min-width:44px; padding:8px; }
@@ -156,9 +158,20 @@
 .page-emotions .partner-panel .cue-name strong { font-size:clamp(26px,5vw,40px); }
 .page-emotions .partner-panel .cue-name .feel-face { width:42px; flex:none; }
 .page-emotions .partner-panel p { font-size:clamp(17px,2vw,21px); line-height:1.4; text-wrap:balance; }
-.page-emotions .partner-panel .guesses { display:grid; gap:14px; }
-.page-emotions .partner-panel .guesses .btn { border-radius:15px; min-height:60px; font-size:20px; }
-.page-emotions .partner-panel .answer-pair { padding:16px; background:var(--feel-sun); border-radius:15px; line-height:1.8; }
+.page-emotions .partner-panel :is(.guesses,.listener-sound) { display:grid; gap:10px; }
+.page-emotions .partner-panel .listener-sound { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.page-emotions .partner-panel .listener-sound p { grid-column:1/-1; margin-bottom:3px; }
+.page-emotions .partner-panel .listener-sound .btn { border:1.5px solid #707681; border-radius:12px; font-size:16px; padding:8px 3px; overflow-wrap:anywhere; min-height:48px; }
+.page-emotions .partner-panel .listener-sound [aria-pressed=true] { background:#00e9ad; border-color:var(--feel-ink); box-shadow:inset 0 0 0 1px var(--feel-ink); }
+.page-emotions .partner-panel .guesses .btn { border-radius:15px; min-height:52px; font-size:20px; }
+.page-emotions .partner-panel .guesses .guess-unsure { border:1px solid #707681; font-size:17px; min-height:44px; }
+.page-emotions .partner-panel .answer-pair { padding:3px 14px; background:var(--feel-sun); border-radius:15px; }
+.page-emotions .partner-panel .answer-pair p { display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:start; padding:10px 0; font-size:16px; }
+.page-emotions .partner-panel .answer-pair p+p { border-top:1px solid #10101255; }
+.page-emotions .partner-panel .answer-pair b { text-align:end; overflow-wrap:anywhere; }
+.page-emotions .partner-panel .drill-again { background:#00e9ad; }
+.page-emotions .partner-panel .btn:focus-visible { outline-offset:-5px; }
+.page-emotions .partner-panel .btn.dark:focus-visible { outline-color:#fff; }
 .page-emotions:lang(zh) .cue-name strong { letter-spacing:0; line-height:1.28; }
 @media (max-width:860px) {
  .page-emotions .line-board { padding:14px 13px; gap:10px; min-height:0; border-radius:18px; }
@@ -178,6 +191,7 @@
  .page-emotions .recap-actions .btn svg { width:18px; }
 }
 @media (max-width:395px) {
+ .page-emotions .partner-panel .listener-sound .btn { font-size:14px; }
  .page-emotions .settings-stack .choices span { font-size:15px; padding-inline:4px; }
  .page-emotions .settings-stack .feel-pick summary { font-size:15px; gap:6px; }
  .page-emotions .settings-stack .feel-pick #pool { font-size:14px; }
@@ -204,6 +218,11 @@
  .page-emotions .round .result-in .recap-line { line-height:1.2; }
  .page-emotions .recap-actions,.page-emotions .round .result-in .buttons { margin-top:8px; }
  .page-emotions .partner-panel { gap:13px; padding-block:11px; }
+ .page-emotions .partner-panel :is(.cue-box,.answer-pair) { padding:9px; }
+ .page-emotions .partner-panel .cue-box p { min-height:auto; }
+ .page-emotions .partner-panel :is(.guesses,.listener-sound) { gap:6px; }
+ .page-emotions .partner-panel .guesses .btn { min-height:46px; font-size:17px; padding-block:8px; }
+ .page-emotions .partner-panel .btn { font-size:16px; }
 }
 @media (max-height:510px) and (orientation:landscape) {
  .page-emotions .cue-wrap { padding:6px 1%; }

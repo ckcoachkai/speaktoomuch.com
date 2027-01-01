@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Read aloud and tap at each pause. Choose a pace. Stress the marked words and tap after each line to see how your timing compares.",
+  "description": "Read aloud. Tap at the end of each line. Choose a pace, stress the marked words and compare your taps with the target times.",
   "icons": [
     {
       "src": "/practice/art/pace192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "朗读节奏练习",
+    "zh-Hans": "朗读节奏练习",
+    "zh-CN": "朗读节奏练习"
+  },
+  "short_name_localized": {
+    "zh": "朗读节奏练习",
+    "zh-Hans": "朗读节奏练习",
+    "zh-CN": "朗读节奏练习"
+  },
+  "description_localized": {
+    "zh": "大声朗读，每读完一行就点一下。选定语速，重读标出的词。练完看看哪些点击接近目标时间。",
+    "zh-Hans": "大声朗读，每读完一行就点一下。选定语速，重读标出的词。练完看看哪些点击接近目标时间。",
+    "zh-CN": "大声朗读，每读完一行就点一下。选定语速，重读标出的词。练完看看哪些点击接近目标时间。"
+  }
 }

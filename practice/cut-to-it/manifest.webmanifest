@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Cut extra words. Keep the request clear. Cut the clutter, check what survived and say the shorter version aloud.",
+  "description": "Trim a message without losing the point. Tap to cut or restore a line. Check the details and read your edit aloud.",
   "icons": [
     {
       "src": "/practice/art/cut192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "精简表达",
+    "zh-Hans": "精简表达",
+    "zh-CN": "精简表达"
+  },
+  "short_name_localized": {
+    "zh": "精简表达",
+    "zh-Hans": "精简表达",
+    "zh-CN": "精简表达"
+  },
+  "description_localized": {
+    "zh": "精简一段话，保留关键信息。点选句子即可删除或恢复。核对细节，再朗读精简版。",
+    "zh-Hans": "精简一段话，保留关键信息。点选句子即可删除或恢复。核对细节，再朗读精简版。",
+    "zh-CN": "精简一段话，保留关键信息。点选句子即可删除或恢复。核对细节，再朗读精简版。"
+  }
 }

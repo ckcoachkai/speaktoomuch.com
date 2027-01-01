@@ -35,6 +35,8 @@ export function runWithoutCamera({t,say,free,ownLine,limit,getPrompt,advance,ges
    phase='closed'
    document.removeEventListener('visibilitychange',visibility)
    window.removeEventListener('pagehide',exit)
+   window.removeEventListener('stm:pause',pause)
+   window.removeEventListener('stm:interrupt',pause)
    window.stmBusy?.(false)
    dialog.close()
    dialog.remove()
@@ -152,5 +154,7 @@ export function runWithoutCamera({t,say,free,ownLine,limit,getPrompt,advance,ges
  window.stmBusy?.(true)
  document.addEventListener('visibilitychange',visibility)
  window.addEventListener('pagehide',exit,{once:true})
+ window.addEventListener('stm:pause',pause)
+ window.addEventListener('stm:interrupt',pause)
  launch()
 }

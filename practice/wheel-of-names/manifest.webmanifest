@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Draw speakers from a list, with optional passes. Paste your list or take a sample spin.",
+  "description": "Pick a speaker or make small groups. Try the sample names or paste your own. Give everyone a turn with No repeats.",
   "icons": [
     {
       "src": "/practice/art/wheel192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "随机点名转盘",
+    "zh-Hans": "随机点名转盘",
+    "zh-CN": "随机点名转盘"
+  },
+  "short_name_localized": {
+    "zh": "随机点名转盘",
+    "zh-Hans": "随机点名转盘",
+    "zh-CN": "随机点名转盘"
+  },
+  "description_localized": {
+    "zh": "随机点名，或分成两三人一组练习。先用示例名单试转，或粘贴自己的名单。打开“不重复”，让每个人都有机会发言。",
+    "zh-Hans": "随机点名，或分成两三人一组练习。先用示例名单试转，或粘贴自己的名单。打开“不重复”，让每个人都有机会发言。",
+    "zh-CN": "随机点名，或分成两三人一组练习。先用示例名单试转，或粘贴自己的名单。打开“不重复”，让每个人都有机会发言。"
+  }
 }

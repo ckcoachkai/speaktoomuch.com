@@ -12,9 +12,9 @@
   <!-- A self-contained practice screen. No editorial-theme.css overrides. -->
   <link rel="canonical" href="https://speaktoomuch.com/push/">
   <link rel="stylesheet" href="/assets/language.css">
-  <link rel="stylesheet" href="./practice.css?v=3">
+  <link rel="stylesheet" href="./practice.css?v=4">
   <script defer src="./library.js?v=1"></script>
-  <script defer src="./app.js?v=3"></script>
+  <script defer src="./app.js?v=4"></script>
 </head>
 <body data-phase="ready" class="home">
   <main>
@@ -55,7 +55,7 @@
         </div>
         <div id="more">
           <button id="intro-help" aria-haspopup="dialog"><i data-icon="whatif"></i><span>How to play</span></button>
-          <a id="edition" href="?edition=2">1M topic mixer</a>
+          <a id="edition" href="?edition=2">Mix a random topic</a>
           <button id="grade" aria-haspopup="dialog" aria-controls="grades" hidden><span id="gradeName"></span><i data-icon="chevron"></i></button>
         </div>
       </div>
@@ -94,9 +94,19 @@
           <div class="clock-readout"><span id="ready-label" hidden>Get ready</span><time id="clock" role="timer" aria-label="One minute remaining" datetime="PT60S">01:00</time></div>
           <div class="wave" aria-hidden="true"></div>
         </div>
+        <div id="mark-actions">
+          <p id="mark-tip"></p>
+          <button id="mark-next" type="button" hidden></button>
+          <span id="mark-times" role="status"></span>
+          <button id="mark-undo" type="button" hidden><i data-icon="undo"></i><span>Undo</span></button>
+        </div>
         <section id="review" hidden aria-labelledby="summary">
           <h2 id="summary" tabindex="-1"></h2>
           <p id="previous" hidden></p>
+          <div id="part-review" hidden>
+            <div id="part-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <p id="part-times"></p>
+          </div>
           <p id="ask-review"></p>
           <div id="checks" role="group" aria-labelledby="ask-review">
             <button aria-pressed="false"></button><button aria-pressed="false"></button><button aria-pressed="false"></button>
@@ -147,7 +157,8 @@
     <div class="dialog-head"><h2 id="intro-title">How to play</h2><button id="close-intro" aria-label="Close help"><i data-icon="close"></i></button></div>
     <p>Draw a topic. When the countdown ends, start talking. Tap Hint for ideas in English and Chinese.</p>
     <p>Try this order. “I prefer mornings. Today I finished my homework before breakfast. That left my afternoon free.”</p>
-    <p>Tick what you included. Retry or reveal a 20-second follow-up. Save topic keeps one topic, timing and self-check on this device.</p>
+    <p>The blue bar suggests when to move on. To time your own parts, tap when you start your example and again when you start your ending.</p>
+    <p>Tick what you included. Retry or reveal a 20-second follow-up. Save topic keeps one topic, total time and self-check on this device.</p>
     <p>Easy suits grades 1–6. By grade includes adults. The topic mixer builds questions from combinations. Use Settings to change the timer.</p>
     <button class="primary action" id="intro-go"><i data-icon="shuffle"></i>Draw a topic</button>
   </dialog>

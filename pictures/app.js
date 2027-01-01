@@ -1,4 +1,4 @@
-import {$,$$,asset,esc,icon,options,val,startBtn,t,time} from '../assets/base.js'
+import {$,$$,asset,esc,icon,options,val,startBtn,t,time,shuffled} from '../assets/base.js'
 import {runRound} from '../assets/round.js'
 import {switchState} from './transfer.js'
 import {draw} from './draw.js?v=3'
@@ -35,6 +35,7 @@ app.innerHTML=`<div class="photos stage-config">
   ${options('mode',t('Practice mode','练习模式'),[['normal',t('Tell a story','讲故事')],['vericant',t('Photo interview','看图面试')]],mode)}
   <div id="timing"></div>
   ${startBtn()}
+  <p class="listener-hint">${t('With a partner? Keep the photo hidden so they can pick it out later.','和搭档一起练？先别让对方看图，讲完再请对方选出照片。')}</p>
   <p id="source-note" class="fine" hidden>${t('Independent practice based on the','本练习参考')} <a href="https://www.vericant.com/the-vericant-interview/" target="_blank" rel="noopener">${t('Vericant interview format','Vericant 面试形式')} ${icon('arrow-up-right')}</a>${t('.','，仅供练习。')}</p>
  </div>
 </div>`
@@ -53,7 +54,7 @@ function configure(preferred){
  $('.photo-example p').textContent=pair?t('“I notice ___. That makes me think ___, because ___.”','“我看到……，这让我想到……，因为……”'):t('“At first ___ wanted ___. But then ___. In the end ___.”','“起初，……想要……。没想到……。最后……”')
  $('#timing').innerHTML=options('duration',t('Speaking time','发言时长'),times.map(n=>[n,time(n)]),seconds)
  $('#source-note').hidden=!pair
- $('#start').innerHTML=icon('play')+' '+(pair?t('Start with two photos','开始看图面试'):t('Start & reveal the photo','开始，揭晓照片'))
+ $('#start').innerHTML=icon('play')+' '+(pair?t('Reveal two photos','开始选图'):t('Reveal the photo','开始看图'))
 }
 configure(duration)
 $$('input[name=mode]').forEach(b=>b.onchange=()=>{configure();cue()})
@@ -90,6 +91,23 @@ function target(pair,checked){
  return missing>=0?lines[missing][1]:(pair?t('Give the strongest clue first, then explain it in one sentence.','先说最有说服力的线索，再用一句话解释它。'):t('Tell it again from a different point of view.','换个角色的视角再讲一遍。'))
 }
 
+// Carry the speaker’s own priority into the short retell without repeating
+// a photo caption, a story prompt or any other clue to the answer.
+function memoryCue(pair,aim){
+ const prompts=pair?[
+  t('Start with one detail someone could spot. Say what it might mean.','先说一个别人能找到的细节，再说说它可能说明什么。'),
+  t('Name a visible clue. Use “because” to explain your guess.','先说出一条看得见的线索，再用“因为”说明你的推测。'),
+  t('Name a visible clue. Give two possible explanations.','说出一条看得见的线索，再给出两种可能的解释。'),
+  t('Lead with your strongest clue. Explain what it suggests.','先说出最有说服力的线索，再解释它说明什么。')
+ ]:[
+  t('Name one detail. Say what changed and how it ended.','说一个画面细节。讲清发生了什么变化，结局如何。'),
+  t('Turn a detail from the photo into a problem. How did it end?','用照片里的一个细节给主角出个难题。最后怎么样了？'),
+  t('Start with a detail. Show how it changed by the end.','从一个细节讲起，结尾说说它有了什么变化。'),
+  t('Keep one detail. Tell the story from another point of view.','保留一个画面细节，换个角色的视角来讲。')
+ ]
+ return prompts[aim]||prompts[3]
+}
+
 // Fetch only after Start and check all records before selecting a photo.
 // A network failure leaves setup, retry and a text-only route available.
 async function getDeck(signal){
@@ -101,10 +119,14 @@ async function getDeck(signal){
  return list
 }
 function loadPhoto(item,signal){
+ if(signal.aborted)return Promise.resolve({...item,image:null})
  return new Promise(resolve=>{
   const image=new Image()
   image.alt=item.alt
+  let settled=false
   const done=ok=>{
+   if(settled)return
+   settled=true
    clearTimeout(timer)
    signal.removeEventListener('abort',cancel)
    image.onload=image.onerror=null
@@ -115,7 +137,12 @@ function loadPhoto(item,signal){
   const timer=setTimeout(cancel,15000)
   signal.addEventListener('abort',cancel,{once:true})
   image.onerror=cancel
-  image.onload=()=>done(!!image.naturalWidth)
+  image.onload=async()=>{
+   try{
+    if(image.decode)await image.decode()
+    done(!!image.naturalWidth&&!!image.naturalHeight)
+   }catch{done(false)}
+  }
   image.src=asset+'photos/'+item.id+'.webp'
  })
 }
@@ -189,6 +216,7 @@ function reveal(retry){
   dlg.remove()
   document.body.classList.remove('playing')
   activeClose=undefined
+  $('#start').focus({preventScroll:true})
  }
  const visibility=()=>{if(document.hidden&&preparing)pause()}
  activeClose=cleanup
@@ -207,10 +235,12 @@ function reveal(retry){
   lastSecond=Infinity
   detach()
  }
- async function fresh(keep=false){
+ async function fresh(keep=false,keepSelection=keep&&preparing){
   stopPrep()
-  prior=undefined
-  chosen=0
+  if(!keep){
+   prior=undefined
+   chosen=0
+  }
   controller?.abort()
   controller=new AbortController()
   const request=controller
@@ -222,17 +252,17 @@ function reveal(retry){
    if(!dlg.isConnected||request!==controller)return
    const drawResult=keep?null:draw(deck,pair?2:1)
    const entries=drawResult?.items??records
-   const next=await Promise.all(entries.map(x=>loadPhoto(x,request.signal)))
+   const next=await Promise.all(entries.map(x=>x.image?.naturalWidth?x:loadPhoto(x,request.signal)))
    if(!dlg.isConnected||request!==controller)return
    if(request.signal.aborted)throw Error('Timeout')
    records=next
    drawResult?.commit()
-   if(pair)choose()
+   if(pair&&!keepSelection)choose()
    else prepare()
   }catch{
    if(!dlg.isConnected||request!==controller)return
    stage.innerHTML=`<div class="photo-loading"><p role="alert">${t('Couldn’t load a photo. Check your connection.','照片加载失败，请检查网络连接。')}</p><button class="btn dark try-load">${icon('refresh-cw')} ${t('Try again','重试')}</button></div>`
-   $('.try-load',stage).onclick=()=>fresh(keep)
+   $('.try-load',stage).onclick=()=>fresh(keep,keepSelection)
    $('.try-load',stage).focus({preventScroll:true})
   }finally{clearTimeout(timeout)}
  }
@@ -354,17 +384,26 @@ function reveal(retry){
  else fresh()
 }
 
-function runTake(records,selected,pair,prior){
+function runTake(records,selected,pair,prior,memory=false){
  const src=records[selected],qs=questions(src,pair)
  const heading=pair?t('Interview question','面试问题'):t('Opening line','故事开头')
  const nextHint=pair?t('Next question','下个问题'):t('Story hint','故事提示')
  const lines=reviewLines(pair)
+ const limit=memory?20:seconds
+ const checkTitle=pair?t('Check your answer','回顾你的回答'):t('Check your story','回顾你的故事')
+ const partner=memory&&!!src.image
+ let closeCheck
  let i=-1,elapsed=0,early=false,stopRound,reviewStage
  const round=runRound({
-  title:speakLabel(),theme:'photo-round',prep:0,seconds,
+  title:memory?t('From memory','凭记忆说'):speakLabel(),theme:'photo-round',prep:memory?3:0,seconds:limit,
   setup(stage,{skip,stop}){
    reviewStage=stage
-   stage.innerHTML=`<div class="photo-stage"><div class="photo-frame live-photo"></div>
+   stage.innerHTML=memory?`<div class="story-memory">
+     <span>${icon('eye-off')}</span>
+     <h2 tabindex="-1">${pair?t('Describe the scene in two sentences.','用两句话描述刚才的画面。'):t('Retell the story in two sentences.','用两句话重讲刚才的故事。')}</h2>
+     <p>${memoryCue(pair,prior?.aim)}</p>
+     <button class="btn dark finish-take">${icon('check')} ${t('Finish','讲完了')}</button>
+   </div>`:`<div class="photo-stage"><div class="photo-frame live-photo"></div>
     <section>
      <div><p class="eyebrow" id="type">${heading}</p><h2 aria-live="polite" tabindex="-1">${esc(opening(src,pair))}</h2></div>
      <div class="buttons">
@@ -373,9 +412,6 @@ function runTake(records,selected,pair,prior){
       <button class="btn small finish-take">${icon('check')} ${t('Finish','讲完了')}</button>
      </div>
     </section></div>`
-   const live=$('.live-photo',stage)
-   showImage(live,src)
-   if(src.image)live.style.setProperty('--photo-ratio',String(src.image.naturalWidth/src.image.naturalHeight))
    const h2=$('h2',stage)
    h2.focus({preventScroll:true})
    function hint(){
@@ -385,9 +421,14 @@ function runTake(records,selected,pair,prior){
     $('.main-prompt',stage).hidden=i<0
     $('.cue',stage).innerHTML=(i===qs.length-1?t('First question','第一个问题'):nextHint)+' '+icon('arrow-right')
    }
-   $('.cue',stage).onclick=()=>{i=(i+1)%qs.length;hint()}
-   $('.main-prompt',stage).onclick=()=>{i=-1;hint();$('.cue',stage).focus({preventScroll:true})}
-   $('.finish-take',stage).onclick=()=>{early=true;skip(seconds)}
+   if(!memory){
+    const live=$('.live-photo',stage)
+    showImage(live,src)
+    if(src.image)live.style.setProperty('--photo-ratio',String(src.image.naturalWidth/src.image.naturalHeight))
+    $('.cue',stage).onclick=()=>{i=(i+1)%qs.length;hint()}
+    $('.main-prompt',stage).onclick=()=>{i=-1;hint();$('.cue',stage).focus({preventScroll:true})}
+   }
+   $('.finish-take',stage).onclick=()=>{early=true;skip(limit)}
    // The shared round shell replaces the stage on finish. Keep the review
    // and the previous take local to this dialog, with no saved audio/text.
    const marked=()=>$$('.photo-check input:checked',stage).map(el=>Number(el.value))
@@ -398,41 +439,45 @@ function runTake(records,selected,pair,prior){
     $('.review-count',stage).textContent=checked.length+' / 3'
     const focus=$('.review-aim',stage)
     if(focus)focus.textContent=checked.includes(prior.aim)?t('Added','已补充'):t('Focus','重点')
+    for(const badge of $$('.review-before',stage)){
+     badge.textContent=checked.includes(Number(badge.dataset.row))?t('Both','两次都有'):t('Last time','上次有')
+    }
     cue(checked.length===3?'success':'tap')
    })
    stage.addEventListener('click',e=>{
-    if(e.target.closest('.same-photo')){
+    if(e.target.closest('.same-photo,.try-memory')){
      const checked=marked()
-     const comparison={count:checked.length,used:early?elapsed:seconds,focus:target(pair,checked),aim:lines.findIndex((_,n)=>!checked.includes(n))}
+     const comparison={checked,count:checked.length,used:early?elapsed:limit,focus:target(pair,checked),aim:lines.findIndex((_,n)=>!checked.includes(n)),memory}
      stop()
-     reveal({records,selected,prior:comparison})
+     if(e.target.closest('.try-memory'))runTake(records,selected,pair,comparison,true)
+     else reveal({records,selected,prior:comparison})
     }else if(e.target.closest('.again')){
      stop()
      reveal()
     }
    })
   },
-  tick:s=>{elapsed=Math.min(Math.round(s.elapsed),seconds)},
-  resultTitle:()=>pair?t('Check your answer','回顾你的回答'):t('Check your story','回顾你的故事'),
+  tick:s=>{elapsed=Math.min(Math.round(s.elapsed),limit)},
+  resultTitle:()=>partner?t('Ready for a listener?','请听众试试看？'):checkTitle,
   finish(){
-   const used=early?elapsed:seconds
+   const used=early?elapsed:limit
    // The existing image moves from the speaking stage into a tappable
    // review thumbnail. No second fetch or background recording is needed.
-   if(src.image)queueMicrotask(()=>{
+   const thumbnail=()=>{
     const button=$('.review-photo',reviewStage)
     if(!button?.isConnected)return
     showImage(button,src)
     button.onclick=()=>showPhoto(src)
-   })
-   const last=prior?`<span>${t('Last take','上一次')} · ${time(prior.used)} · ${prior.count} ${t('checked','项已勾选')}</span>`:''
-   return `<div class="photo-review">
+   }
+   const last=prior?`<span>${prior.memory?t('Last retell','上次凭记忆说'):t('Last take','上一次')} · ${time(prior.used)} · ${prior.count} ${t('checked','项已勾选')}</span>`:''
+   const review=`<div class="photo-review">
     <div class="review-summary">
      ${src.image?`<button class="review-photo" aria-label="${t('Enlarge the photo','放大照片')}">${icon('maximize')}</button>`:''}
-     <div class="review-times"><span>${t('Time used','本次用时')} · ${time(used)} / ${time(seconds)}</span> ${last}</div>
+     <div class="review-times"><span>${memory?t('From memory','本次凭记忆说'):t('Time used','本次用时')} · ${time(used)} / ${time(limit)}</span> ${last}</div>
     </div>
     <fieldset class="photo-check">
      <legend>${t('What did you or a listener hear?','自己勾选，也可以请听众来选。')}</legend>
-     ${lines.map(([label],n)=>`<label><input type="checkbox" value="${n}">${label}${n===prior?.aim?`<span class="review-aim">${t('Focus','重点')}</span>`:''}</label>`).join('')}
+     ${lines.map(([label],n)=>`<label><input type="checkbox" value="${n}">${label}${n===prior?.aim?`<span class="review-aim">${t('Focus','重点')}</span>`:prior?.checked?.includes(n)?`<span class="review-before" data-row="${n}">${t('Last time','上次有')}</span>`:''}</label>`).join('')}
     </fieldset>
     <div class="review-focus" aria-live="polite">
      <div><strong>${t('Try next','下次试试')}</strong><span>${t('Checked','已勾选')} <b class="review-count">0 / 3</b></span></div>
@@ -441,11 +486,146 @@ function runTake(records,selected,pair,prior){
     <div class="review-actions">
      <button class="btn same-photo">${icon('rotate-ccw')} ${t('Retry this photo','同一张再练')}</button>
      <button class="btn again">${icon('shuffle')} ${pair?t('New pair','换一组'):t('New photo','换张图')}</button>
+     <button class="btn try-memory">${icon('eye-off')} ${t('Try from memory · 20s','不看图再讲 · 20 秒')}</button>
     </div>
+    ${src.image?`<p class="listener-hint">${t('After your retell, a listener can pick the photo from three choices.','不看图重讲后，听众可以从三张照片中选出原图。')}</p>`:''}
    </div>`
+   if(!partner){
+    if(src.image)queueMicrotask(thumbnail)
+    return review
+   }
+   queueMicrotask(()=>{
+    if(!reviewStage?.isConnected)return
+    closeCheck=listenerCheck(reviewStage,src,records,()=>{
+     const h=$('.result-in>h2',reviewStage)
+     h.textContent=checkTitle
+     $('.story-handoff',reviewStage).outerHTML=review
+     thumbnail()
+     reviewStage.scrollTop=0
+     h.focus({preventScroll:true})
+    })
+   })
+   return '<div class="story-handoff"></div>'
   },
-  onClose(){if(activeClose===stopRound)activeClose=undefined}
+  onClose(){
+   closeCheck?.()
+   exitZoom?.()
+   if(activeClose===stopRound)activeClose=undefined
+   $('#start').focus({preventScroll:true})
+  }
  })
  stopRound=round.close
  activeClose=stopRound
+}
+
+// A listener can identify the photo from the description. Keep the prompt out
+// of this screen and build the three choices only after explicit handoff.
+// Nothing from this check goes into the draw history or permanent storage.
+let gallery,lastAlternatives=[]
+async function listenerPhotos(src,records,signal){
+ if(!gallery){
+  const response=await fetch(asset+t('gallery.json','gallery.zh.json'),{signal})
+  if(!response.ok)throw Error('Photo list unavailable')
+  const {photos}=await response.json()
+  if(signal.aborted||!Array.isArray(photos))throw Error('No photo list')
+  gallery=photos.filter(p=>Array.isArray(p)&&/^\d+$/.test(p[0])&&typeof p[2]==='string'&&p[2].trim())
+ }
+ const row=gallery.find(p=>p[0]===src.id)
+ if(!row)throw Error('No photo match')
+ // Alternatives must never give away the next story or interview prompt.
+ const used=new Set([...(deck||records).map(s=>s.id),...lastAlternatives])
+ const descriptions=new Set([row[2],src.alt])
+ // Keep alternatives close in subject. These tokens only rank public photo
+ // captions. Shuffling within a similar group keeps each handoff fresh.
+ const terms=line=>window.stmLang==='zh'
+  ?Array.from(line).slice(1).map((_,i)=>line.slice(i,i+2)).filter(q=>/^\p{Script=Han}{2}$/u.test(q))
+  :line.toLowerCase().match(/\b[a-z]{4,}\b/g)?.filter(s=>!['with','over','from','into','near','above','next','under','beside','behind','through','while'].includes(s))||[]
+ const target=new Set(terms(row[2]))
+ const pool=[]
+ for(const [id,theme,alt] of shuffled(gallery)){
+  if(used.has(id)||theme!==row[1]||descriptions.has(alt))continue
+  used.add(id);descriptions.add(alt)
+  pool.push({id,alt,score:terms(alt).filter(s=>target.has(s)).length})
+ }
+ pool.sort((a,b)=>b.score-a.score)
+ const available=shuffled(pool.slice(0,7)),loaded=[]
+ while(loaded.length<2&&available.length&&!signal.aborted){
+  const slots=available.splice(0,2-loaded.length)
+  const photos=await Promise.all(slots.map(p=>loadPhoto(p,signal)))
+  loaded.push(...photos.filter(p=>p.image))
+ }
+ if(signal.aborted||loaded.length!==2)throw Error('Not enough photos')
+ lastAlternatives=loaded.map(p=>p.id)
+ return shuffled([src,...loaded])
+}
+function listenerCheck(stage,src,records,review){
+ const host=$('.story-handoff',stage),title=$('.result-in>h2',stage)
+ let request
+ const reviewButton=()=>`<button type="button" class="btn listener-review">${t('Review my answer','回顾我的回答')} ${icon('arrow-right')}</button>`
+ const close=()=>{request?.abort();request=undefined}
+ function display(heading,content,focus=true){
+  title.textContent=heading
+  host.innerHTML=content
+  const next=$('.listener-review',host)
+  if(next)next.onclick=()=>{cue();close();review()}
+  if(focus){
+   stage.scrollTop=0
+   title.focus({preventScroll:true})
+  }
+ }
+ display(title.textContent,`<p>${t('Hand the phone to someone who heard your answer without seeing the photo.','把手机交给听过回答、没看过照片的人。')}</p>
+ <button type="button" class="btn dark listener-start">${icon('image')} ${t('Find the photo','听描述选照片')}</button>
+ ${reviewButton()}`,false)
+ $('.listener-start',host).onclick=load
+
+ async function load(){
+  cue()
+  close()
+  const task=request=new AbortController()
+  display(t('Preparing three photos…','正在准备三张照片…'),reviewButton())
+  const timeout=setTimeout(()=>task.abort(),16000)
+  try{
+   const photos=await listenerPhotos(src,records,task.signal)
+   if(task!==request||!host.isConnected)return
+   if(task.signal.aborted)throw Error('Timed out')
+   choose(photos)
+  }catch{
+   if(task!==request||!host.isConnected)return
+   display(t('Photos unavailable','照片暂时无法加载'),`<p>${t('Try again or return to your review.','可以重试，也可以直接回顾回答。')}</p>
+    <button type="button" class="btn dark listener-start">${t('Try again','重试')}</button>${reviewButton()}`)
+   $('.listener-start',host).onclick=load
+  }finally{clearTimeout(timeout)}
+ }
+ function choose(photos){
+  display(t('Which photo did you hear about?','刚才描述的是哪张照片？'),`<div class="listener-options"></div>${reviewButton()}`)
+  const group=$('.listener-options',host)
+  photos.forEach((photo,i)=>{
+   const button=document.createElement('button')
+   button.type='button'
+   button.className='listener-photo'
+   const letter='ABC'[i]
+   const label=document.createElement('span')
+   label.textContent=letter
+   button.append(photo.image,label)
+   button.onclick=()=>response(photos,i)
+   group.append(button)
+  })
+ }
+ function response(photos,pick){
+  const correct=photos.indexOf(src),hit=correct===pick
+  cue(hit?'success':'tap')
+  const feedback=hit?t('Which detail helped you choose? Tell the speaker.','哪个细节让你选对了？告诉讲述者。'):t('What detail would make the two scenes easier to tell apart?','说出哪个细节，能让人分清这两个画面？')
+  display(hit?t('You found it!','找对了！'):t('Compare the two photos','对比两张照片'),`<div class="listener-result"></div>
+   <p class="listener-feedback">${feedback}</p>
+   ${reviewButton()}
+   <details><summary>${t('Photo credits','照片来源')}</summary><div class="listener-credits">${photos.map(({id},i)=>`<a target="_blank" rel="noopener" href="../credits/?photo=${encodeURIComponent(id)}">${t('Photo ','照片 ')}${'ABC'[i]} ${icon('arrow-up-right')}</a>`).join('')}</div></details>`)
+  for(const i of hit?[correct]:[correct,pick]){
+   const fig=document.createElement('figure')
+   const caption=document.createElement('figcaption')
+   caption.textContent='ABC'[i]+' · '+(i===correct?t('Original','原图'):t('Your choice','你的选择'))
+   fig.append(photos[i].image,caption)
+   $('.listener-result',host).append(fig)
+  }
+ }
+ return close
 }

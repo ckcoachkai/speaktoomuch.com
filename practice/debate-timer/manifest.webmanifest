@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "辩论计时器",
+    "zh-Hans": "辩论计时器",
+    "zh-CN": "辩论计时器"
+  },
+  "short_name_localized": {
+    "zh": "辩论计时器",
+    "zh-Hans": "辩论计时器",
+    "zh-CN": "辩论计时器"
+  },
+  "description_localized": {
+    "zh": "按赛制为双方的发言和准备计时。支持 WSDA、公共论坛、世界中学生辩论等赛制。",
+    "zh-Hans": "按赛制为双方的发言和准备计时。支持 WSDA、公共论坛、世界中学生辩论等赛制。",
+    "zh-CN": "按赛制为双方的发言和准备计时。支持 WSDA、公共论坛、世界中学生辩论等赛制。"
+  }
 }

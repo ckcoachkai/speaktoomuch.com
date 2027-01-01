@@ -18,54 +18,64 @@ if(window.stmLang==='zh'){
 // Each focus has one prompt at a time, plus a short two-photo exercise on the result screen.
 const stages=t([
  {
-  label:'Describe',goal:'Make it vivid',how:'Say where you are, what’s happening and one detail people might miss.',
+  label:'Describe',goal:'Make it vivid',how:'Name the place, the action and one detail people might miss.',
   cues:['Where are we?','Zoom in on one detail.','Leave us with one vivid image.'],
+  listen:'Could you picture a similarity or a contrast?',coach:'Name a color or shape. Try “In this one, though…”',
   pair:['Name one detail.','Spot a similarity or contrast.'],test:'I linked the photos with a detail.'
  },
  {
-  label:'Link scenes',goal:'Tell one story',how:'Give someone a goal. Carry that person into each new scene and tell us how it ends.',
+  label:'Link scenes',goal:'Tell one story',how:'Give someone a goal. Use each scene to get them there.',
   cues:['What does your character want?','How did that lead here?','Did they get what they wanted?'],
+  listen:'Was it clear why the next event happened?',coach:'End on a problem. Start the next scene with “So they had to…”',
   pair:['Set up a problem.','Start with “Because of that…”'],test:'I explained how one event led to the next.'
  },
  {
-  label:'A memory',goal:'Tell a true story',how:'Pick a memory before you start. Use each photo to bring back a different moment.',
+  label:'A memory',goal:'Tell a true story',how:'Choose a memory. Let each photo bring back a moment.',
   cues:['Start with a real memory.','What does this remind you of?','Return to your first memory.'],
+  listen:'Could you connect both photos to one memory?',coach:'Repeat a name or place. Try “Back in that same…”',
   pair:['Recall one moment.','Start with “That took me back to…”'],test:'I connected both photos to my memory.'
  },
  {
   label:'Emotion',goal:'Let us hear a change',how:'Tell us what someone could lose. Slow down when their feelings change.',
   cues:['What’s at stake?','Show a change in feeling.','How do they feel now?'],
+  listen:'Could you hear a change of mood?',coach:'Pause as the photo changes. Say the next words more slowly.',
   pair:['Choose a feeling.','Change your tone on the first word.'],test:'I changed my tone as the picture changed.'
  },
  {
-  label:'Make a point',goal:'Persuade the audience',how:'Pick a message before you start. Turn each photo into a reason to believe it.',
+  label:'Make a point',goal:'Persuade the audience',how:'Choose a message. Use each photo as a reason to believe it.',
   cues:['What do you want us to do?','Give one reason.','End with a clear request.'],
+  listen:'Did the example support the claim?',coach:'Point to one detail in the second photo. Explain “This matters because…”',
   pair:['Make one claim.','Start with “For example…”'],test:'I gave a concrete example of my point.'
  }
 ],[
  {
-  label:'描述细节',goal:'讲得有画面感',how:'说清地点和正在发生的事，再补一个容易忽略的细节。',
+  label:'描述细节',goal:'讲得有画面感',how:'说清地点、正在发生的事，再加一个别人容易忽略的细节。',
   cues:['这是哪里？','细说一个局部。','用一个鲜明的画面收尾。'],
+  listen:'能想象出两张图的异同吗？',coach:'先说一种颜色或形状，再接“可这张图里……”。',
   pair:['说出一个细节。','找出相似或不同之处。'],test:'我用细节串起了两张图。'
  },
  {
   label:'串联情节',goal:'把故事讲下去',how:'给主角一个目标。每换一张图，让故事往前走一步，最后说出结局。',
   cues:['主角想做什么？','上一幕怎样引出了这一幕？','主角如愿了吗？'],
+  listen:'能说出后来那件事发生的原因吗？',coach:'先留个难题，换图后用“所以，主角只好……”接着讲。',
   pair:['让主角遇到难题。','用“正因为这样……”开头。'],test:'我说清了两件事的因果关系。'
  },
  {
   label:'讲段往事',goal:'讲自己的经历',how:'开始前想好一段往事。借每张照片，讲出其中一个片段。',
   cues:['从一段真实经历讲起。','这让你想起了什么？','回到最初的记忆。'],
+  listen:'能听出两张图和同一段往事的联系吗？',coach:'再提一次同一个人或地点，比如“还在那条街上……”。',
   pair:['回忆一个瞬间。','用“这让我想起了……”开头。'],test:'我把两张照片都和往事联系起来了。'
  },
  {
   label:'表达情绪',goal:'让人听出情绪变化',how:'讲清主角可能失去什么。情绪出现转折时，放慢语速。',
   cues:['主角在乎什么？','用语气表现情绪变化。','现在主角的心情如何？'],
+  listen:'能听出说话时的情绪变化吗？',coach:'换图时停一拍，接下来的几个字放慢说。',
   pair:['选一种情绪开口。','从第一个字开始换语气。'],test:'换图时，我也换了语气。'
  },
  {
   label:'说服听众',goal:'围绕一个观点讲',how:'先想好要说服听众接受什么。每换一张照片，就补充一个理由。',
   cues:['你希望听众做什么？','给出一个理由。','用明确的请求收尾。'],
+  listen:'例子能支持刚才的观点吗？',coach:'指出第二张图里的细节，再说“这很重要，因为……”。',
   pair:['说出一个观点。','用“举个例子……”开头。'],test:'我用具体例子说明了观点。'
  }
 ])

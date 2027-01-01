@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Spot a weak claim and answer a challenge. Question a claim, make your case and respond to a stronger objection.",
+  "description": "Choose a question, then argue your side. Find a gap in the claim and respond when the other side pushes back.",
   "icons": [
     {
       "src": "/practice/art/counter192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "质询与反驳",
+    "zh-Hans": "质询与反驳",
+    "zh-CN": "质询与反驳"
+  },
+  "short_name_localized": {
+    "zh": "质询与反驳",
+    "zh-Hans": "质询与反驳",
+    "zh-CN": "质询与反驳"
+  },
+  "description_localized": {
+    "zh": "选一句质询，再为自己的立场辩护。指出对方论证的漏洞，再回应新的质疑。",
+    "zh-Hans": "选一句质询，再为自己的立场辩护。指出对方论证的漏洞，再回应新的质疑。",
+    "zh-CN": "选一句质询，再为自己的立场辩护。指出对方论证的漏洞，再回应新的质疑。"
+  }
 }

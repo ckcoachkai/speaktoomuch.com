@@ -133,7 +133,8 @@ body.page-pecha.playing > :not(dialog) { visibility: hidden !important; }
   border-radius: 8px;
   background: var(--show-ink);
 }
-.page-pecha .pair-info { font-size: 15px; }
+.page-pecha .pair-info { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 15px; }
+.page-pecha .pair-info .flagged { font-size: 14px; gap: 4px; }
 .page-pecha .pair-go { margin-top: 12px; width: 100%; }
 .page-pecha .pair-check {
   display: flex;
@@ -274,4 +275,74 @@ body.page-pecha.playing > :not(dialog) { visibility: hidden !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-pecha :is(.pecha-start,.round) :is(.btn,.square) { transform: none; transition: none; }
+}
+
+/* The second pass can leave the speaker with just the photos and the clock. */
+.page-pecha .slides .projection.no-hints .slide-bar {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto;
+}
+.page-pecha .pair-reflect { margin-top: 10px; }
+.page-pecha .pair-reflect p {
+  font-size: 16px;
+  margin: 0;
+  line-height: 1.34;
+  text-wrap: balance;
+}
+.page-pecha .pair-reflect #listen-question { font-weight: 720; }
+.page-pecha .pair-reflect .retry-tip { font-size: 15px; color: #444656; }
+.page-pecha .retry-answer,
+.page-pecha .pair-replay.has-retry {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+}
+.page-pecha .retry-answer { margin: 8px 0; }
+.page-pecha .retry-answer button {
+  color: var(--show-ink);
+  background: white;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 10px;
+  border: 1px solid #777b87;
+  min-height: 44px;
+}
+.page-pecha .retry-answer button[aria-pressed=true] {
+  background: var(--show-blue);
+  color: white;
+  border-color: var(--show-blue);
+}
+.page-pecha .retry-answer button[aria-pressed=true]::before { content:'✓ '; }
+.page-pecha .pair-replay.has-retry { margin-top: 10px; }
+.page-pecha .pair-replay.has-retry .btn {
+  min-height: 46px;
+  margin: 0;
+  gap: 6px;
+  font-size: 16px;
+  padding: 9px 5px;
+}
+.page-pecha .pair-replay.suggest-free .pair-go { background: white; box-shadow: none; }
+.page-pecha .pair-replay.suggest-free .pair-free { background: var(--show-yellow); box-shadow: 0 3px 0 var(--show-ink); }
+.page-pecha .pair-replay.suggest-free .pair-free:active { box-shadow: none; }
+.page-pecha .full-check { margin-top: 15px; }
+.page-pecha .full-check .pair-check { margin-top: 0; }
+.page-pecha .pair-reflect:not([hidden]) ~ .full-check {
+  border-top: 1px solid #ccd0dc;
+  padding-top: 10px;
+}
+.page-pecha .pair-reflect:not([hidden]) ~ .full-check .pair-check { font-size: 15px; }
+@media (hover: hover) {
+  .page-pecha .retry-answer button:not([aria-pressed=true]):hover { border-color: var(--show-blue); color: var(--show-blue); }
+  .page-pecha .pair-replay.has-retry .btn:hover { background: var(--show-blue); color: white; }
+}
+@media (max-width: 415px) {
+  .page-pecha .slides .result-in h2 { font-size: clamp(24px,6.8vw,28px); }
+  .page-pecha .slides p.deck-result { margin: 4px 0 9px; font-size: 15px; }
+  .page-pecha .pair-replay.has-retry .btn { gap: 4px; font-size: 15px; }
+  .page-pecha .pair-replay.has-retry .btn .ic { width: 16px; height: 16px; }
+  .page-pecha .pair-picker { margin-block: 8px; }
+  .page-pecha .next-flag { margin-top: 0; }
+  .page-pecha .pair-reflect { margin-top: 6px; }
+  .page-pecha .pair-reflect p { font-size: 15px; }
+  .page-pecha .retry-answer { margin: 6px 0; }
 }

@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Answer a surprise question, then a follow-up. Speak to a virtual audience, then try a follow-up from the floor.",
+  "description": "Answer a surprise question using three cues. Check which points you covered, then try a follow-up from the audience.",
   "icons": [
     {
       "src": "/practice/art/spot192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "即兴问答",
+    "zh-Hans": "即兴问答",
+    "zh-CN": "即兴问答"
+  },
+  "short_name_localized": {
+    "zh": "即兴问答",
+    "zh-Hans": "即兴问答",
+    "zh-CN": "即兴问答"
+  },
+  "description_localized": {
+    "zh": "根据三个提示，即兴回答一道题。勾选自己说到的要点，再试答观众的追问。",
+    "zh-Hans": "根据三个提示，即兴回答一道题。勾选自己说到的要点，再试答观众的追问。",
+    "zh-CN": "根据三个提示，即兴回答一道题。勾选自己说到的要点，再试答观众的追问。"
+  }
 }

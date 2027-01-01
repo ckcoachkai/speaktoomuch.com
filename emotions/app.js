@@ -37,7 +37,7 @@ host.innerHTML=`<div class="stage-config line-setup">
  <div class="line-block">
   <div class="line-board">
    <div class="feel-faces" aria-hidden="true">${face(0)}${face(2)}${face(5)}</div>
-   <p class="lead">${t('Say the same line with each new feeling. Try changing your pitch, pace or pauses.','每出现一种情绪，就把台词说一遍。换个语气，台词不变。')}</p>
+   <p class="lead">${t('Say the same line with each new feeling. Try changing your pitch, pace or pauses.','每换一种情绪，就把原台词再说一遍。试着调整音高、语速或停顿。')}</p>
   </div>
  </div>
  <div class="settings-stack">
@@ -59,8 +59,8 @@ host.innerHTML=`<div class="stage-config line-setup">
   </details>
   <details class="partner-explain">
    <summary>${icon('speech')}${t('Playing with a partner?','想和同伴一起练？')}${icon('chevron-down')}</summary>
-   <p>${t('After a round, pick two feelings and tap “Partner guesses”. Keep the screen hidden while you speak, then let your partner choose what they heard.','一轮结束后，选两种情绪，点“让同伴猜”。说话时别让同伴看屏幕，说完后再请对方选择听到的情绪。')}</p>
-   <p>${t('No camera or mic needed. To watch your expression, try <a href="../mirror/">Facial Expression Practice</a>.','无需摄像头或麦克风。想看自己的表情，可以试试<a href="../mirror/">表情练习</a>。')}</p>
+   <p>${t('After a round, pick two feelings and tap “Partner guesses”. Hide the screen while you speak. Pass it over so your partner can pick the sound and feeling they heard.','一轮结束后，选两种情绪，点“让同伴猜”。说话时别让同伴看屏幕。说完后把屏幕交给同伴，请对方选出听到的声音变化和情绪。')}</p>
+   <p>${t('No camera or mic needed.','无需摄像头或麦克风。')}<a href="../mirror/">${t('Facial Expression Practice','表情练习')}${icon('arrow-right')}</a></p>
   </details>
  </div>
 </div>`
@@ -165,6 +165,8 @@ startButton.onclick=async()=>{
 window.addEventListener('pagehide',()=>{
  ++session
  running?.close()
+ mine.value=''
+ window.stmBusy?.(false)
  loading=false
  $('.settings-stack').inert=false
  update()
@@ -173,11 +175,16 @@ window.addEventListener('pagehide',()=>{
 const focusOptions=[
  [t('Pause','停顿'),t('Pause before you speak.','开口前停一下。'),t('Start immediately.','直接开口。')],
  [t('Pitch','音高'),t('Finish on a higher note.','结尾把音调提起来。'),t('Let the ending fall.','结尾把音调放低。')],
- [t('Pace','语速'),t('Stretch the first sound.','把第一个音拉长。'),t('Keep it quick and light.','说得轻快一点。')]
+ [t('Pace','语速'),t('Stretch the first sound.','把第一个音拉长。'),t('Keep the first sound short.','把第一个音说得短促些。')]
+]
+const listenFor=[
+ [t('How did it start?','开头听起来怎样？'),t('A pause','先停顿'),t('Right away','马上开口')],
+ [t('Where did the pitch go at the end?','结尾的音调有什么变化？'),t('Up','上扬'),t('Down','下降')],
+ [t('How long was the first sound?','第一个音是怎么说的？'),t('Stretched','拉长'),t('Short','短促')]
 ]
 
 function begin(round){
- const {line,cues,kind,pace,prep,focus}=round
+ const {line,cues,kind,pace,prep,focus,reverse=false}=round
  const n=cues.length
  if(!n||!line)return
  const quoted=quote(line),limit=Math.min(2,n),pair=new Set(Array.from({length:limit},(_,i)=>i))
@@ -224,9 +231,9 @@ function begin(round){
       if(event.target.closest('.try-same')){
         const chosen=Number(val('focus'))
         stop()
-        begin({...round,cues:selected,focus:chosen})
+        begin({...round,cues:selected,focus:chosen,reverse:n===1&&focus===chosen&&!reverse})
       }
-      if(event.target.closest('.partner-test'))partnerGuess(stage,selected,quoted,focusOptions[Number(val('focus'))])
+      if(event.target.closest('.partner-test'))partnerGuess(stage,selected,quoted,Number(val('focus')))
     })
   },
   tick({elapsed},stage){
@@ -241,7 +248,7 @@ function begin(round){
       $('.cue-icon',stage).innerHTML=face(c.i)
       $('.cue-box',stage).style.background=colors[c.i]
       $('#scene',stage).textContent=c.context
-      if(contrast)$('.cue-focus',stage).textContent=contrast[i+1]
+      if(contrast)$('.cue-focus',stage).textContent=contrast[reverse?2:i+1]
       $('#position',stage).textContent=t((i+1)+' of '+n,(i+1)+' / '+n)
       $('#advance',stage).innerHTML=(i===n-1?t('Finish','完成'):t('Next','下一个'))+' '+icon('skip-forward')
     }
@@ -266,7 +273,7 @@ function begin(round){
       `<button type="button" class="chip" data-cue="${i}" aria-pressed="${pair.has(i)}" style="--group:${colors[c.i]}">${esc(c.name)}</button>`).join('')}</div>
     ${n>7?`<button type="button" class="more-cues" aria-controls="all-feelings" aria-expanded="false">${t('Show all '+n+' feelings','查看全部 '+n+' 种情绪')}</button>`:''}
     <div role="status" class="retry-label">${esc(label())}</div>
-    ${options('focus',t('Change just one thing','这次只改一项'),focusOptions.map(([name],i)=>[i,name]),contrast?(focus+1)%focusOptions.length:0)}
+    ${options('focus',t('Change just one thing','这次只改一项'),focusOptions.map(([name],i)=>[i,name]),focus??0)}
     <div class="recap-actions">
      <button type="button" class="btn try-same">${icon('rotate-ccw')}${n===1?t('Repeat this feeling','再练这种情绪'):t('Retry this pair','对比练习')}</button>
      ${n===1?'':`<button type="button" class="btn partner-test">${icon('speech')}${t('Partner guesses','让同伴猜')}</button>`}
@@ -281,8 +288,9 @@ function begin(round){
 }
 
 // Pass-and-play. Only the speaker sees the answer. No voice recognition or uploads.
-function partnerGuess(stage,pair,line,focus){
+function partnerGuess(stage,pair,line,index){
  const summary=$('.result-in',stage),previousY=stage.scrollTop
+ const focus=focusOptions[index],sounds=listenFor[index],unsure=t('Not sure','没听清')
  const panel=document.createElement('div')
  panel.className='partner-panel'
  stage.replaceChildren(panel)
@@ -296,28 +304,61 @@ function partnerGuess(stage,pair,line,focus){
     $('.partner-test',summary).focus({preventScroll:true})
    }
  }
- function speak(){
-   const [answer]=shuffled(pair)
+ function speak(practice){
+   const answer=practice||shuffled(pair)[0]
+   const intended=pair.indexOf(answer)+1
    window.stmCue?.('tap')
-   show(`<h2 tabindex="-1">${t('Speaker only','请说话的人看屏幕')}</h2>
-    <p>${t('Hide the screen. Say the line with this feeling.','别让同伴看屏幕。用这种情绪说出台词。')}</p>
-    <div class="cue-box" style="background:${colors[answer.i]}"><div class="cue-name">${face(answer.i)}<strong>${esc(answer.name)}</strong></div><p>${esc(answer.context)}</p><p class="cue-focus">${esc(focus[pair.indexOf(answer)+1])}</p></div>
+   show(`<h2 tabindex="-1">${practice?t('Rehearse together','一起练习'):t('Speaker only','请说话的人看屏幕')}</h2>
+    <p>${practice?t('Take turns saying the line. How does the sound change?','轮流说这句台词。听听你们的语气有什么不同。'):t('Hide the screen. Say the line with this feeling.','别让同伴看屏幕。用这种情绪说出台词。')}</p>
+    <div class="cue-box" style="background:${colors[answer.i]}"><div class="cue-name">${face(answer.i)}<strong>${esc(answer.name)}</strong></div><p>${esc(answer.context)}</p><p class="cue-focus">${esc(focus[intended])}</p></div>
     <p class="recap-line" dir="auto">${esc(line)}</p>
-    <button class="btn dark handoff" type="button">${icon('eye-off')}${t('Hide answer & pass','隐藏答案，交给同伴')}</button>`)
+    ${practice?`<button class="btn dark guess-again" type="button">${icon('shuffle')}${t('Start a new guess','重新抽情绪再猜')}</button>`:
+    `<button class="btn dark handoff" type="button">${icon('eye-off')}${t('Hide answer & pass','隐藏答案，交给同伴')}</button>`}`)
+   if(practice){
+    $('.guess-again',panel).onclick=()=>speak()
+    return
+   }
    $('.handoff',panel).onclick=()=>{
     const choices=shuffled(pair)
-    show(`<h2 tabindex="-1">${t('Which feeling did you hear?','你听出了哪种情绪？')}</h2>
-     <p class="recap-line" dir="auto">${esc(line)}</p>
-     <div class="guesses">${choices.map((c,i)=>`<button type="button" class="btn" data-guess="${i}">${esc(c.name)}</button>`).join('')}</div>`)
-    $$('[data-guess]',panel).forEach((button,i)=>button.onclick=()=>{
-      const match=choices[i]===answer
-      window.stmCue?.(match?'success':'tap')
-      show(`<h2 tabindex="-1">${match?t('You heard it!','猜对了！'):t('Compare the two','听听两者的区别')}</h2>
-       <p class="answer-pair">${t('Speaker','说话者')} <b>${esc(answer.name)}</b><br>${t('Listener','听者')} <b>${esc(choices[i].name)}</b></p>
-       <p>${match?t('Tell the speaker which sound gave it away. Trade roles and try again.','告诉同伴，你从哪个音听出了情绪。换个角色再试试。'):t('Try the line both ways. Change only the ending. Which felt clearer?','用这两种语气各说一遍，只改变尾音。哪种听起来更清楚？')}</p>
-       <button class="btn dark guess-again" type="button">${icon('shuffle')}${t('Swap roles & play again','交换角色再猜一次')}</button>`)
-      $('.guess-again',panel).onclick=speak
+    let heard=null
+    show(`<h2 tabindex="-1">${t('What did you hear?','你听到了什么？')}</h2>
+     <div role="group" aria-labelledby="sound-question" class="listener-sound">
+      <p id="sound-question">${esc(sounds[0])}</p>
+      ${[1,2,0].map(i=>`<button class="btn" type="button" data-sound="${i}" aria-pressed="false">${esc(i?sounds[i]:unsure)}</button>`).join('')}
+     </div>
+     <div class="guesses" role="group" aria-labelledby="feeling-question">
+      <p id="feeling-question">${t('Choose a feeling to reveal the answer.','选出一种情绪，查看答案。')}</p>
+      ${choices.map((c,i)=>`<button type="button" class="btn" data-guess="${i}">${esc(c.name)}</button>`).join('')}
+      <button type="button" class="btn guess-unsure">${unsure}</button>
+     </div>`)
+    const buttons=$$('[data-sound]',panel)
+    buttons.forEach(button=>button.onclick=()=>{
+      heard=Number(button.dataset.sound)
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+      window.stmCue?.('tap')
     })
+    $$('[data-guess]',panel).forEach((button,i)=>button.onclick=()=>reveal(choices[i]))
+    $('.guess-unsure',panel).onclick=()=>reveal(null)
+    function reveal(guess){
+      const match=guess===answer,clear=heard===intended
+      const feedback=match&&clear?t('Both came through!','语气和情绪都听对了！'):
+       match?t('The feeling came through','情绪猜对了'):
+       clear?t('You caught the sound','声音变化听对了'):t('Try it once more','再试一次')
+      const tip=match&&clear?t('Try the other feeling. Keep the line exactly the same.','台词不变，换另一种情绪再说一遍。'):
+       clear?t('Keep that sound. Stress one word to bring out the feeling.','保留这种语气，再重读一个词来突出情绪。'):
+       t('Say it again with the same feeling. ','用同一种情绪再说一次。')+focus[intended]
+      window.stmCue?.(match&&clear?'success':'tap')
+      show(`<h2 tabindex="-1">${feedback}</h2>
+       <div class="answer-pair">
+        <p>${t('Speaker','说话者')}<b>${esc(answer.name)} · ${esc(sounds[intended])}</b></p>
+        <p>${t('Listener','听者')}<b>${esc(guess?.name||unsure)}${heard===null?'':' · '+esc(heard?sounds[heard]:unsure)}</b></p>
+       </div>
+       <p>${esc(tip)}</p>
+       <button class="btn drill-again" type="button">${icon('rotate-ccw')}${match&&clear?t('Try the other feeling','练另一种情绪'):t('Retry this feeling','重试这种情绪')}</button>
+       <button class="btn dark guess-again" type="button">${icon('shuffle')}${t('Swap roles & play again','交换角色再猜一次')}</button>`)
+      $('.drill-again',panel).onclick=()=>speak(match&&clear?pair[2-intended]:answer)
+      $('.guess-again',panel).onclick=()=>speak()
+    }
    }
  }
  speak()

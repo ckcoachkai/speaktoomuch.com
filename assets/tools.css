@@ -265,3 +265,11 @@ button.photo-frame{cursor:zoom-in;aspect-ratio:1.5}
 
 .photo-credit{position:absolute;bottom:9px;left:9px;font-size:14px;color:white;background:#111d;border-radius:24px;text-decoration:none;padding:7px 13px}.photo-credit .ic{width:16px;height:16px}
 .extra-example{margin-top:16px}.coaching .btn{text-align:center}
+
+/* Cover the display while keeping the regular page inside the phone's edges.
+   Full-screen round dialogs already place their own controls in .round-in. */
+@media screen {
+ body:is(.page-pictures,.page-pecha,.page-studio,.page-emotions,.page-five,.page-credits) {
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+ }
+}

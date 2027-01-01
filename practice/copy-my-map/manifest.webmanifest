@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Guide a partner or rebuild a hidden layout. Work alone or in pairs. Describe a map, place the pieces and compare the two layouts.",
+  "description": "Follow clues or guide a partner. Place four landmarks and compare the maps. You can also make your own map.",
   "icons": [
     {
       "src": "/practice/art/blueprint192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "口述拼图",
+    "zh-Hans": "口述拼图",
+    "zh-CN": "口述拼图"
+  },
+  "short_name_localized": {
+    "zh": "口述拼图",
+    "zh-Hans": "口述拼图",
+    "zh-CN": "口述拼图"
+  },
+  "description_localized": {
+    "zh": "按提示摆地标，或描述给搭档听。放好四个地标，对照两张地图。还可以自己设计地图。",
+    "zh-Hans": "按提示摆地标，或描述给搭档听。放好四个地标，对照两张地图。还可以自己设计地图。",
+    "zh-CN": "按提示摆地标，或描述给搭档听。放好四个地标，对照两张地图。还可以自己设计地图。"
+  }
 }

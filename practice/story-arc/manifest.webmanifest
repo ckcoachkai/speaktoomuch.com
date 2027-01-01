@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Sort five scenes, then tell the story aloud. Arrange the scenes, tap two to swap and retell with fewer cues.",
+  "description": "Sort five scenes, then tell the story aloud. Tap two filled frames to swap them. Retell the story with fewer cues.",
   "icons": [
     {
       "src": "/practice/art/story192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "排序讲故事",
+    "zh-Hans": "排序讲故事",
+    "zh-CN": "排序讲故事"
+  },
+  "short_name_localized": {
+    "zh": "排序讲故事",
+    "zh-Hans": "排序讲故事",
+    "zh-CN": "排序讲故事"
+  },
+  "description_localized": {
+    "zh": "排好五个片段，开口讲完整个故事。点选两个已填好的格子就能交换位置。试着少看提示，复述故事。",
+    "zh-Hans": "排好五个片段，开口讲完整个故事。点选两个已填好的格子就能交换位置。试着少看提示，复述故事。",
+    "zh-CN": "排好五个片段，开口讲完整个故事。点选两个已填好的格子就能交换位置。试着少看提示，复述故事。"
+  }
 }

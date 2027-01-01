@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Mark hesitations and retry one line. Use a microphone, tap to mark a word or check a transcript.",
+  "description": "Flag filler words and long pauses. Check pauses with a mic, mark words by hand or paste a transcript. Then retry one line.",
   "icons": [
     {
       "src": "/practice/art/fillers192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "口头禅与停顿",
+    "zh-Hans": "口头禅与停顿",
+    "zh-CN": "口头禅与停顿"
+  },
+  "short_name_localized": {
+    "zh": "口头禅与停顿",
+    "zh-Hans": "口头禅与停顿",
+    "zh-CN": "口头禅与停顿"
+  },
+  "description_localized": {
+    "zh": "标出口头禅和长停顿。用麦克风检测停顿、手动标记口头禅或粘贴文本。挑一句重练。",
+    "zh-Hans": "标出口头禅和长停顿。用麦克风检测停顿、手动标记口头禅或粘贴文本。挑一句重练。",
+    "zh-CN": "标出口头禅和长停顿。用麦克风检测停顿、手动标记口头禅或粘贴文本。挑一句重练。"
+  }
 }

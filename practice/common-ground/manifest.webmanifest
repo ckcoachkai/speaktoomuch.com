@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Ask what matters. Trade one term at a time. Ask about priorities, trade concessions and propose terms that work for both sides.",
+  "description": "Ask what matters. Make an offer. Check which conditions your offer meets. Try changing one term at a time.",
   "icons": [
     {
       "src": "/practice/art/deal192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "协商方案",
+    "zh-Hans": "协商方案",
+    "zh-CN": "协商方案"
+  },
+  "short_name_localized": {
+    "zh": "协商方案",
+    "zh-Hans": "协商方案",
+    "zh-CN": "协商方案"
+  },
+  "description_localized": {
+    "zh": "问清双方需求，提出一套方案。看看方案满足了哪些条件，再试着每次只改一项。",
+    "zh-Hans": "问清双方需求，提出一套方案。看看方案满足了哪些条件，再试着每次只改一项。",
+    "zh-CN": "问清双方需求，提出一套方案。看看方案满足了哪些条件，再试着每次只改一项。"
+  }
 }

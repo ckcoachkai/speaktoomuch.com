@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Find the weak link and repair the claim. Mark the weak phrase, name the flaw and rebuild the claim.",
+  "description": "Spot a flaw. Fill two gaps to fix the claim. Compare the claim with the evidence and choose why it goes too far.",
   "icons": [
     {
       "src": "/practice/art/logic192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "找出逻辑漏洞",
+    "zh-Hans": "找出逻辑漏洞",
+    "zh-CN": "找出逻辑漏洞"
+  },
+  "short_name_localized": {
+    "zh": "找出逻辑漏洞",
+    "zh-Hans": "找出逻辑漏洞",
+    "zh-CN": "找出逻辑漏洞"
+  },
+  "description_localized": {
+    "zh": "点出漏洞，再填两处空白修正论点。对照证据和结论，找出论证站不住脚的原因。",
+    "zh-Hans": "点出漏洞，再填两处空白修正论点。对照证据和结论，找出论证站不住脚的原因。",
+    "zh-CN": "点出漏洞，再填两处空白修正论点。对照证据和结论，找出论证站不住脚的原因。"
+  }
 }

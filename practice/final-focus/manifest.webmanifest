@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Pick the key issue and win the last 30 seconds. Allocate 30 seconds, order your best points and deliver a closing from the existing record.",
+  "description": "Plan and deliver a 30-second closing. Give your strongest reason 15 seconds. Leave time to answer an objection.",
   "icons": [
     {
       "src": "/practice/art/final192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "30 秒结辩",
+    "zh-Hans": "30 秒结辩",
+    "zh-CN": "30 秒结辩"
+  },
+  "short_name_localized": {
+    "zh": "30 秒结辩",
+    "zh-Hans": "30 秒结辩",
+    "zh-CN": "30 秒结辩"
+  },
+  "description_localized": {
+    "zh": "安排好时间，再用 30 秒完成结辩。给最有力的理由留 15 秒，再安排时间回应质疑。",
+    "zh-Hans": "安排好时间，再用 30 秒完成结辩。给最有力的理由留 15 秒，再安排时间回应质疑。",
+    "zh-CN": "安排好时间，再用 30 秒完成结辩。给最有力的理由留 15 秒，再安排时间回应质疑。"
+  }
 }

@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Pick three details and pass them on. Hear or read a short briefing, pick three accurate notes and relay the message in your own words.",
+  "description": "Pick three details and retell a message. Listen to a short briefing or read it once. Check any details you missed.",
   "icons": [
     {
       "src": "/practice/art/catch192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "听后复述",
+    "zh-Hans": "听后复述",
+    "zh-CN": "听后复述"
+  },
+  "short_name_localized": {
+    "zh": "听后复述",
+    "zh-Hans": "听后复述",
+    "zh-CN": "听后复述"
+  },
+  "description_localized": {
+    "zh": "选出三条关键信息，再转述简报。听一段简报，也可以读一遍原文。答完再核对遗漏的细节。",
+    "zh-Hans": "选出三条关键信息，再转述简报。听一段简报，也可以读一遍原文。答完再核对遗漏的细节。",
+    "zh-CN": "选出三条关键信息，再转述简报。听一段简报，也可以读一遍原文。答完再核对遗漏的细节。"
+  }
 }

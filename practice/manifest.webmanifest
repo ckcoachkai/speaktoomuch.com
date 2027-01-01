@@ -28,9 +28,29 @@
     "games",
     "productivity"
   ],
+  "name_localized": {
+    "zh": "Speak Too Much 表达练习",
+    "zh-Hans": "Speak Too Much 表达练习",
+    "zh-CN": "Speak Too Much 表达练习"
+  },
+  "short_name_localized": {
+    "zh": "表达练习",
+    "zh-Hans": "表达练习",
+    "zh-CN": "表达练习"
+  },
+  "description_localized": {
+    "zh": "用英语或中文练习演讲、沟通和辩论。提供 16 款游戏、6 款工具和四周练习计划，无需注册。",
+    "zh-Hans": "用英语或中文练习演讲、沟通和辩论。提供 16 款游戏、6 款工具和四周练习计划，无需注册。",
+    "zh-CN": "用英语或中文练习演讲、沟通和辩论。提供 16 款游戏、6 款工具和四周练习计划，无需注册。"
+  },
   "shortcuts": [
     {
       "name": "Impromptu Q&A",
+      "name_localized": {
+        "zh": "即兴问答",
+        "zh-Hans": "即兴问答",
+        "zh-CN": "即兴问答"
+      },
       "url": "/practice/on-the-spot/",
       "icons": [
         {
@@ -42,6 +62,11 @@
     },
     {
       "name": "Choose a Reply",
+      "name_localized": {
+        "zh": "情景对话选择",
+        "zh-Hans": "情景对话选择",
+        "zh-CN": "情景对话选择"
+      },
       "url": "/practice/read-the-room/",
       "icons": [
         {
@@ -53,6 +78,11 @@
     },
     {
       "name": "Debate Timer",
+      "name_localized": {
+        "zh": "辩论计时器",
+        "zh-Hans": "辩论计时器",
+        "zh-CN": "辩论计时器"
+      },
       "url": "/practice/debate-timer/",
       "icons": [
         {
@@ -64,6 +94,11 @@
     },
     {
       "name": "Fillers & Pauses",
+      "name_localized": {
+        "zh": "口头禅与停顿",
+        "zh-Hans": "口头禅与停顿",
+        "zh-CN": "口头禅与停顿"
+      },
       "url": "/practice/filler-check/",
       "icons": [
         {

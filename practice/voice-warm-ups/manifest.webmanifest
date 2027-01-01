@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "发声热身",
+    "zh-Hans": "发声热身",
+    "zh-CN": "发声热身"
+  },
+  "short_name_localized": {
+    "zh": "发声热身",
+    "zh-Hans": "发声热身",
+    "zh-CN": "发声热身"
+  },
+  "description_localized": {
+    "zh": "用哼鸣、颤音或绕口令热身。挑一种练习，或用一分钟练完三种。",
+    "zh-Hans": "用哼鸣、颤音或绕口令热身。挑一种练习，或用一分钟练完三种。",
+    "zh-CN": "用哼鸣、颤音或绕口令热身。挑一种练习，或用一分钟练完三种。"
+  }
 }

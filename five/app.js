@@ -14,8 +14,11 @@ const usedCount=n=>t(n+' of 5 words marked','已勾选 '+n+' / 5 个词')
 const initial=t('Tap each word as you say it.','说到哪个词，就点一下。')
 const visibleSource=()=>deckName($('#deck').value)
 
-function tokens(words){
- return words.map((word,i)=>`<button type="button" data-n="${i}" aria-pressed="false">${icon('check')}${esc(word)}</button>`).join('')
+function tokens(words,marked){
+ return words.map((word,i)=>{
+   const used=!!marked?.has(word)
+   return `<button type="button" data-n="${i}" class="${used?'used':''}" aria-pressed="${used}">${icon('check')}${esc(word)}</button>`
+ }).join('')
 }
 function track(stage,words,marked,update){
  $$('.tokens button',stage).forEach(button=>button.onclick=()=>{
@@ -23,6 +26,7 @@ function track(stage,words,marked,update){
    if(add)marked.add(word)
    else marked.delete(word)
    button.setAttribute('aria-pressed',String(add))
+   button.classList.toggle('used',add)
    // Only the speaker or listener marks a word. No voice detection is implied.
    window.stmCue?.(marked.size===5?'success':'tap')
    update(marked.size)
@@ -32,7 +36,7 @@ function track(stage,words,marked,update){
 host.innerHTML=`<div class="stage-config">
  <div class="five-brief">
   <div class="link-demo" aria-hidden="true">${[1,2,3,4,5].map(i=>`<span>${i<=2?icon('check'):i}</span>`).join('')}</div>
-  <p class="lead">${t('Answer a surprise question out loud. Use all five words and tap each one as you say it.','抽一道题，开口回答。把五个词都用上，说到哪个词就点一下。')}</p>
+  <p class="lead">${t('Answer a surprise question using five words. Tap them as you speak or mark them at the end.','用五个词回答一道即兴题。可以边说边点，也可以讲完再勾选。')}</p>
  </div>
  <div class="settings-stack">
   ${durations(120)}
@@ -69,7 +73,7 @@ example.ontoggle=()=>{
     <div class="tokens samplewords">${tokens(sample)}</div>
     <p class="sample-count" role="status">${hint}</p>
    </div>
-   <p class="example-answer">${t('“I remember the surprises. On my flight to Shanghai, the pilot promised the thunder would pass. Then a tiny piano started playing behind me.” Where could the lemon fit?','“最难忘的是意外的事。飞往上海时，飞行员说雷声很快就会停。这时，身后传来了小钢琴的声音。”那颗柠檬会在哪里出现呢？')}</p>`
+   <p class="example-answer">${t('“I remember the surprises. On my flight to Shanghai, the pilot promised the thunder would pass. Then a tiny piano started playing behind me.”','“最难忘的是意外的事。飞往上海时，飞行员说雷声很快就会停。这时，身后传来了小钢琴的声音。”')}</p><p class="hint">${t('The example uses four words. Add the fifth.','示例用了四个词，试着把第五个词也加进去。')}</p>`
  track(body,sample,new Set(),n=>$('.sample-count').textContent=n===5?t('All five! Finish with your answer about the trip.','五个词都用上了！用一句话说说旅行为何难忘。'):n?usedCount(n):hint)
 }
 
@@ -131,11 +135,74 @@ function draw(settings){
  return {...settings,q,other,round:shuffled(list)}
 }
 
+// A missed tap can be corrected in review. No recording or automatic scoring.
+const connectors=[
+ [t('because','因为'),t('Give a reason.','说出原因。'),t('The pilot smiled because the thunder stopped.','飞行员笑了，因为雷声停了。')],
+ [t('but','但是'),t('Change what we expect.','说出意想不到的转折。'),t('I expected thunder, but I heard a piano.','我以为会听到雷声，但是传来的却是钢琴声。')],
+ [t('so','所以'),t('Show a consequence.','说出结果。'),t('The thunder stopped, so the pilot took off.','雷声停了，所以飞行员起飞了。')]
+]
+function pairsFor(round,marked){
+ const missing=round.filter(w=>!marked.has(w)),used=round.filter(w=>marked.has(w))
+ const pairs=[]
+ // Prefer joining an omitted word to an idea already used. Rotate through
+ // every possible pair without changing the upcoming random draw.
+ for(let shift=0;shift<used.length;shift++){
+   missing.forEach((w,i)=>pairs.push([w,used[(i+shift)%used.length]]))
+ }
+ for(const words of [missing,used]){
+   for(let i=0;i<words.length;i++){
+     for(let j=i+1;j<words.length;j++)pairs.push([words[i],words[j]])
+   }
+ }
+ return pairs
+}
+function bridgeFocus({pair:[a,b],index}){
+ const word=connectors[index][0]
+ return t(`Link “${a}” and “${b}” with “${word}”.`,`用“${word}”把“${a}”和“${b}”连起来。`)
+}
+function showBridge(stage,q,round,marked,retry){
+ const original=$('.result-in',stage),top=stage.scrollTop
+ const view=document.createElement('div')
+ view.className='bridge-panel'
+ const pairs=pairsFor(round,marked)
+ let pair=0,index=0
+ view.innerHTML=`<h2 tabindex="-1">${t('Link two words','把两个词连起来')}</h2>
+ <p class="bridge-question">${esc(q)}</p>
+ <p>${t('Use both words in one sentence that answers the question.','用一句话回答上面的问题，两个词都要用到。')}</p>
+ <div class="bridge-words" role="status"></div>
+ <div class="link-choices" role="group" aria-label="${t('Connecting word','选择连接词')}">${connectors.map(([part],i)=>`<button type="button" data-link="${i}" aria-pressed="false">${part}</button>`).join('')}</div>
+ <p class="bridge-hint" aria-live="polite"></p>
+ <div class="bridge-extra">
+  <button type="button" class="bridge-cycle">${icon('shuffle')}${t('Change pair','换两个词')}</button>
+  <details><summary>${t('Example','示例')}</summary><p></p></details>
+ </div>
+ <button type="button" class="btn bridge-play">${icon('rotate-ccw')}${t('Retry all five with this link','用这个连接词再练五词串讲')}</button>
+ <button type="button" class="bridge-return">${icon('arrow-left')}${t('Back to review','返回回顾')}</button>`
+ function render(){
+   const [first,second]=pairs[pair]
+   $('.bridge-words',view).innerHTML=`<b>${esc(first)}</b><span>${connectors[index][0]}</span><b>${esc(second)}</b>`
+   $$('[data-link]',view).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
+   $('.bridge-hint',view).textContent=connectors[index][1]
+   $('details p',view).textContent=connectors[index][2]
+ }
+ $$('[data-link]',view).forEach((b,i)=>b.onclick=()=>{index=i;render();window.stmCue?.('tap')})
+ $('.bridge-cycle',view).onclick=()=>{pair=(pair+1)%pairs.length;render();window.stmCue?.('tap')}
+ $('.bridge-play',view).onclick=()=>retry({pair:pairs[pair],index})
+ $('.bridge-return',view).onclick=()=>{
+   stage.replaceChildren(original);stage.scrollTop=top
+   $('.link-words',original).focus({preventScroll:true})
+ }
+ stage.replaceChildren(view)
+ render();stage.scrollTop=0;$('h2',view).focus({preventScroll:true})
+}
+
 let running
 function launch(current,previous=null){
  const {q,other,round,seconds,topic,prep}=current,marked=new Set()
  let ended=false,elapsed=0,stageRef
  const focus=previous?.focus||''
+ const bridge=previous?.bridge
+ let ending
  running=runRound({title,seconds,prep,theme:'word-round',again:()=>launch(draw(current)),
   resultTitle:()=>ended?t('Round complete','本轮完成'):t('Time’s up!','时间到！'),
   setup(stage,{stop,skip}){
@@ -152,25 +219,34 @@ function launch(current,previous=null){
      $('.finish-words span',stage).textContent=n===5?t('Finish round','完成本轮'):t('Review my answer','结束并回顾')
    })
    $('.finish-words',stage).onclick=()=>{ended=true;skip(seconds)}
+   function retry(newBridge){
+     const next={size:marked.size,seconds:elapsed,check:ending,focus:newBridge?bridgeFocus(newBridge):goal(ending),bridge:newBridge}
+     stop()
+     launch(current,next)
+   }
    stage.addEventListener('click',ev=>{
      const check=ev.target.closest('[data-ending]')
      if(check){
        $$('[data-ending]',stage).forEach(btn=>btn.setAttribute('aria-pressed',String(btn===check)))
-       const direct=check.dataset.ending==='yes'
-       $('.word-advice',stage).textContent=advice(direct)
+       ending=check.dataset.ending
+       $('.word-advice',stage).textContent=advice(ending==='yes')
        window.stmCue?.('tap')
+       return
      }
-     if(!ev.target.closest('.retry-words'))return
-     const checkResult=$('[data-ending][aria-pressed=true]',stage)?.dataset.ending
-     const next={size:marked.size,seconds:elapsed,check:checkResult,focus:goal(checkResult)}
-     stop()
-     launch(current,next)
+     if(ev.target.closest('.link-words'))showBridge(stage,q,round,marked,retry)
+     if(ev.target.closest('.retry-words'))retry()
    })
   },
   tick(s){elapsed=Math.min(seconds,Math.ceil(s.elapsed))},
   finish(){
    if(!ended)elapsed=seconds
    queueMicrotask(()=>{
+     if(!stageRef?.isConnected)return
+     track(stageRef,round,marked,n=>{
+       $('.word-summary b',stageRef).textContent=usedCount(n)+' · '+time(elapsed)
+       $('.word-advice',stageRef).textContent=advice(ending===undefined?undefined:ending==='yes')
+       if(bridge)$('.bridge-recap',stageRef).textContent=bridgeReview()
+     })
      const btn=$('.again',stageRef)
      if(btn){
        btn.innerHTML=icon('shuffle')+t('New draw','换题换词')
@@ -179,15 +255,25 @@ function launch(current,previous=null){
      const settings=$('.settings',stageRef)
      if(settings)settings.textContent=t('Settings','返回设置')
    })
-   return `<p class="word-summary"><b>${usedCount(marked.size)} · ${time(elapsed)}</b>${previous?`<span>${t('Last try','上次')} ${previous.size} / 5 · ${time(previous.seconds)}${previous.check==='yes'?t(' · Clear ending',' · 结尾扣题'):previous.check==='no'?t(' · Rework ending',' · 结尾待改'):''}</span>`:''}</p>
-   <p class="recap-question">${esc(q)}</p><div class="tokens">${round.map(w=>`<span class="${marked.has(w)?'used':''}">${marked.has(w)?'✓ ':''}${esc(w)}</span>`).join('')}</div>
+   return `<p class="word-summary"><b role="status">${usedCount(marked.size)} · ${time(elapsed)}</b>${previous?`<span>${t('Last try','上次')} ${previous.size} / 5 · ${time(previous.seconds)}${previous.check==='yes'?t(' · Clear ending',' · 结尾扣题'):previous.check==='no'?t(' · Rework ending',' · 结尾待改'):''}</span>`:''}</p>
+   <p class="recap-question">${esc(q)}</p>
+   <p class="mark-note" id="mark-note">${t('Tap a word to correct your marks.','点词语可勾选或取消。')}</p>
+   <div class="tokens" role="group" aria-labelledby="mark-note">${tokens(round,marked)}</div>
+   ${bridge?`<p class="bridge-recap">${esc(bridgeReview())}</p>`:''}
    <fieldset class="ending-check"><legend>${t('Did your ending answer the question?','最后一句话回答了问题吗？')}</legend>
    <button type="button" data-ending="yes" aria-pressed="false">${t('Yes','回答了')}</button>
    <button type="button" data-ending="no" aria-pressed="false">${t('Not yet','还没有')}</button></fieldset>
    <p class="word-advice" role="status">${esc(advice())}</p>
-   <button type="button" class="btn retry-words">${icon('rotate-ccw')}${t('Retry these five','用这五个词再试一次')}</button>`
+   <div class="word-actions">
+   <button type="button" class="btn retry-words">${icon('rotate-ccw')}${t('Retry these five','重讲五个词')}</button>
+   <button type="button" class="btn link-words">${t('Link two words','连词造句')}</button></div>`
   }
  })
+ function bridgeReview(){
+   const [a,b]=bridge.pair,join=connectors[bridge.index][0]
+   if(!marked.has(a)||!marked.has(b))return bridgeFocus(bridge)
+   return t(`Try a shorter sentence linking “${a}” and “${b}” with “${join}”.`,`用“${join}”把“${a}”和“${b}”连起来，试着再说得简短些。`)
+ }
  function goal(check){
    if(check==='no')return t('Save the last sentence for a direct answer.','最后一句用来直接回答问题。')
    const missed=round.find(w=>!marked.has(w))
@@ -197,8 +283,8 @@ function launch(current,previous=null){
  function advice(direct){
    if(direct===false)return t('Try closing with “That’s why…” and give your answer in one sentence.','试着用“所以……”开头，用一句话回答问题。')
    const missed=round.find(w=>!marked.has(w))
-   if(missed)return goal()
-   return goal()+' '+(direct?t('Keep your ending. Change the way you get there.','保留原来的结尾，换个过程试试。'):t('Can you bring the ending back to the question?','结尾能回到题目上吗？'))
+   if(missed||!direct)return goal()
+   return goal()+' '+t('Keep your ending.','保留刚才的结尾。')
  }
 }
 

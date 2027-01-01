@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Change volume, pitch, speed or pauses. Follow the guide or compare your delivery with the microphone.",
+  "description": "Practice volume, pitch, pace or pauses. Read one line twice. Change one thing and compare the two attempts.",
   "icons": [
     {
       "src": "/practice/art/power192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "声音控制练习",
+    "zh-Hans": "声音控制练习",
+    "zh-CN": "声音控制练习"
+  },
+  "short_name_localized": {
+    "zh": "声音控制练习",
+    "zh-Hans": "声音控制练习",
+    "zh-CN": "声音控制练习"
+  },
+  "description_localized": {
+    "zh": "练习控制音量、音高、语速或停顿。同一句话读两遍。每次只调整一点，比较两次的效果。",
+    "zh-Hans": "练习控制音量、音高、语速或停顿。同一句话读两遍。每次只调整一点，比较两次的效果。",
+    "zh-CN": "练习控制音量、音高、语速或停顿。同一句话读两遍。每次只调整一点，比较两次的效果。"
+  }
 }

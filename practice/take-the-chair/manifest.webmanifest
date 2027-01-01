@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Ask three people and agree on a next step. Use four turns to find a constraint, a solution and a volunteer. Close with a decision, owner and deadline.",
+  "description": "Ask up to four questions. Agree on a plan. Find out what’s possible. Close the meeting by saying who will do what and by when.",
   "icons": [
     {
       "src": "/practice/art/chair192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "主持会议",
+    "zh-Hans": "主持会议",
+    "zh-CN": "主持会议"
+  },
+  "short_name_localized": {
+    "zh": "主持会议",
+    "zh-Hans": "主持会议",
+    "zh-CN": "主持会议"
+  },
+  "description_localized": {
+    "zh": "最多问四个问题，敲定下一步。问清有哪些限制、怎么办、谁愿意接手。散会前说清分工和期限。",
+    "zh-Hans": "最多问四个问题，敲定下一步。问清有哪些限制、怎么办、谁愿意接手。散会前说清分工和期限。",
+    "zh-CN": "最多问四个问题，敲定下一步。问清有哪些限制、怎么办、谁愿意接手。散会前说清分工和期限。"
+  }
 }

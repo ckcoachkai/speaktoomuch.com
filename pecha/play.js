@@ -8,10 +8,15 @@ const cue=name=>{try{window.stmCue?.(name)}catch{}}
 // audio recording or hidden judging. Marks belong to this deck only.
 export function play(slides,focus,newPhotos,setRound){
  const total=slides.length
- const checked=new Set(),marked=new Set()
- let pair=0
+ const checked=new Set(),marked=new Set(),attempts=new Map()
+ let pair=0,lastTalk
  const linkTitle=()=>t(`Photos ${pair+1} and ${pair+2}`,`第 ${pair+1}、${pair+2} 张照片`)
- const score=()=>t(`Self-check · ${checked.size} of ${total-1} marked`,`自评 · 已勾选 ${checked.size} 处，共 ${total-1} 处`)
+ const score=()=>t(`Full talk · ${checked.size} of ${total-1} checked`,`整场自评 · 已勾选 ${checked.size} / ${total-1} 处`)
+   +(lastTalk==null?'':t(` · Previous ${lastTalk}`,` · 上次 ${lastTalk} 处`))
+ const practiceHeading=t('Practice a tricky transition','选一处难接的转场再练')
+ const guidedLabel=t('With hints','看提示'),freeLabel=t('No hints','不看提示')
+ const yes=t('Yes','能'),no=t('Not yet','还不能')
+ const retryLabel=t('Retry this pair · 20s','重练这两张 · 20 秒')
  const credit=({id,alt},i)=>`<a target="_blank" rel="noopener" href="../credits/?photo=${encodeURIComponent(id)}"
    aria-label="${t('Photo ','照片 ')}${i+1} · ${esc(t('Photo credit for ','照片来源，')+alt)}">${t('Photo ','照片 ')}${i+1}</a>`
  function finish(link){
@@ -20,17 +25,30 @@ export function play(slides,focus,newPhotos,setRound){
    :t(`${total} photos · ${time(total*20)} · ${focus.label}`,`${total} 张照片 · ${time(total*20)} · ${focus.label}`)
   return `<p class="deck-result">${round}</p>
   <section class="transition-review" aria-labelledby="transition-title">
-   <h3 id="transition-title">${t('Practice a tricky transition','选一处难接的转场再练')}</h3>
+   <h3 id="transition-title">${practiceHeading}</h3>
    <div class="pair-picker">
     <button class="square pair-prev" aria-label="${t('Previous transition','上一处转场')}">${icon('chevron-left')}</button>
     <div class="pair-pics"></div>
     <button class="square pair-next" aria-label="${t('Next transition','下一处转场')}">${icon('chevron-right')}</button>
    </div>
    <div class="pair-info" role="status" aria-atomic="true"></div>
-   ${marked.size>1?`<button class="next-flag">${flag} ${t(`Next flagged pair (${marked.size})`,`下一处标记（共 ${marked.size} 处）`)}</button>`:''}
-   <button class="btn sun pair-go">${icon('play')} ${t('Retry this pair · 20s','重练这两张 · 20 秒')}</button>
-   <label class="pair-check"><input type="checkbox"> <span>${focus.test}</span></label>
-   <span class="pair-score" role="status">${score()}</span>
+   ${marked.size?`<button class="next-flag">${flag} ${marked.size>1?t(`Next flagged pair (${marked.size})`,`下一处标记（共 ${marked.size} 处）`):t('Back to flagged pair','回到标记处')}</button>`:''}
+   <div class="pair-reflect" role="group" aria-labelledby="listen-question" hidden>
+    <p id="listen-question">${focus.listen}</p>
+    <div class="retry-answer">
+     <button class="answer-yes" aria-pressed="false">${yes}</button>
+     <button class="answer-no" aria-pressed="false">${no}</button>
+    </div>
+    <p class="retry-tip" role="status"></p>
+   </div>
+   <div class="pair-replay" role="group" aria-label="${retryLabel}">
+    <button class="btn sun pair-go">${icon('play')} <span>${retryLabel}</span></button>
+    <button class="btn pair-free" hidden>${icon('play')} ${freeLabel}</button>
+   </div>
+   <div class="full-check">
+    <span id="talk-score" class="pair-score" role="status">${score()}</span>
+    <label class="pair-check"><input type="checkbox" aria-describedby="talk-score"> <span>${focus.test}</span></label>
+   </div>
   </section>
   <div class="deck-options">
    <button class="btn same-slides">${icon('rotate-ccw')} ${t('Retry all '+total,'重练全部 '+total+' 张')}</button>
@@ -41,7 +59,7 @@ export function play(slides,focus,newPhotos,setRound){
   </details>`
  }
 
- function run(link=false){
+ function run(link=false,guided=true){
   const perSlide=link?10:20
   const frames=link?slides.slice(pair,pair+2):slides
   let index=-1,prev=-1,renderPair
@@ -52,21 +70,50 @@ export function play(slides,focus,newPhotos,setRound){
    onClose(){setRound(null);$('#start').focus({preventScroll:true})},
    resultTitle:link?t('How did it flow?','这次接得顺吗？'):t('Talk complete','演讲完成'),
    setup(stage,{stop}){
-    stage.innerHTML=`<div class="projection"><div class="screen"></div>
+    stage.innerHTML=`<div class="projection${guided?'':' no-hints'}"><div class="screen"></div>
      <div class="slide-bar">
       <div class="mini-track"><span></span></div>
       <b class="number" role="status" aria-live="polite" aria-atomic="true"></b>
-      <div class="slide-cue"></div><b class="left"></b>
+      <div class="slide-cue" ${guided?'':'hidden'}></div><b class="left"></b>
      </div>
      ${link?'':`<button class="flag-pair" hidden aria-pressed="false">${flag}<span></span></button>`}
     </div>`
+    function assess(a){
+     $('.answer-yes',stage).setAttribute('aria-pressed',String(a?.heard===true))
+     $('.answer-no',stage).setAttribute('aria-pressed',String(a?.heard===false))
+     if(!a){$('.retry-tip',stage).textContent='';return}
+     const before=a.previous==null?'':t(`Last time · ${a.previous?yes:no}. `,`上次选了“${a.previous?yes:no}”。`)
+     const tip=a.heard==null?t('Answer yourself or ask a listener.','自己选，也可以请听众判断。')
+       :!a.heard?focus.coach
+       :a.guided?t('Now try the same link without hints.','现在不看提示，再试一次同样的转场。')
+       :t('Try the same technique on a different pair.','换两张图，试试同样的转场方法。')
+     $('.retry-tip',stage).textContent=before+tip
+     $('.pair-replay',stage).classList.toggle('suggest-free',a.heard===true)
+    }
     function select(){
      const picker=$('.pair-pics',stage)
      if(!picker)return
      const first=slides[pair],second=slides[pair+1]
+     first.img.alt=first.alt
+     second.img.alt=second.alt
      picker.replaceChildren(first.img,second.img)
-     $('.pair-info',stage).innerHTML=`${marked.has(pair)?`<span class="flagged">${flag} ${t('Flagged','已标记')}</span> `:''}<b>${linkTitle()}</b> · ${t('10s each','每张 10 秒')}`
+     $('.pair-info',stage).innerHTML=`${marked.has(pair)?`<span class="flagged">${flag} ${t('Flagged','已标记')}</span> `:''}<b>${linkTitle()}</b> <span>· ${t('10s each','每张 10 秒')}</span>`
      $('.pair-check input',stage).checked=checked.has(pair)
+     const next=$('.next-flag',stage)
+     if(next){
+      const focused=document.activeElement===next
+      next.hidden=marked.size===1&&marked.has(pair)
+      if(next.hidden&&focused)$('.pair-next',stage).focus({preventScroll:true})
+     }
+     const a=attempts.get(pair)
+     const label=a?.guided?guidedLabel:freeLabel
+     $('#transition-title',stage).textContent=a?t(`Retry ${a.count} · ${label}`,`第 ${a.count} 次重练 · ${label}`):practiceHeading
+     $('.pair-reflect',stage).hidden=!a
+     $('.pair-free',stage).hidden=!a
+     $('.pair-go span',stage).textContent=a?guidedLabel:retryLabel
+     $('.pair-replay',stage).classList.toggle('has-retry',!!a)
+     $('.pair-replay',stage).classList.remove('suggest-free')
+     assess(a)
     }
     // Result controls replace the stage content. Delegate here to preserve focus
     // and reuse the same image elements even after a network interruption.
@@ -85,8 +132,23 @@ export function play(slides,focus,newPhotos,setRound){
       select()
       cue('tap')
      }
-     else if(button.matches('.pair-go')){stop();run(true)}
-     else if(button.matches('.same-slides')){stop();run()}
+     else if(button.matches('.answer-yes,.answer-no')){
+      const a=attempts.get(pair)
+      if(!a)return
+      a.heard=button.matches('.answer-yes')
+      assess(a)
+      cue(a.heard?'success':'tap')
+     }
+     else if(button.matches('.pair-go,.pair-free')){stop();run(true,button.matches('.pair-go'))}
+     else if(button.matches('.same-slides')){
+      lastTalk=checked.size||undefined
+      checked.clear()
+      marked.clear()
+      attempts.clear()
+      pair=0
+      stop()
+      run()
+     }
      else if(button.matches('.again')){stop();newPhotos()}
      else if(button.matches('.pair-prev,.pair-next')){
       pair=(pair+(button.matches('.pair-next')?1:-1)+total-1)%(total-1)
@@ -112,7 +174,7 @@ export function play(slides,focus,newPhotos,setRound){
      img.alt=alt
      $('.screen',stage).replaceChildren(img)
      const position=`${index+1} / ${frames.length}`
-     const hint=link?focus.pair[index]:focus.cues[index===0?0:index===frames.length-1?2:1]
+     const hint=!guided?'':link?focus.pair[index]:focus.cues[index===0?0:index===frames.length-1?2:1]
      $('.number',stage).textContent=position
      $('.number',stage).setAttribute('aria-label',[position,alt,hint].join(' '))
      $('.slide-cue',stage).textContent=hint
@@ -123,7 +185,10 @@ export function play(slides,focus,newPhotos,setRound){
     if(prev!==next){prev=next;$('.left',stage).textContent=next+t('s',' 秒')}
    },
    finish(){
-    if(!link&&marked.size)pair=flags()[0]
+    if(link){
+     const a=attempts.get(pair)
+     attempts.set(pair,{count:(a?.count||0)+1,previous:a?.heard,guided})
+    }else if(marked.size)pair=flags()[0]
     queueMicrotask(()=>renderPair?.())
     return finish(link)
    }

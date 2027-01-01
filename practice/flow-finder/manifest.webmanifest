@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Pair each claim with the answer to it. Follow the opening. Connect each reply to its original argument and find the gap.",
+  "description": "Match four replies to three arguments. Follow one point through the debate. Which side had the last word on it?",
   "icons": [
     {
       "src": "/practice/art/flow192.png",
@@ -27,5 +27,20 @@
     "education",
     "games",
     "productivity"
-  ]
+  ],
+  "name_localized": {
+    "zh": "反驳配对",
+    "zh-Hans": "反驳配对",
+    "zh-CN": "反驳配对"
+  },
+  "short_name_localized": {
+    "zh": "反驳配对",
+    "zh-Hans": "反驳配对",
+    "zh-CN": "反驳配对"
+  },
+  "description_localized": {
+    "zh": "把四条回应分别连到三个论点上。追踪一个论点，看看最后是哪一方回应的。",
+    "zh-Hans": "把四条回应分别连到三个论点上。追踪一个论点，看看最后是哪一方回应的。",
+    "zh-CN": "把四条回应分别连到三个论点上。追踪一个论点，看看最后是哪一方回应的。"
+  }
 }
