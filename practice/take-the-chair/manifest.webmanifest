@@ -1,13 +1,13 @@
 {
-  "name": "Take the Chair",
-  "short_name": "Take the Chair",
+  "name": "Lead a Meeting",
+  "short_name": "Lead a Meeting",
   "id": "/practice/take-the-chair/",
   "scope": "/practice/take-the-chair/",
   "start_url": "/practice/take-the-chair/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Give three people the floor and close with a clear decision. Use four turns to find a constraint, a solution and a volunteer. Close with a decision, owner and deadline.",
+  "description": "Ask three people and agree on a next step. Use four turns to find a constraint, a solution and a volunteer. Close with a decision, owner and deadline.",
   "icons": [
     {
       "src": "/practice/art/chair192.png",

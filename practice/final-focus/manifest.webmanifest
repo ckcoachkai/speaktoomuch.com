@@ -1,13 +1,13 @@
 {
-  "name": "Final Focus",
-  "short_name": "Final Focus",
+  "name": "30-Second Closing",
+  "short_name": "30-Second Closing",
   "id": "/practice/final-focus/",
   "scope": "/practice/final-focus/",
   "start_url": "/practice/final-focus/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Choose what deserves your last 30 seconds. Allocate 30 seconds, order your best points and deliver a closing from the existing record.",
+  "description": "Pick the key issue and win the last 30 seconds. Allocate 30 seconds, order your best points and deliver a closing from the existing record.",
   "icons": [
     {
       "src": "/practice/art/final192.png",

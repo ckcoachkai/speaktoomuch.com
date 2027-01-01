@@ -68,4 +68,42 @@
 }
 @media screen and (max-width:340px) {
   .class-actions a { font-size:.76rem; padding-inline:8px; }
+  .hero h1 { font-size:1.72rem; }
+}
+/* Match the activity catalog on screen and keep numbered links on the handout. */
+@media screen {
+  .launch a { gap:13px; align-items:flex-start; border:1px solid #d6d9e4; box-shadow:0 2px 0 #17182a0a; }
+  .launch .activity-icon,.launch .num { flex:none; width:46px; height:46px; line-height:46px; border-radius:12px; }
+  .launch .activity-icon+.num { display:none; }
+  .launch a:last-child .num { color:#fff; background:#161721; }
+  .launch h3 { line-height:1.18; }
+  .launch p { line-height:1.4; text-wrap:pretty; }
+  .paired { border:1px solid #d6d9e4; border-radius:15px; margin:0 0 16px; overflow:hidden; }
+  .paired summary { display:flex; align-items:center; justify-content:space-between; min-height:48px; padding:10px 16px; font-weight:780; cursor:pointer; color:#fff; background:#14161e; list-style:none; }
+  .paired summary::-webkit-details-marker { display:none; }
+  .paired summary::after { content:"+"; font:700 1.35rem/1 DM,sans-serif; }
+  .paired[open] summary::after { content:"−"; }
+  .paired summary:focus-visible { outline:3px solid #ffea00; outline-offset:-5px; }
+  .paired p { font-size:.92rem; padding:14px 16px 4px; }
+  .paired .pairs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:12px; }
+  .pairs a { display:grid; grid-template-columns:36px 1fr; align-content:start; align-items:center; gap:8px 10px; padding:12px; border-radius:10px; color:#101012; text-decoration:none; border:1px solid #d6d9e4; }
+  .pairs a:focus-visible { outline-offset:1px; }
+  .pairs img { border-radius:9px; }
+  .pairs b { line-height:1.2; }
+  .pairs small { display:block; font-size:.78rem; margin:0 0 3px; line-height:1.1; color:#464c60; }
+  .pairs a>span { grid-column:1/-1; line-height:1.38; font-size:.92rem; }
+}
+@media screen and (max-width:835px) {
+  .paired .pairs { grid-template-columns:1fr; }
+}
+@media screen and (max-width:500px) {
+  .launch { gap:10px; }
+  .launch h3 { font-size:1.05rem; }
+  .launch .activity-icon,.launch .num { width:40px; height:40px; line-height:40px; }
+  .launch a { padding:14px 12px; gap:11px; }
+  .launch p { font-size:.91rem; }
+  .paired summary { font-size:.92rem; }
+}
+@media print {
+  .launch .activity-icon, .paired { display:none !important; }
 }

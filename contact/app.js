@@ -44,7 +44,7 @@ form.addEventListener('submit',async e=>{
    if(!response.ok||data.status!=='received'||!data.id)throw Error(String(response.status))
    form.reset()
    window.stmBusy?.(false)
-   $('#app').innerHTML=`<div class="ack" role="status" tabindex="-1">${icon('circle-check')}<h2>${t('Thanks for reaching out.','谢谢你联系我！')}</h2><p>${t('Your inquiry has been sent. Kai will reply to the email address you provided.','咨询已提交。Kai 教练会通过你填写的邮箱回复你。')}</p><a href="../#tools" class="btn dark">${t('Back to the tools','返回练习工具')}</a></div>`
+   $('#app').innerHTML=`<div class="ack" role="status" tabindex="-1">${icon('circle-check')}<h2>${t('Thanks for reaching out.','谢谢你联系我！')}</h2><p>${t('Your inquiry has been sent. Kai will reply to the email address you provided.','咨询已提交。Kai 教练会通过你填写的邮箱回复你。')}</p><a href="/#practice-games" class="btn dark">${t('All activities','全部练习')}</a></div>`
    $('.ack').focus()
  }catch(err){
    status.textContent=err.message==='429'

@@ -1,13 +1,13 @@
 {
-  "name": "Cut to It",
-  "short_name": "Cut to It",
+  "name": "Shorten a Message",
+  "short_name": "Shorten a Message",
   "id": "/practice/cut-to-it/",
   "scope": "/practice/cut-to-it/",
   "start_url": "/practice/cut-to-it/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Trim a rambling message without losing the point. Cut the clutter, check what survived and say the shorter version aloud.",
+  "description": "Cut extra words. Keep the request clear. Cut the clutter, check what survived and say the shorter version aloud.",
   "icons": [
     {
       "src": "/practice/art/cut192.png",

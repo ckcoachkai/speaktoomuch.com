@@ -1,13 +1,13 @@
 {
-  "name": "Say It Another Way",
-  "short_name": "Say It Another Way",
+  "name": "Guess the Word",
+  "short_name": "Guess the Word",
   "id": "/practice/say-it-another-way/",
   "scope": "/practice/say-it-another-way/",
   "start_url": "/practice/say-it-another-way/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Explain a concept without using the obvious words. Give a clue that avoids the blocked words. Check it and try another approach.",
+  "description": "Give clues without using three banned words. Give a clue that avoids the blocked words. Check it and try another approach.",
   "icons": [
     {
       "src": "/practice/art/rephrase192.png",

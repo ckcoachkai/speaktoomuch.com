@@ -1,13 +1,13 @@
 {
-  "name": "Case Builder",
-  "short_name": "Case Builder",
+  "name": "Build an Argument",
+  "short_name": "Build an Argument",
   "id": "/practice/case-builder/",
   "scope": "/practice/case-builder/",
   "start_url": "/practice/case-builder/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Build an opening argument around what your judge values. Read the facts, choose four lines to support a proposal and rebuild the case for another judge.",
+  "description": "Choose four lines to convince a judge. Read the facts, choose four lines to support a proposal and rebuild the case for another judge.",
   "icons": [
     {
       "src": "/practice/art/case192.png",

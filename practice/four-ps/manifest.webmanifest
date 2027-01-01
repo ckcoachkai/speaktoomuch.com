@@ -1,13 +1,13 @@
 {
-  "name": "Four Ps",
-  "short_name": "Four Ps",
+  "name": "Voice Control",
+  "short_name": "Voice Control",
   "id": "/practice/four-ps/",
   "scope": "/practice/four-ps/",
   "start_url": "/practice/four-ps/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Change power, pitch, pace or pause, one at a time. Follow the guide or compare your delivery with the microphone.",
+  "description": "Change volume, pitch, speed or pauses. Follow the guide or compare your delivery with the microphone.",
   "icons": [
     {
       "src": "/practice/art/power192.png",

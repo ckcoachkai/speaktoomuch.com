@@ -1,13 +1,13 @@
 {
-  "name": "Read the Room",
-  "short_name": "Read the Room",
+  "name": "Choose a Reply",
+  "short_name": "Choose a Reply",
   "id": "/practice/read-the-room/",
   "scope": "/practice/read-the-room/",
   "start_url": "/practice/read-the-room/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Choose what to say next in a tricky conversation. Make two choices, see how the other person reacts, then try your own words.",
+  "description": "Try two replies and see how they land. Make two choices, see how the other person reacts, then try your own words.",
   "icons": [
     {
       "src": "/practice/art/room192.png",

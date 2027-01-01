@@ -30,7 +30,7 @@
   ],
   "shortcuts": [
     {
-      "name": "On the Spot",
+      "name": "Impromptu Q&A",
       "url": "/practice/on-the-spot/",
       "icons": [
         {
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "name": "Read the Room",
+      "name": "Choose a Reply",
       "url": "/practice/read-the-room/",
       "icons": [
         {
@@ -63,7 +63,7 @@
       ]
     },
     {
-      "name": "Filler Check",
+      "name": "Fillers & Pauses",
       "url": "/practice/filler-check/",
       "icons": [
         {

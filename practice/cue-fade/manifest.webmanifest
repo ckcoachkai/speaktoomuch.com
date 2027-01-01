@@ -1,13 +1,13 @@
 {
-  "name": "Cue Fade",
-  "short_name": "Cue Fade",
+  "name": "Speak Without Notes",
+  "short_name": "Speak Without Notes",
   "id": "/practice/cue-fade/",
   "scope": "/practice/cue-fade/",
   "start_url": "/practice/cue-fade/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Speak from memory as your notes disappear. Study three beats. Hide the notes and recover the next idea at each break.",
+  "description": "Tell a short story as the cues disappear. Study three beats. Hide the notes and recover the next idea at each break.",
   "icons": [
     {
       "src": "/practice/art/recall192.png",

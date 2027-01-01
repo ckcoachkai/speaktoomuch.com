@@ -1,0 +1,93 @@
+/* The public directory is usable without JavaScript. */
+.page-home .home-start{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(220px,1fr);align-items:center;gap:4%;padding-block:clamp(24px,3.2vw,56px) clamp(22px,2.6vw,40px)}
+.home-start h1{font:850 clamp(44px,5.9vw,84px)/.99 var(--head);letter-spacing:-.055em;text-wrap:balance}
+.home-start p{margin:18px 0 0;font-size:clamp(17px,1.45vw,21px);line-height:1.43;letter-spacing:-.01em;color:#363947;max-width:475px}
+.home-start .hero-links{display:flex;align-items:center;flex-wrap:wrap;margin-top:22px;gap:10px}
+.home-start .hero-links .btn{font-size:1rem;min-height:52px;gap:10px;line-height:1.18}
+.home-start .hero-links .plain{padding-inline:13px}
+.home-start .home-mark{display:block;width:100%;max-width:404px;justify-self:center;height:auto}
+.directory-start{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;gap:15px}
+.directory-start h2{font-size:clamp(23px,2.3vw,34px);letter-spacing:-.04em}
+.directory-start button{display:flex;min-height:44px;align-items:center;justify-content:center;gap:7px;padding:8px 15px;color:#141522;border:1px solid #c8cbd5;border-radius:40px;font-weight:690;background:white;font-size:15px}
+.directory-start button[aria-expanded=true]{background:#131423;color:white}
+#door-search input{display:block;font:inherit;width:100%;min-height:52px;border:2px solid #34374c;background:white;color:var(--ink);border-radius:16px;padding:10px 16px}
+#door-search a.door-match{display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:15px;background:#11121e;color:white;text-decoration:none;font-weight:720}
+#door-search .door-match svg{margin-left:auto}
+#door-search .door-match img{border-radius:12px}
+#door-search .matches{margin:10px 0 17px;font-size:15px;color:#484e61}
+#practice-games [hidden],#practice-games.filter-open .jump-nav{display:none!important}
+#practice-games.filter-open .doors{padding-top:8px}
+.page-home .doors{padding-top:22px;margin-top:12px}
+.page-home .door-card.toolcard{gap:15px;padding:17px 16px;min-height:110px;border:1px solid #dfe0e8;border-radius:20px;box-shadow:0 2px 2px #11132405}
+.page-home .door-card.toolcard>img{width:60px;height:auto;border-radius:23%;margin:0}
+.page-home .door-card.toolcard h3{font:800 clamp(17px,1.4vw,20px)/1.16 var(--head);letter-spacing:-.032em;text-wrap:pretty}
+.page-home .door-card.toolcard .ic{align-self:center;flex:none;color:#53596b;opacity:1}
+.page-home .door-card.toolcard p{font-size:15px;line-height:1.33;margin-top:4px;color:#505569}
+.page-home .doors-head{margin-bottom:14px}
+.page-home .doors-head h2{font:800 clamp(23px,2.2vw,32px)/1.16 var(--head);letter-spacing:-.04em}
+html:lang(zh) .page-home :is(.home-start h1,.doors h2,.door-card.toolcard h3,.directory-start h2){letter-spacing:-.01em;line-height:1.2}
+html:lang(zh) .home-start h1{font-size:clamp(36px,5.3vw,69px)}
+@media(max-width:1020px){
+ .page-home .door-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-start .hero-links .btn{padding-inline:16px;font-size:15px}
+ .home-start .hero-links{gap:5px}
+}
+@media(max-width:780px){
+ .page-home .home-start{grid-template-columns:minmax(0,1fr) 35%;gap:16px 8px}
+ .page-home .home-start .hero-copy{display:contents}
+ .home-start h1{grid-column:1;grid-row:1;font-size:clamp(36px,7.2vw,51px)}
+ .home-start .home-mark{grid-column:2;grid-row:1 / 3}
+ .home-start p{grid-column:1;grid-row:2;font-size:17px;margin:0;line-height:1.36}
+ .home-start .hero-links{grid-column:1/-1;grid-row:3;margin:0;gap:8px}
+ .home-start .hero-links .btn{min-height:47px}
+ .page-home .door-card.toolcard{padding-inline:13px;gap:13px}
+ .page-home .door-card.toolcard>img{width:54px}
+ .page-home .door-card.toolcard .ic{display:none}
+ .page-home .door-card.toolcard p{font-size:14px}
+}
+@media(max-width:660px){
+ .page-home .door-list{display:flex;flex-direction:column;gap:0}
+ .page-home .doors{margin:12px auto 6px;padding-top:10px}
+ .page-home .doors-head{margin:0}
+ .page-home .door-card.toolcard{border:0;border-bottom:1px solid #e1e3eb;border-radius:0;box-shadow:none;min-height:91px;padding:15px 0;gap:14px;flex-wrap:nowrap}
+ .page-home .door-card.toolcard>img{width:55px}
+ .page-home .door-card.toolcard .ic{display:inline-block;width:18px;height:18px;align-self:center;transform:none}
+ .page-home .door-card.toolcard h3{font-size:18px}
+ .page-home .door-card.toolcard p{font-size:15px;line-height:1.28}
+ .page-home .door-card.toolcard>div{flex:1 1 auto}
+ .directory-start{margin-bottom:11px}
+ .directory-start h2{font-size:21px}
+ .directory-start button{font-size:14px;gap:6px;padding-inline:12px}
+ .page-home .jump-nav{margin-bottom:12px}
+ .home-start .home-mark{grid-row:1}
+ .home-start p{grid-column:1/-1}
+ .home-start h1,.home-start:lang(zh) h1{font-size:clamp(33px,8.9vw,49px)}
+ .page-home .home-start{padding:24px 0 26px;grid-template-columns:minmax(0,1fr) 34%;gap:13px 4px}
+ .home-start .hero-links .btn{padding-inline:15px}
+ .home-start .hero-links .btn.plain{padding-inline:8px}
+ .home-start .hero-links .ic{width:18px;height:18px}
+}
+@media(max-width:375px){
+ .page-home .home-start{grid-template-columns:minmax(0,1fr) 31%}
+ .home-start :is(h1,p){word-break:normal}
+ .home-start .hero-links .btn{padding-inline:11px;font-size:14px;gap:6px}
+ .home-start p{font-size:16px}
+ .home-start .hero-links{gap:5px}
+ .page-home .door-card.toolcard h3{font-size:17px}
+ .page-home .door-card.toolcard p{font-size:14px}
+ .page-home .door-card.toolcard>img{width:50px}
+ .page-home .doors-head h2{font-size:21px}
+ .page-home .doors-head .more-link{font-size:13px}
+ .page-home .door-card.toolcard .ic{display:none}
+ .directory-start h2{font-size:19px}
+ .directory-start button{padding-inline:10px}
+}
+@media(hover:hover){
+ .page-home .door-card.toolcard:hover{background:#f8f9fe;box-shadow:none}
+ .page-home .door-card.toolcard:hover .ic{transform:translateX(2px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .home-mark g{animation:hello-bubble .4s both cubic-bezier(.2,.82,.26,1.05);transform-box:fill-box}
+ .home-mark .hello-two{animation-delay:.13s}
+ @keyframes hello-bubble{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
+}

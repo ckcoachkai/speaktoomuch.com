@@ -1,87 +1,81 @@
-/* Same Line, New Feeling · contrast one recurring line with a changing scene. */
-.page-emotions { --feel-pop:#ff7950; --feel-sun:#ffe000; --feel-ink:#101012; }
-.page-emotions .stage-config { gap:clamp(22px,4vw,52px); margin-top:24px; }
+/* One line, with a new acting cue each turn. */
+.page-emotions { --ink-game:#10121c; --rule:#d6d9e0; }
+.page-emotions .tool { max-width:970px; }
+.page-emotions .stage-config { gap:clamp(20px,4vw,45px); margin-top:20px; grid-template-columns:minmax(0,1fr) minmax(350px,1fr); }
+.page-emotions .settings-stack { gap:16px; padding-top:0; }
+.page-emotions .choices input:checked+span { border-color:var(--ink-game); background:var(--active); }
+.page-emotions .choices span { border:1.5px solid #777781; min-height:46px; padding:9px 6px; }
+.page-emotions .settings-stack .btn.dark { min-height:52px; }
+.page-emotions .primary .hint { text-align:center; font-size:15px; margin-top:7px; }
+.page-emotions .settings-stack details { border:1px solid var(--rule); border-radius:14px; padding:0; }
+.page-emotions .settings-stack summary { display:flex; gap:10px; align-items:center; list-style:none; font-size:16px; font-weight:730; min-height:50px; padding:10px 13px; }
+.page-emotions summary::-webkit-details-marker { display:none; }
+.page-emotions .settings-stack summary .ic { width:19px; height:19px; }
+.page-emotions .settings-stack summary .ic:last-child { margin-left:auto; }
+.page-emotions .settings-stack details[open]>summary .ic:last-child { transform:rotate(180deg); }
+.page-emotions .config-in { display:grid; padding:5px 13px 14px; gap:14px; }
+.page-emotions .config-in legend,.page-emotions .settings-stack .group>label { font-size:16px; margin-bottom:6px; }
+.page-emotions .done-settings { background:var(--active); }
+.page-emotions .round-head .square { width:44px; height:44px; min-width:44px; }
+.page-emotions .round .result-in { padding:20px 0; max-width:670px; }
+.page-emotions .round .result-in .badge { width:48px; height:48px; padding:8px; margin-bottom:11px; background:var(--active); }
+.page-emotions .round .result-in h2 { font-size:clamp(30px,4vw,48px); }
+.page-emotions .round .result-in p { margin:11px auto; font-size:clamp(16px,1.6vw,19px); }
+.page-emotions .round .result-in .buttons { margin-top:13px; }
+.page-emotions .round .result-in .buttons .btn { min-height:46px; padding:9px 13px; gap:6px; }
+.page-emotions .round h2:focus,.page-emotions .stage [tabindex="-1"]:focus { outline:0; }
+.page-emotions:lang(zh) :is(h1,h2,.round-head b) { letter-spacing:0; line-height:1.28; }
+@media (max-width:860px) {
+ .page-emotions .tool { max-width:550px; padding-top:13px; }
+ .page-emotions .tool>.back { margin-bottom:9px; }
+ .page-emotions .tool>h1 { font-size:clamp(26px,7.8vw,39px); }
+ .page-emotions .stage-config { grid-template-columns:minmax(0,1fr); gap:16px; margin-top:15px; }
+ .page-emotions .settings-stack { gap:13px; }
+ .page-emotions .settings-stack legend { font-size:16px; margin-bottom:7px; }
+ .page-emotions .settings-stack .choices span { min-height:46px; padding-inline:5px; }
+ .page-emotions .round-head { gap:6px; }
+}
+@media (max-width:430px) {
+ .page-emotions .round .result-in .buttons { gap:9px; }
+ .page-emotions .round .result-in .buttons .btn { font-size:15px; padding-inline:10px; }
+ .page-emotions .round .result-in .buttons .btn .ic { width:18px; }
+}
+@media (max-width:370px) {
+ .page-emotions .round .round-head b { font-size:15px; }
+ .page-emotions .settings-stack summary { font-size:15px; }
+ .page-emotions .settings-stack .choices span { font-size:15px; }
+ .page-emotions .round .result-in .buttons .btn { width:100%; font-size:16px; }
+}
+@media (max-width:650px) and (max-height:680px) {
+ .page-emotions .tool { padding-top:8px; }
+ .page-emotions .tool>.back { margin-bottom:6px; }
+ .page-emotions .stage-config { gap:12px; margin-top:11px; }
+ .page-emotions .settings-stack { gap:10px; }
+ .page-emotions .settings-stack .btn.dark { min-height:48px; }
+ .page-emotions .round .result-in { padding:10px 0; }
+ .page-emotions .round .result-in .badge { display:none; }
+ .page-emotions .round .result-in p { margin:8px auto; font-size:16px; }
+}
+.page-emotions { --feel-pop:#ff7950; --feel-sun:#ffe000; --feel-ink:#10121c; --active:var(--feel-sun); }
 .page-emotions .line-block { min-width:0; }
-.page-emotions .line-board {
- min-height:350px;
- min-width:0;
- border:none;
- border-radius:24px;
- background:var(--feel-pop);
- color:var(--feel-ink);
- padding:38px 28px;
- gap:24px;
-}
-.page-emotions .line-board .chip {
- border:none;
- border-radius:0;
- padding:0;
- background:none;
- font-size:14px;
- letter-spacing:.075em;
- text-transform:uppercase;
- font-weight:850;
-}
-.page-emotions .line-board h2 {
- font-size:clamp(36px,4.2vw,60px);
- font-weight:840;
- max-width:100%;
- margin:0;
- text-wrap:balance;
- overflow-wrap:anywhere;
-}
-.page-emotions .line-board .long-line { font-size:clamp(24px,2.2vw,38px); line-height:1.24; }
-.page-emotions .line-board .btn { background:white; min-height:46px; padding:10px 18px; }
-.page-emotions .line-board .btn:hover { background:var(--feel-sun); }
-.page-emotions .feel-faces {
- position:absolute;
- display:flex;
- top:20px;
- right:21px;
- transform:rotate(9deg);
-}
-.page-emotions .feel-faces .feel-face {
- width:clamp(33px,3.2vw,49px);
- aspect-ratio:1;
- margin-left:-6px;
-}
-.page-emotions .feel-faces .feel-face:first-child { transform:rotate(-16deg); }
-.page-emotions .feel-faces .feel-face:last-child { transform:rotate(11deg); }
-.page-emotions .line-setup .settings-stack { gap:18px; }
-.page-emotions #mine,
-.page-emotions .choices span { border:1.5px solid #767681; }
+.page-emotions .line-board { display:grid; align-content:center; justify-items:center; gap:18px; min-width:0; min-height:300px; background:var(--feel-pop); color:var(--feel-ink); border:none; border-radius:22px; padding:28px 20px; }
+.page-emotions .line-board .lead { font-size:clamp(18px,1.9vw,23px); font-weight:690; line-height:1.4; margin:0; color:var(--feel-ink); text-align:center; text-wrap:balance; }
+.page-emotions .feel-faces { display:flex; gap:6px; padding-inline:6px; }
+.page-emotions .feel-faces .feel-face { width:58px; aspect-ratio:1; }
+.page-emotions .feel-faces .feel-face:first-child { transform:rotate(-12deg) translateY(4px); }
+.page-emotions .feel-faces .feel-face:last-child { transform:rotate(11deg) translateY(4px); }
+.page-emotions #mine { border:1.5px solid #767681; }
 .page-emotions #mine::placeholder { color:#5d5d65; }
-.page-emotions .choices input:checked+span { border-color:var(--feel-ink); background:var(--feel-sun); }
-.page-emotions .primary .hint { text-align:center; }
-.page-emotions .primary .btn:disabled { cursor:not-allowed; }
-.page-emotions .tips { background:white; border:1px solid #d8d8df; border-radius:18px; }
-.page-emotions .tips svg { color:#b33610; }
-.page-emotions .feel-pick { border-block:0; padding-block:0; }
-.page-emotions .feel-pick summary {
- display:flex;
- align-items:center;
- gap:9px;
- min-height:50px;
- background:white;
- border:1.5px solid #767681;
- border-radius:12px;
- padding:11px 12px;
- list-style:none;
-}
-.page-emotions .feel-pick summary::-webkit-details-marker { display:none; }
-.page-emotions .feel-pick summary::after {
- display:block;
- content:'';
- width:8px;
- height:8px;
- border-right:2px solid;
- border-bottom:2px solid;
- margin-inline:4px;
- transform:rotate(45deg) translateY(-3px);
-}
-.page-emotions .feel-pick[open] summary::after { transform:rotate(225deg) translateY(-2px); }
+.page-emotions .settings-stack .primary .btn:disabled { cursor:not-allowed; }
+.page-emotions .line-setup .choices span { padding-inline:6px; }
+.page-emotions .line-setup .choices:has([value=lesson]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.page-emotions .settings-stack details+details { margin-top:-4px; }
+.page-emotions .settings-stack .feel-pick summary { gap:8px; }
 .page-emotions #pool { float:none; margin-left:auto; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.page-emotions .pool-actions { margin:8px 0; gap:9px; }
+.page-emotions .settings-stack .feel-pick summary .ic:last-child { margin-left:0; }
+.page-emotions .partner-explain p { padding:1px 13px 13px; max-width:53ch; font-size:16px; line-height:1.42; }
+.page-emotions .pool-inside:not(:empty) { padding:0 13px 13px; }
+.page-emotions .pool-actions { position:sticky; top:0; z-index:1; display:flex; gap:6px; align-items:center; padding-block:7px; margin:0 0 8px; background:white; border-bottom:1px solid var(--rule); }
 .page-emotions .pool-actions button { min-height:44px; min-width:44px; padding:8px; }
 .page-emotions .feel-pick fieldset { margin:0 0 21px; }
 .page-emotions .feel-pick legend { display:flex; gap:7px; align-items:center; min-height:36px; }
@@ -124,7 +118,12 @@
  height:10px;
  transform:rotate(45deg);
 }
-.page-emotions .done-feelings { width:100%; background:var(--feel-sun); }
+.page-emotions .pool-actions .done-feelings { width:auto; padding-inline:13px; background:var(--feel-sun); margin-left:auto; gap:4px; }
+.page-emotions .pool-actions .done-feelings .ic { width:17px; }
+.page-emotions .pool-actions button { font-size:15px; }
+.page-emotions .feel-pick label { scroll-margin-top:65px; }
+.page-emotions .feel-recap.limited [data-cue]:nth-child(n+6) { display:none; }
+.page-emotions .more-cues { display:block; min-height:44px; margin:0 auto; padding:8px; text-decoration:underline; text-underline-offset:4px; font-size:16px; font-weight:670; }
 .page-emotions .feeling-round .count { background:var(--feel-pop); }
 .page-emotions .feeling-round .track>div { background:#ff6840; }
 .page-emotions .cue-box { background:var(--feel-sun); border:none; transition:background-color .18s ease; }
@@ -135,32 +134,36 @@
 .page-emotions .cue-box p { font-weight:570; margin-inline:auto; max-width:44ch; }
 .page-emotions .cue-wrap h2 { line-height:1.16; }
 .page-emotions .cue-wrap h2.long-line { font-size:clamp(26px,3.9vw,50px); }
+@media (min-width:861px) {
+ .page-emotions .cue-wrap h2.dense-line { font-size:clamp(24px,2.3vw,35px); margin-block:24px; line-height:1.24; }
+}
 .page-emotions .cue-controls .btn { min-height:46px; }
 .page-emotions .cue-controls #seconds { font-variant-numeric:tabular-nums; }
-.page-emotions .feeling-round .result-in { max-width:760px; }
-.page-emotions .feeling-round .result-in .badge { background:var(--feel-sun); }
-.page-emotions .feeling-round .result-in h2 { font-size:clamp(34px,5vw,67px); }
-.page-emotions .feeling-round .result-in p.recap-line { font-weight:800; font-size:clamp(21px,2.8vw,36px); overflow-wrap:anywhere; }
-.page-emotions .feeling-round .result-in .feel-recap { margin:16px auto; }
-.page-emotions .feeling-round .result-in .retry-label:not(:empty) { font-weight:680; margin:12px auto; }
-.page-emotions .feeling-round .result-in .try-same { background:var(--feel-sun); }
-.page-emotions .feeling-round .result-in .buttons { margin-top:16px; }
-.page-emotions:lang(zh) :is(h1,h2,.cue-name strong,.round-head b,.line-board .chip) { letter-spacing:0; line-height:1.28; }
+.page-emotions .cue-box .cue-focus { background:white; padding:6px 13px; border:1.5px solid var(--feel-ink); border-radius:11px; width:fit-content; font-size:clamp(16px,2vw,23px); font-weight:700; }
+.page-emotions .round .result-in .recap-line, .page-emotions .partner-panel .recap-line { font-weight:810; font-size:clamp(21px,2.5vw,30px); line-height:1.22; overflow-wrap:anywhere; }
+.page-emotions .round .result-in .feel-recap { margin:14px auto; }
+.page-emotions .round .result-in .retry-label:not(:empty) { font-weight:710; margin:10px auto; }
+.page-emotions .round .result-in fieldset { max-width:480px; margin:10px auto; }
+.page-emotions .round .result-in legend { display:block; margin:0 auto 9px; font-weight:660; font-size:16px; }
+.page-emotions .recap-actions,.page-emotions .round .result-in .buttons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; max-width:480px; margin:15px auto 0; }
+.page-emotions .recap-actions .btn,.page-emotions .round .result-in .buttons .btn { min-height:46px; padding:9px; gap:7px; font-size:16px; width:100%; }
+.page-emotions .recap-actions .btn:only-child,.page-emotions .round .result-in .buttons .btn[hidden]+.btn { grid-column:1 / -1; }
+.page-emotions .try-same { background:var(--feel-sun); }
+.page-emotions .partner-test { background:#00e9ad; }
+.page-emotions .partner-panel { display:flex; flex-direction:column; gap:19px; max-width:490px; margin:auto; padding:20px 0; align-items:stretch; }
+.page-emotions .partner-panel h2 { font-size:clamp(29px,4vw,44px); }
+.page-emotions .partner-panel .cue-box { padding:20px 16px; }
+.page-emotions .partner-panel .cue-name strong { font-size:clamp(26px,5vw,40px); }
+.page-emotions .partner-panel .cue-name .feel-face { width:42px; flex:none; }
+.page-emotions .partner-panel p { font-size:clamp(17px,2vw,21px); line-height:1.4; text-wrap:balance; }
+.page-emotions .partner-panel .guesses { display:grid; gap:14px; }
+.page-emotions .partner-panel .guesses .btn { border-radius:15px; min-height:60px; font-size:20px; }
+.page-emotions .partner-panel .answer-pair { padding:16px; background:var(--feel-sun); border-radius:15px; line-height:1.8; }
+.page-emotions:lang(zh) .cue-name strong { letter-spacing:0; line-height:1.28; }
 @media (max-width:860px) {
- .page-emotions .stage-config { gap:17px; margin-top:18px; }
- .page-emotions .line-setup .settings-stack { gap:15px; padding-top:0; }
- .page-emotions .tool { padding-top:15px; }
- .page-emotions .tool>.back { margin-bottom:10px; }
- .page-emotions .tool>h1 { font-size:clamp(28px,8.2vw,40px); }
- .page-emotions .lead { font-size:16px; line-height:1.4; margin-top:9px; }
- .page-emotions .line-board { min-height:166px; padding:22px 14px 19px; gap:16px; border-radius:20px; }
- .page-emotions .line-board .chip { font-size:12px; }
- .page-emotions .line-board h2 { font-size:clamp(26px,8vw,40px); }
- .page-emotions .line-board .long-line { font-size:23px; }
- .page-emotions .feel-faces { top:14px; right:15px; }
- .page-emotions .feel-faces .feel-face { width:30px; }
- .page-emotions .line-board .btn { min-height:44px; padding:8px 14px; gap:7px; }
- .page-emotions .settings-stack .choices span { min-height:46px; padding-inline:5px; }
+ .page-emotions .line-board { padding:14px 13px; gap:10px; min-height:0; border-radius:18px; }
+ .page-emotions .line-board .lead { font-size:17px; }
+ .page-emotions .feel-faces .feel-face { width:40px; }
  .page-emotions .cue-box { padding:24px 12px; border-radius:18px; }
  .page-emotions .cue-name { gap:7px; }
  .page-emotions .cue-name strong { font-size:clamp(25px,7.6vw,49px); }
@@ -170,39 +173,37 @@
  .page-emotions .cue-wrap h2 { font-size:clamp(29px,8vw,53px); }
  .page-emotions .cue-wrap h2.long-line { font-size:23px; margin-block:22px; }
  .page-emotions .cue-controls .btn { gap:5px; padding-inline:10px; }
- .page-emotions .feeling-round .round-head { gap:6px; }
- .page-emotions .feeling-round .round-head .square { min-width:44px; width:44px; height:44px; }
- .page-emotions .feeling-round .result-in { padding:20px 0; }
- .page-emotions .feeling-round .result-in .badge { width:54px; height:54px; padding:8px; margin-bottom:15px; }
- .page-emotions .feeling-round .result-in .feel-recap { margin:12px auto; }
+ .page-emotions .round .result-in .feel-recap { margin:10px auto; }
+ .page-emotions .recap-actions .btn,.page-emotions .round .result-in .buttons .btn { font-size:15px; padding:9px 7px; gap:6px; }
+ .page-emotions .recap-actions .btn svg { width:18px; }
 }
-@media (max-width:370px) {
- .page-emotions .feeling-round .round-head b { font-size:15px; }
- .page-emotions .result-in .buttons .btn { padding-inline:12px; font-size:15px; gap:5px; }
- .page-emotions .feel-faces .feel-face { width:26px; }
- .page-emotions .feel-pick summary { font-size:15px; }
+@media (max-width:395px) {
+ .page-emotions .settings-stack .choices span { font-size:15px; padding-inline:4px; }
+ .page-emotions .settings-stack .feel-pick summary { font-size:15px; gap:6px; }
+ .page-emotions .settings-stack .feel-pick #pool { font-size:14px; }
  .page-emotions .cue-box p { font-size:16px; }
+ .page-emotions .recap-actions .btn svg { display:none; }
+}
+@media (max-width:350px) {
+ .page-emotions .settings-stack .choices span { font-size:14px; }
+ .page-emotions .line-board .lead { font-size:16px; }
+ .page-emotions .feel-recap [data-cue] { padding-inline:7px; font-size:14px; }
 }
 @media (max-width:650px) and (max-height:680px) {
- .page-emotions .tool { padding-top:8px; }
- .page-emotions .tool>.back { margin-bottom:5px; }
- .page-emotions .tool>h1 { font-size:27px; }
- .page-emotions .lead { margin-top:6px; font-size:15px; line-height:1.32; }
- .page-emotions .stage-config { margin-top:12px; gap:12px; }
- .page-emotions .line-board { padding:15px 10px; gap:12px; min-height:148px; border-radius:16px; }
- .page-emotions .line-board h2 { font-size:24px; }
- .page-emotions .line-board h2.long-line { font-size:20px; }
- .page-emotions .line-setup .settings-stack { gap:11px; }
- .page-emotions .settings-stack legend { margin-bottom:6px; font-size:16px; }
- .page-emotions .settings-stack .btn.dark { min-height:48px; }
+ .page-emotions .line-board { gap:7px; padding:10px; }
+ .page-emotions .line-board .lead { line-height:1.32; font-size:16px; }
+ .page-emotions .feel-faces .feel-face { width:32px; }
  .page-emotions .cue-wrap:has(.long-line) { padding:9px 3px; }
  .page-emotions .cue-wrap:has(.long-line) .cue-box { padding:13px 10px; }
  .page-emotions .cue-wrap h2.long-line { margin-block:12px; font-size:clamp(18px,5vw,21px); line-height:1.26; }
  .page-emotions .cue-wrap:has(.long-line) .cue-controls { margin:10px 0 2px; }
- .page-emotions .feeling-round .result-in { padding:10px 0; }
- .page-emotions .feeling-round .result-in h2 { font-size:30px; }
- .page-emotions .feeling-round .result-in .badge { display:none; }
- .page-emotions .feeling-round .result-in p { margin:9px auto; font-size:16px; }
+ .page-emotions .round .result-in .retry-label:not(:empty) { margin:6px auto; }
+ .page-emotions .round .result-in fieldset { margin:6px auto; }
+ .page-emotions .round .result-in .feel-recap { margin:7px auto; }
+ .page-emotions .round .result-in p { line-height:1.32; margin:7px auto; }
+ .page-emotions .round .result-in .recap-line { line-height:1.2; }
+ .page-emotions .recap-actions,.page-emotions .round .result-in .buttons { margin-top:8px; }
+ .page-emotions .partner-panel { gap:13px; padding-block:11px; }
 }
 @media (max-height:510px) and (orientation:landscape) {
  .page-emotions .cue-wrap { padding:6px 1%; }
@@ -213,4 +214,19 @@
  .page-emotions .cue-wrap h2 { margin:13px auto; font-size:28px; }
  .page-emotions .cue-wrap h2.long-line { margin:11px auto; font-size:23px; }
  .page-emotions .cue-controls { margin:7px auto; }
+}
+
+@media (min-width:640px) and (max-width:980px) and (max-height:510px) {
+ .page-emotions .tool { width:94%; max-width:920px; padding-top:7px; }
+ .page-emotions .tool>.back { margin:0 15px 0 0; }
+ .page-emotions .tool>h1 { display:inline-flex; font-size:25px; vertical-align:middle; }
+ .page-emotions .stage-config { grid-template-columns:minmax(0,1fr) minmax(310px,1.16fr); gap:16px; margin-top:9px; }
+ .page-emotions .settings-stack { gap:8px; }
+ .page-emotions .settings-stack legend { font-size:15px; margin-bottom:4px; }
+ .page-emotions .settings-stack .choices span { min-height:44px; font-size:15px; }
+ .page-emotions .settings-stack .primary .btn { min-height:46px; padding-block:10px; font-size:16px; }
+ .page-emotions .primary .hint { margin-top:4px; }
+ .page-emotions :is(.line-board,.five-brief) { gap:14px; padding:15px; min-height:178px; }
+ .page-emotions :is(.line-board,.five-brief) .lead { font-size:17px; }
+ .page-emotions .link-demo span { width:36px; }
 }

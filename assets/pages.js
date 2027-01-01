@@ -7,10 +7,6 @@
   const t = (en, cn) => zh ? cn : en
   const classroom = root.querySelector('.launch')
   if (classroom) {
-    const stylesheet = document.createElement('link')
-    stylesheet.rel = 'stylesheet'
-    stylesheet.href = '../classroom/guide.css'
-    document.head.appendChild(stylesheet)
     root.id ||= 'main'
     // Put the guide’s print credit inside a landmark without changing its links.
     const credit = document.querySelector('body > small')
@@ -21,13 +17,13 @@
     }
     const instructions = root.querySelector('.hero p')
     instructions.textContent = t(
-      'Pick an exercise or share its link with the class. Scan the code to open Speak Too Much on a phone.',
-      '选择一项练习，或把练习链接发给全班。用手机扫码即可打开 Speak Too Much。'
+      'Share an exercise link with the class or scan the code to browse all activities.',
+      '把练习链接发给全班，或用手机扫码查看全部练习。'
     )
     const actions = document.createElement('div')
     actions.className = 'class-actions'
     for (const [url, label] of [
-      ['../practice/', t('Practice games', '开口练习室')],
+      ['../practice/', t('Practice studio', '开口练习室')],
       ['../practice/?tab=tools', t('Classroom tools', '课堂工具')]
     ]) {
       const link = document.createElement('a')
@@ -57,50 +53,63 @@
   }
   if (!zh) return
   const labels = {
+    "All activities": "全部练习",
+    "Pair practice · 3 activities": "双人练习 · 3 种玩法",
+    "Share one phone. Swap roles after each round. Tell your partner what worked best and why.": "两人共用一部手机。每轮交换角色，告诉搭档哪里做得最好、为什么。",
+    "Speech": "演讲",
+    "Communication": "沟通",
+    "Debate": "辩论",
+    "Guess the Word ↗": "避词猜词 ↗",
+    "Describe a Map ↗": "口述拼图 ↗",
+    "Question & Rebut ↗": "质询与反驳 ↗",
+    "Give two clues without using the three banned words. Ask which clue helped most.": "避开三个禁用词，给出两条线索。问问搭档哪条最有用。",
+    "Describe the map, then pass the phone. Check the four locations together and fix one direction.": "描述地图，把手机交给搭档。一起核对四个位置，选一条指令重新说清楚。",
+    "Take opposite sides. Ask one question, answer it, then make the objection more specific.": "两人分持正反观点。一人质询，一人回答，再把反对理由说得更具体。",
+    "One-Minute Speech ↗": "一分钟演讲 ↗",
     "Speaking practice": "口语表达练习",
-    "Draw a question. Give one answer, one reason and a short example in a minute.": "抽一道题，用一分钟给出答案、说明一个理由，再举一个简短的例子。",
-    "Picture Stories ↗": "看图讲故事 ↗",
-    "Choose from 48 scenes. Turn a detail into a problem and give someone a choice.": "从 48 个场景中选一个。用画面里的一个细节引出难题，让故事里的人物做出选择。",
-    "Speech Builder ↗": "演讲稿助手 ↗",
-    "Outline a speech or save a one-minute story. Then edit, print or rehearse your script.": "列出演讲提纲，或保存一则时长一分钟的故事。之后可以修改、打印或排练。",
-    "Five Random Words ↗": "五词即兴说 ↗",
-    "Answer a question using all five words. Tap each one as you use it.": "回答问题时用上全部五个词。每用一个，就点一下那个词。",
-    "PechaKucha ↗": "PechaKucha 看图演讲 ↗",
-    "Tell one story across new pictures every 20 seconds. Choose 2 to 10 minutes.": "每 20 秒换一张图，接着讲同一个故事。时长可选 2 至 10 分钟。",
-    "Same Line, New Feeling ↗": "同一句话，不同情绪 ↗",
-    "Keep a word or phrase the same as the emotion changes. Choose from 60 feelings.": "用不同的情绪说同一个词或短语。共有 60 种情绪可选。",
-    "Expression Mirror ↗": "表情镜 ↗",
-    "Practice a prompt or a speech. Notice the changes in your eyes, brows and mouth.": "按提示练习或排练演讲，留意眼睛、眉毛和嘴巴的变化。",
+    "Draw a question. Give an answer, a reason and an example in 60 seconds.": "抽一道题，用 60 秒给出答案、说明理由，再举个例子。",
+    "Tell a Photo Story ↗": "看图讲故事 ↗",
+    "Start to reveal a photo. Turn a detail into a problem and give someone a choice.": "开始后揭晓照片。用画面中的一个细节引出难题，让人物做出选择。",
+    "Speech Outline Builder ↗": "演讲提纲助手 ↗",
+    "Write an outline or paste a speech. Time each section and retry the longest one.": "列提纲或粘贴讲稿，分段计时，挑最长的一段再练一次。",
+    "Connect Five Words ↗": "五词串讲 ↗",
+    "Start to draw five words. Use all five in one answer. Tap each as you say it.": "开始后抽取五个词，把它们用在同一个回答里。每说一个就点一下。",
+    "Timed Photo Talk ↗": "限时换图演讲 ↗",
+    "Choose a focus. Keep talking as photos change every 20 seconds. Retry a tricky transition.": "选择练习重点，每 20 秒换一张照片，接着往下讲。卡住的转场可以单独再练。",
+    "Say It with Feeling ↗": "换语气说台词 ↗",
+    "Say one line in different moods. Let a partner guess which feeling you meant.": "用不同的语气说同一句话，让搭档猜猜你表达的情绪。",
+    "Facial Expression Practice ↗": "表情练习 ↗",
+    "Try a line twice. Change only your eyes, brows or mouth. The camera is optional.": "同一句话练两遍，只改变眼神、眉毛或嘴部动作。可以不用摄像头。",
     "Watch & try ↗": "看视频跟练 ↗",
     "Pick a short demonstration. Find one choice to try, then follow the practice link.": "看一段简短的示范，选一个想试的技巧，再打开链接跟练。",
     "Try a quick warm-up.": "先来个热身。",
     "Say “No” five ways": "用五种语气说“不”",
     "in 40 seconds. Have a partner guess each feeling. Repeat the two that sounded most alike, changing only the pause.": "，限时 40 秒。请同伴猜猜每次表达的情绪。选出听起来最像的两种，再说一遍，只改变停顿。",
     "Picture interview practice": "看图面试练习",
-    "Pick one of two photos. Describe two details, explain what they suggest and connect one of them to your own life. A partner can ask the four follow-up questions.": "从两张照片中选一张。描述两个细节，解释你从中看出了什么，再把其中一个细节和自己的生活联系起来。可以请同伴依次提出四个追问。",
+    "Start to reveal two photos and choose one. Take 15 seconds to plan. Describe a detail, explain what it suggests and relate it to your life. Ask a partner to read the four follow-up questions.": "开始后从两张照片中选一张，准备 15 秒。描述一个细节，说说你从中看出了什么，再联系自己的经历。请搭档依次读出四个追问。",
     "K–12 · 150 seconds ↗": "幼儿园至 12 年级 · 150 秒 ↗",
     "University · 180 seconds ↗": "大学申请 · 180 秒 ↗",
     "Story mode · 90 seconds ↗": "故事模式 · 90 秒 ↗",
-    "Build up to a PechaKucha speech": "循序渐进练习 PechaKucha 看图演讲",
-    "These are suggested starting lengths. You can change the time or stage before you begin.": "下列时长仅供参考。开始前可以调整练习时长或阶段。",
+    "Timed Photo Talk practice sets": "限时换图演讲分项练习",
+    "Choose a focus and duration. The first photo appears after you start.": "选好练习重点和时长。开始后才会看到第一张照片。",
     "1. Describe one detail": "1. 描述一个细节",
     "2 min ↗": "2 分钟 ↗",
     "2. Connect the scenes": "2. 串联不同场景",
     "3 min ↗": "3 分钟 ↗",
-    "3. Use a picture as a symbol": "3. 用图片表达象征意义",
+    "3. Share a memory": "3. 讲段往事",
     "4 min ↗": "4 分钟 ↗",
-    "4. Add emotion and a message": "4. 融入情感，点明主旨",
+    "4. Change your tone": "4. 用语气表达情绪",
     "5 min ↗": "5 分钟 ↗",
-    "5. Deliver your own speech": "5. 完成自己的演讲",
+    "5. Make a point": "5. 说服听众",
     "10 min ↗": "10 分钟 ↗",
     "Classic 20 × 20": "经典模式 · 20 张图 × 20 秒",
     "6 min 40 s ↗": "6 分 40 秒 ↗",
     "20 blank speech worksheets": "20 份空白演讲练习单",
     "Send a link to the class or open one and choose": "可以把链接发给全班，也可以打开链接，选择“",
     "Print worksheet": "打印练习单",
-    ". Each link starts a blank copy. Students can keep other work in": "”。每个链接都会打开一份空白练习单。学生可以把其他作品保存在“",
+    ". Each link opens a blank copy. Choose Save to keep your work in": "”。每个链接都会打开一份空白练习单。点“保存”，即可在“",
     "My drafts": "我的草稿",
-    "on the same browser and device.": "”中，并在同一台设备上用同一个浏览器查看。",
+    "on this browser and device.": "”中用本机浏览器查看。",
     "Toastmasters": "Toastmasters 演讲",
     "One long story": "一段完整的故事",
     "Action, flashback, return": "眼前、回忆、再回到眼前",
@@ -126,7 +135,7 @@
     "An object with a past": "一件有故事的物品",
     "A split-second decision": "一瞬间的决定",
     "Reuse a story.": "让一个故事派上更多用场。",
-    "Write one short memory in Story bank. Add tags such as courage or teamwork. In a longer speech, open a writing section and choose": "在“故事库”里写下一段简短的回忆，加上“勇气”或“团队合作”等标签。准备较长的演讲时，打开任意写作段落，选择“",
+    "Save one memory in Story bank. Add tags such as courage or teamwork. In a longer speech, open a section and choose": "在“故事库”中保存一段回忆，加上“勇气”或“团队合作”等标签。打开长篇讲稿中的一个段落，选择“",
     "Insert a saved story": "插入已保存的故事",
     ". Change the ending to answer today’s question.": "”。改一改结尾，让它回应今天的问题。",
     "Watch & try": "看视频跟练",
@@ -147,7 +156,7 @@
     "Movement ↗": "面部动作 ↗",
     "On a shared computer": "使用公用电脑时",
     ", save a text copy before you leave and remove personal drafts using": "，离开前请另存一份文本。要删除个人草稿，请打开“",
-    ". Anyone using that browser profile may see them. Expression Mirror uses the camera only after you start. It tracks movement on the device and makes no recording.": "”。其他人使用同一个浏览器配置时，也可能看到你的草稿。表情镜只会在你开始练习后启用摄像头，在本机跟踪面部动作，不做任何录制。",
+    ". Anyone using that browser can open saved drafts. Facial Expression Practice works without a camera. If you enable it, movement is tracked on this device.": "”。使用这个浏览器的人都能查看已保存的草稿。表情练习可以不用摄像头。若开启摄像头，面部动作会在本机分析。",
     "Want feedback on your speech?": "想听听别人对你演讲的建议吗？",
     "Tell Coach Kai what you’re preparing for and where you’re getting stuck. For a child, please use a parent’s email address.": "告诉 Kai 教练你在准备什么、遇到了哪些困难。如果是为孩子咨询，请使用家长的邮箱。",
     "Send a coaching inquiry ↗": "咨询演讲辅导 ↗",
@@ -180,7 +189,7 @@
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   while (walker.nextNode()) {
     const node = walker.currentNode
-    if (node.parentElement.closest('script,style,noscript,textarea,[contenteditable],.back')) continue
+    if (node.parentElement.closest('script,style,noscript,textarea,[contenteditable]')) continue
     const key = node.nodeValue.trim()
     if (Object.hasOwn(labels, key)) node.nodeValue = labels[key]
   }

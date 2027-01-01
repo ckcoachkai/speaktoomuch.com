@@ -1,13 +1,13 @@
 {
-  "name": "Filler Check",
-  "short_name": "Filler Check",
+  "name": "Fillers & Pauses",
+  "short_name": "Fillers & Pauses",
   "id": "/practice/filler-check/",
   "scope": "/practice/filler-check/",
   "start_url": "/practice/filler-check/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Find long pauses and check words like “um” and “but.” Use a microphone, tap to mark a word or check a transcript.",
+  "description": "Mark hesitations and retry one line. Use a microphone, tap to mark a word or check a transcript.",
   "icons": [
     {
       "src": "/practice/art/fillers192.png",

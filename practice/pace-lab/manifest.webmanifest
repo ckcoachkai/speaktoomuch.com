@@ -1,13 +1,13 @@
 {
-  "name": "Pace Lab",
-  "short_name": "Pace Lab",
+  "name": "Read to a Rhythm",
+  "short_name": "Read to a Rhythm",
   "id": "/practice/pace-lab/",
   "scope": "/practice/pace-lab/",
   "start_url": "/practice/pace-lab/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Read aloud, hit the pauses and find your rhythm. Choose a pace. Stress the marked words and tap after each line to see how your timing compares.",
+  "description": "Read aloud and tap at each pause. Choose a pace. Stress the marked words and tap after each line to see how your timing compares.",
   "icons": [
     {
       "src": "/practice/art/pace192.png",

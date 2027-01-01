@@ -1,23 +1,18 @@
-import {$,$$,read,esc,icon,shuffled,shuffleBag,options,durations,val,startBtn,retry} from '../assets/base.js'
+import {$,$$,read,esc,icon,shuffled,shuffleBag,options,durations,val,startBtn,time,t} from '../assets/base.js'
 import {runRound} from '../assets/round.js'
 
-const host=$('#app'),zh=window.stmLang==='zh',t=(en,cn)=>zh?cn:en
-const title=t('Five Random Words','五词即兴说')
+const host=$('#app'),zh=window.stmLang==='zh'
+const title=t('Connect Five Words','五词串讲')
 $('main h1').textContent=title
-const css=document.createElement('link')
-css.rel='stylesheet'
-css.href=new URL('refresh.css',import.meta.url).href
-document.head.append(css)
+document.title=title+' · Speak Too Much'
 
-const sample=t(['Shanghai','pilot','lemon','piano','thunder'],['上海','飞行员','柠檬','钢琴','雷声'])
-const bankHint=t('A place, a person, two objects and a surprise from 5,000 words.','从 5,000 个词中抽一个地点、一个人物、两件物品，再加一个意想不到的词。')
 const questionLabel=t('Table Topics','即兴问答')
-const gradeLabel=i=>i===13?t('Adults','成人'):t('Grade '+i,i+' 年级')
 const allGrades=t('All grades','全部年级')
-const sampleHint=t('Tap a word to try it.','点一个词试试。')
-const sampleDone=t('That’s five! Now bring it back to the trip.','五个词都用上了！最后再说说这趟旅行吧。')
-const usedCount=n=>t(n+' of 5 marked as used','已用 '+n+' / 5 个词')
-const initial=t('0 of 5 used · Tap a word to check it off.','已用 0 / 5 个词，用到哪个词就点一下。')
+const gradeLabel=i=>i===13?t('Adults','成人'):t('Grade '+i,i+' 年级')
+const deckName=deck=>deck==='classic'?questionLabel:deck==='all'?allGrades:gradeLabel(Number(deck))
+const usedCount=n=>t(n+' of 5 words marked','已勾选 '+n+' / 5 个词')
+const initial=t('Tap each word as you say it.','说到哪个词，就点一下。')
+const visibleSource=()=>deckName($('#deck').value)
 
 function tokens(words){
  return words.map((word,i)=>`<button type="button" data-n="${i}" aria-pressed="false">${icon('check')}${esc(word)}</button>`).join('')
@@ -28,91 +23,214 @@ function track(stage,words,marked,update){
    if(add)marked.add(word)
    else marked.delete(word)
    button.setAttribute('aria-pressed',String(add))
-   // These are self-reported taps, never microphone detections.
+   // Only the speaker or listener marks a word. No voice detection is implied.
    window.stmCue?.(marked.size===5?'success':'tap')
    update(marked.size)
  })
 }
 
-host.innerHTML=`<p class="lead">${t('Answer the question out loud. Tap each word as you work it into your answer.','开口回答问题，把五个词都用进去。每说到一个词，就点一下。')}</p>
-<div class="stage-config">
- <div class="sample board">
-  <span class="eyebrow">${icon('sparkles')}${t('Example round','试一试')}</span>
-  <h2>${t('What makes a trip worth remembering?','什么样的旅行让人难忘？')}</h2>
-  <div class="tokens samplewords">${tokens(sample)}</div>
-  <p class="sample-count" role="status">${sampleHint}</p>
+host.innerHTML=`<div class="stage-config">
+ <div class="five-brief">
+  <div class="link-demo" aria-hidden="true">${[1,2,3,4,5].map(i=>`<span>${i<=2?icon('check'):i}</span>`).join('')}</div>
+  <p class="lead">${t('Answer a surprise question out loud. Use all five words and tap each one as you say it.','抽一道题，开口回答。把五个词都用上，说到哪个词就点一下。')}</p>
  </div>
  <div class="settings-stack">
   ${durations(120)}
-  <div class="primary">${startBtn(t('Start countdown','开始倒计时'))}<p class="hint" id="preview" aria-live="polite"></p></div>
-  <div class="group"><label for="deck">${t('Question bank','题库')}</label>
-   <select id="deck"><option value="classic">${questionLabel} · ${t('365 questions','365 题')}</option><option value="all">${allGrades} · ${t('365 questions','365 题')}</option>${Array.from({length:13},(_,i)=>`<option value="${i+1}">${gradeLabel(i+1)}</option>`).join('')}</select>
+  <div class="primary">${startBtn(t('Start & reveal five words','开始抽题和抽词'))}
+    <p class="hint" id="preview" role="status"></p>
   </div>
-  <div>${options('draw',t('Words','抽词方式'),[['mix',t('Varied mix','分类抽取')],['any',t('Any five','随机抽取')]],'mix')}<p class="hint" id="wordtip">${bankHint}</p></div>
+  <details class="config-more">
+   <summary>${icon('layers')}${t('Question & word options','题库与抽词设置')}${icon('chevron-down')}</summary>
+   <div class="config-in">
+    <div class="group"><label for="deck">${t('Question bank','题库')}</label>
+     <select id="deck"><option value="classic">${questionLabel} · ${t('365 questions','365 题')}</option><option value="all">${allGrades} · ${t('365 questions','365 题')}</option>${Array.from({length:13},(_,i)=>`<option value="${i+1}">${gradeLabel(i+1)}</option>`).join('')}</select>
+    </div>
+    <div>${options('draw',t('Word mix','抽词方式'),[['mix',t('By category','分类抽取')],['any',t('Any five','随机抽取')]],'mix')}<p class="hint" id="wordtip"></p></div>
+    ${options('prep',t('Reveal','何时出题'),[[0,t('Right away','立即')],[5,t('After 5 seconds','倒计时 5 秒')]],0)}
+    <button type="button" class="btn done-settings">${icon('check')}${t('Use settings','确认设置')}</button>
+   </div>
+  </details>
+  <details class="sample-wrap">
+    <summary>${icon('lightbulb')}${t('Try an example','试试示例')}${icon('chevron-down')}</summary>
+    <div class="example-body"></div>
+  </details>
  </div>
-</div>
-<div class="tips">${icon('lightbulb')}<p><b>${t('Try a connection.','试着把词串起来。')}</b> ${t('“On my first trip to Shanghai, the pilot said the thunder would pass. Then someone behind me started playing a tiny piano.” What could the lemon change?','“第一次去上海，飞行员说雷声很快就会停。这时，后排有人弹起了一架小钢琴。”接下来，一颗柠檬会让故事发生什么变化？')}</p></div>`
+</div>`
 
-track($('.sample'),sample,new Set(),n=>$('.sample-count').textContent=n===5?sampleDone:n?usedCount(n):sampleHint)
-const start=$('#start')
-start.disabled=true
+// A fixed, separate example is built only when requested. It never consumes a draw.
+const example=$('.sample-wrap')
+example.ontoggle=()=>{
+ const body=$('.example-body')
+ if(!example.open){body.replaceChildren();return}
+ const sample=t(['Shanghai','pilot','lemon','piano','thunder'],['上海','飞行员','柠檬','钢琴','雷声'])
+ const hint=t('Tap a word to mark it. Tap again to undo.','点词语做标记，再点一下可撤销。')
+ body.innerHTML=`<div class="sample">
+    <h2>${t('What makes a trip worth remembering?','什么样的旅行让人难忘？')}</h2>
+    <div class="tokens samplewords">${tokens(sample)}</div>
+    <p class="sample-count" role="status">${hint}</p>
+   </div>
+   <p class="example-answer">${t('“I remember the surprises. On my flight to Shanghai, the pilot promised the thunder would pass. Then a tiny piano started playing behind me.” Where could the lemon fit?','“最难忘的是意外的事。飞往上海时，飞行员说雷声很快就会停。这时，身后传来了小钢琴的声音。”那颗柠檬会在哪里出现呢？')}</p>`
+ track(body,sample,new Set(),n=>$('.sample-count').textContent=n===5?t('All five! Finish with your answer about the trip.','五个词都用上了！用一句话说说旅行为何难忘。'):n?usedCount(n):hint)
+}
+
+const start=$('#start'),preview=$('#preview')
 start.setAttribute('aria-describedby','preview')
 function update(){
- const deck=$('#deck').value
- const label=deck==='classic'?questionLabel:deck==='all'?allGrades:gradeLabel(Number(deck))
- $('#preview').textContent=label+' · '+t('5 seconds to get ready. Then your words appear.','准备 5 秒后显示题目和词语。')
- $('#wordtip').textContent=val('draw')==='mix'?bankHint:t('Five different words drawn freely from the whole bank.','从整个词库里随机抽出五个不同的词。')
+ const prep=Number(val('prep'))
+ preview.textContent=visibleSource()+' · '+(prep?t('5-second countdown','倒计时 5 秒'):t('Timer starts on reveal','出题即开始计时'))
+ $('#wordtip').textContent=val('draw')==='mix'?t('One place, one person, two objects and a wild card.','一个地点、一个人物、两件物品，再加一个意想不到的词。'):t('Five different words from the full bank of 5,000.','从全部 5,000 个词里随机抽出五个不同的词。')
 }
-$$('input[name="draw"],#deck').forEach(b=>b.onchange=update)
+$$('input[name="draw"],input[name="prep"],#deck').forEach(b=>b.onchange=update)
+$('.done-settings').onclick=()=>{
+ $('.config-more').open=false
+ start.focus({preventScroll:true})
+ start.scrollIntoView({block:'center'})
+}
 update()
-async function load(){
- const [table,grade,words]=await Promise.all(['table.json','topics.json','words.json'].map(read))
- const allWords=Object.values(words).flat(),bags=new Map()
- const next={...Object.fromEntries(Object.entries(words).map(([k,a])=>[k,shuffleBag(a)])),any:shuffleBag(allWords)}
- function draw(){
-   const deck=$('#deck').value
-   if(!bags.has(deck))bags.set(deck,shuffleBag(deck==='classic'?table.map(q=>[q]):deck==='all'?grade:grade.filter(q=>q[1]===Number(deck))))
-   const [en,,cn]=bags.get(deck)()
-   const q=zh&&cn?cn:en,other=cn?(zh?en:cn):''
-   const list=new Set()
-   for(const k of val('draw')==='mix'?['object','where','who','object','wild']:Array(5).fill('any')){
-     let w=next[k]()
-     while(list.has(w))w=next[k]()
-     list.add(w)
-   }
-   return {q,other,round:shuffled(list),seconds:Number(val('duration')),topic:deck==='classic'?questionLabel:deck==='all'?allGrades:gradeLabel(Number(deck))}
- }
- function launch(current=draw(),previous=null){
-   const {q,other,round,seconds,topic}=current,marked=new Set()
-   let ended=false
-   runRound({title,seconds,theme:'word-round',again:()=>launch(),
-   resultTitle:()=>ended?t('Round complete','本轮完成'):t('Time’s up!','时间到！'),
-   setup(stage,{stop,skip}){
-    stage.innerHTML=`<div class="word-play"><p class="eyebrow">${esc(topic)}</p><h2>${esc(q)}</h2>${other?`<details><summary lang="${zh?'en':'zh-Hans'}">${t('中文提示','English prompt')}</summary><p lang="${zh?'en':'zh-Hans'}">${esc(other)}</p></details>`:''}
-    <div class="tokens">${tokens(round)}</div>
-    <p class="counter" role="status">${initial}</p>
-    <button type="button" class="btn dark finish-words" hidden>${icon('check')}${t('Finish round','完成本轮')}</button></div>`
-    track(stage,round,marked,n=>{
-      $('.counter',stage).textContent=n===5?t('All five! Bring your answer back to the question.','五个词都用上了！结尾再回到题目上。'):n?usedCount(n):initial
-      $('.finish-words',stage).hidden=n!==5
-    })
-    $('.finish-words',stage).onclick=()=>{ended=true;skip(seconds)}
-    stage.addEventListener('click',ev=>{
-      if(!ev.target.closest('.retry-words'))return
-      stop()
-      launch(current,marked.size)
-    })
-   },
-   finish(){
-     const missed=round.filter(w=>!marked.has(w))
-     const advice=missed.length?t(`Try starting with “${missed[0]}”. What could connect it to your next word?`,`试试用“${missed[0]}”开头。怎么把它和下一个词串起来？`):t('Try the same five in a different order. End by answering the question in one sentence.','换个顺序再说一次，结尾用一句话回答题目。')
-     return `<p class="word-summary"><b>${usedCount(marked.size)}</b>${previous===null?'':`<span>${t('Last try','上次')} ${previous} / 5</span>`}</p>
-     <p>${esc(q)}</p><div class="tokens">${round.map(w=>`<span class="${marked.has(w)?'used':''}">${marked.has(w)?'✓ ':''}${esc(w)}</span>`).join('')}</div>
-     <p>${esc(advice)}</p><button type="button" class="btn retry-words">${icon('rotate-ccw')}${t('Retry these five','用这五个词再试一次')}</button>`
-   }
-   })
- }
- start.disabled=false
- start.onclick=()=>launch()
+
+// Fetch the selected banks only after Start. A failed request leaves the settings intact.
+let loading=false,session=0,wordBags,previousWords=new Set(),previousQuestion=''
+const decks=new Map(),banks=new Map()
+function bank(name){
+ if(!banks.has(name))banks.set(name,read(name).catch(e=>{banks.delete(name);throw e}))
+ return banks.get(name)
 }
-load().catch(()=>retry())
+async function prepare({deck}){
+ const [rows,words]=await Promise.all([bank(deck==='classic'?'table.json':'topics.json'),bank('words.json')])
+ if(!wordBags){
+   const all=Object.values(words).flat()
+   if(['where','who','object','wild'].some(k=>!Array.isArray(words[k])||new Set(words[k]).size<12)){
+    banks.delete('words.json')
+    throw Error('Incomplete word bank')
+   }
+   wordBags=Object.fromEntries(Object.entries({...words,any:all}).map(([k,a])=>[k,shuffleBag(a)]))
+ }
+ if(!decks.has(deck)){
+   const eligible=deck==='classic'?rows.map(q=>[q]):deck==='all'?rows:rows.filter(q=>q[1]===Number(deck))
+   if(!eligible.length){banks.delete(deck==='classic'?'table.json':'topics.json');throw Error('No questions')}
+   decks.set(deck,{next:shuffleBag(eligible),length:eligible.length})
+ }
+}
+function draw(settings){
+ const {deck,mix}=settings,bag=decks.get(deck)
+ let q,other
+ for(let i=0;i<bag.length;i++){
+   const [en,,cn]=bag.next()
+   q=zh&&cn?cn:en
+   other=cn?(zh?en:cn):''
+   if(previousQuestion!==q)break
+ }
+ const list=new Set()
+ for(const k of mix==='mix'?['object','where','who','object','wild']:Array(5).fill('any')){
+   let word=wordBags[k]()
+   while(list.has(word)||previousWords.has(word))word=wordBags[k]()
+   list.add(word)
+ }
+ previousQuestion=q
+ previousWords=list
+ return {...settings,q,other,round:shuffled(list)}
+}
+
+let running
+function launch(current,previous=null){
+ const {q,other,round,seconds,topic,prep}=current,marked=new Set()
+ let ended=false,elapsed=0,stageRef
+ const focus=previous?.focus||''
+ running=runRound({title,seconds,prep,theme:'word-round',again:()=>launch(draw(current)),
+  resultTitle:()=>ended?t('Round complete','本轮完成'):t('Time’s up!','时间到！'),
+  setup(stage,{stop,skip}){
+   stageRef=stage
+   stage.innerHTML=`<div class="word-play"><p class="eyebrow">${esc(topic)}</p><h2 tabindex="-1">${esc(q)}</h2>${other?`<details><summary lang="${zh?'en':'zh-Hans'}">${t('中文提示','English prompt')}</summary><p lang="${zh?'en':'zh-Hans'}">${esc(other)}</p></details>`:''}
+   ${focus?`<p class="focus-words">${esc(focus)}</p>`:''}
+   <div class="tokens">${tokens(round)}</div>
+   <p class="counter" role="status">${initial}</p>
+   <button type="button" class="btn finish-words">${icon('check')}<span>${t('Review my answer','结束并回顾')}</span></button></div>`
+   $('.word-play h2',stage).focus({preventScroll:true})
+   track(stage,round,marked,n=>{
+     $('.counter',stage).textContent=n===5?t('All five! End with a direct answer.','五个词都用上了！最后一句话要扣题。'):n?usedCount(n):initial
+     $('.finish-words',stage).classList.toggle('dark',n===5)
+     $('.finish-words span',stage).textContent=n===5?t('Finish round','完成本轮'):t('Review my answer','结束并回顾')
+   })
+   $('.finish-words',stage).onclick=()=>{ended=true;skip(seconds)}
+   stage.addEventListener('click',ev=>{
+     const check=ev.target.closest('[data-ending]')
+     if(check){
+       $$('[data-ending]',stage).forEach(btn=>btn.setAttribute('aria-pressed',String(btn===check)))
+       const direct=check.dataset.ending==='yes'
+       $('.word-advice',stage).textContent=advice(direct)
+       window.stmCue?.('tap')
+     }
+     if(!ev.target.closest('.retry-words'))return
+     const checkResult=$('[data-ending][aria-pressed=true]',stage)?.dataset.ending
+     const next={size:marked.size,seconds:elapsed,check:checkResult,focus:goal(checkResult)}
+     stop()
+     launch(current,next)
+   })
+  },
+  tick(s){elapsed=Math.min(seconds,Math.ceil(s.elapsed))},
+  finish(){
+   if(!ended)elapsed=seconds
+   queueMicrotask(()=>{
+     const btn=$('.again',stageRef)
+     if(btn){
+       btn.innerHTML=icon('shuffle')+t('New draw','换题换词')
+       btn.setAttribute('aria-label',t('New draw with a different question and five new words','换题换词，抽一道新题和五个新词'))
+     }
+     const settings=$('.settings',stageRef)
+     if(settings)settings.textContent=t('Settings','返回设置')
+   })
+   return `<p class="word-summary"><b>${usedCount(marked.size)} · ${time(elapsed)}</b>${previous?`<span>${t('Last try','上次')} ${previous.size} / 5 · ${time(previous.seconds)}${previous.check==='yes'?t(' · Clear ending',' · 结尾扣题'):previous.check==='no'?t(' · Rework ending',' · 结尾待改'):''}</span>`:''}</p>
+   <p class="recap-question">${esc(q)}</p><div class="tokens">${round.map(w=>`<span class="${marked.has(w)?'used':''}">${marked.has(w)?'✓ ':''}${esc(w)}</span>`).join('')}</div>
+   <fieldset class="ending-check"><legend>${t('Did your ending answer the question?','最后一句话回答了问题吗？')}</legend>
+   <button type="button" data-ending="yes" aria-pressed="false">${t('Yes','回答了')}</button>
+   <button type="button" data-ending="no" aria-pressed="false">${t('Not yet','还没有')}</button></fieldset>
+   <p class="word-advice" role="status">${esc(advice())}</p>
+   <button type="button" class="btn retry-words">${icon('rotate-ccw')}${t('Retry these five','用这五个词再试一次')}</button>`
+  }
+ })
+ function goal(check){
+   if(check==='no')return t('Save the last sentence for a direct answer.','最后一句用来直接回答问题。')
+   const missed=round.find(w=>!marked.has(w))
+   if(missed)return t(`Use “${missed}” in your first sentence.`,`第一句就用上“${missed}”。`)
+   return t(`Start with “${[...marked].at(-1)}” this time.`,`这次用“${[...marked].at(-1)}”开头。`)
+ }
+ function advice(direct){
+   if(direct===false)return t('Try closing with “That’s why…” and give your answer in one sentence.','试着用“所以……”开头，用一句话回答问题。')
+   const missed=round.find(w=>!marked.has(w))
+   if(missed)return goal()
+   return goal()+' '+(direct?t('Keep your ending. Change the way you get there.','保留原来的结尾，换个过程试试。'):t('Can you bring the ending back to the question?','结尾能回到题目上吗？'))
+ }
+}
+
+function busy(value){
+ loading=value
+ start.disabled=value
+ $$('.settings-stack input,.settings-stack select,.done-settings').forEach(e=>e.disabled=value)
+}
+start.onclick=async()=>{
+ if(loading||$('dialog.round[open]'))return
+ const current=++session
+ const settings={deck:$('#deck').value,mix:val('draw'),seconds:Number(val('duration')),prep:Number(val('prep')),topic:visibleSource()}
+ busy(true)
+ preview.textContent=t('Loading the word bank…','正在加载词库…')
+ try{
+   await prepare(settings)
+   if(session!==current)return
+   busy(false)
+   update()
+   start.focus({preventScroll:true})
+   launch(draw(settings))
+ }catch{
+   if(session!==current)return
+   busy(false)
+   preview.textContent=t('Couldn’t load the words. Check your connection and tap Start again.','加载失败，请检查网络后点“开始”重试。')
+   start.focus({preventScroll:true})
+ }
+}
+// A restored history entry starts at setup, with no accidental reveal.
+window.addEventListener('pagehide',()=>{
+ ++session
+ running?.close()
+ busy(false)
+ update()
+})

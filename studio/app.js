@@ -3,11 +3,9 @@ import {runRound} from '../assets/round.js'
 import {formats,plans,planBy,firstFor,assemble,measure,t,zh,jumpTitle} from './language.js'
 import {blank,hasWork,content,nameOf,isOld,freshCopy,findIn,newLibrary} from './drafts.js'
 const host=$('#app'),db=newLibrary()
-$('main h1').innerHTML=`${t('Speech Builder','演讲稿助手')}<svg class="studio-glyph" aria-hidden="true" viewBox="0 0 82 74" fill="none" stroke="#101012" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7">
- <circle cx="41" cy="37" r="31" fill="#6433ff" stroke="none"/>
- <g transform="rotate(-11 36 36)"><rect x="17" y="9" width="43" height="54" rx="6" fill="#101012"/><rect x="14" y="6" width="43" height="54" rx="6" fill="#fff"/><path d="M22 17h24M22 25h19M22 33h11M22 50q3-8 5-3t6-2"/></g>
- <g transform="rotate(38 55 35)"><path d="M49 10h12v37l-6 11-6-11Z" fill="#ffe000"/><rect x="49" y="4" width="12" height="12" rx="3" fill="#ff439b"/><path d="M49 47h12l-6 11Z" fill="#fff"/><path d="M55 20v21"/></g>
- <path fill="#ffe000" d="m7 48 3 7 6 2-6 2-3 7-2-7-4-2 4-2Z"/><path d="M66 53v10m-5-5h10" stroke="#101012"/></svg>`
+import {openSections} from './sections.js'
+$('main h1').textContent=t('Speech Outline Builder','演讲提纲助手')
+document.title=$('main h1').textContent+' · Speak Too Much'
 const say=which=>{try{window.stmCue?.(which)}catch{}}
 const secs=n=>t(n+' minute'+(n===1?'':'s'),n+' 分钟')
 const targetLabel=t('Target','目标')
@@ -32,9 +30,34 @@ function resumeSelection(){
 // worksheet with the last student's work or send draft details in a URL.
 const requested=planBy(new URL(location.href).searchParams.get('outline'))
 let d=resumeSelection()||(requested?blank(requested):db.current()||blank(firstFor('toast'))),p,f,page,fields
-document.addEventListener('click',e=>{
- if(!e.target.closest?.('.stm-lang')||db.needsBackup())return
+function selectOnSwitch(){
  try{sessionStorage.setItem(languageTransfer,JSON.stringify({id:d.updated?d.id:null,plan:d.plan,step:page,target:d.target,rates,to:zh?'en':'zh',at:Date.now()}))}catch{}
+}
+// The language control reloads the page. Never silently persist a temporary
+// speech to change languages or drop earlier, unsaved drafts from this tab.
+document.addEventListener('click',e=>{
+ if(!e.target.closest?.('.stm-lang'))return
+ if(!db.needsBackup()){selectOnSwitch();return}
+ e.preventDefault()
+ e.stopImmediatePropagation()
+ const dialog=document.createElement('dialog')
+ dialog.className='library-dialog switch-check'
+ dialog.setAttribute('aria-labelledby','switch-title')
+ dialog.innerHTML=`<h2 id="switch-title">${t('Keep your drafts?','要保留草稿吗？')}</h2>
+  <p>${t('Switching languages reloads the page. Save all drafts in this browser first? Anyone using it can open them.','切换语言会刷新页面。要先把所有草稿保存在本机浏览器中吗？共用浏览器的人也能看到。')}</p>
+  <p role="status"></p>
+  <div class="buttons">${action('cancel',t('Keep editing','继续编辑'))}${action('switch',t('Save & switch','保存并切换'),'save','btn dark')}</div>`
+ document.body.append(dialog)
+ dialog.onclose=()=>dialog.remove()
+ $('[data-action=cancel]',dialog).onclick=()=>dialog.close()
+ $('[data-action=switch]',dialog).onclick=()=>{
+  if(db.persistAll()){
+   selectOnSwitch()
+   dialog.close()
+   window.stmSwitch(zh?'en':'zh')
+  }else{$('[role=status]',dialog).textContent=t('Couldn’t save. Download a copy before leaving.','未能保存，离开前请下载副本。');update()}
+ }
+ dialog.showModal()
 },true)
 const rateLabel=which=>which==='han'?t('Chinese characters per minute','每分钟汉字数'):t('Words per minute','每分钟词数')
 function rateOptions(which){
@@ -56,10 +79,21 @@ const stat=(text=content(d))=>{
  return label+' · '+t('about ','约 ')+time(Math.round(60*(words/rates.words+han/rates.han)))
 }
 const formatName=key=>formats[key].name
-const formatButton=(key)=>`<button data-format="${key}" aria-pressed="${p.format===key}">${icon({toast:'mic',explain:'lightbulb',persuade:'speech',bank:'book-open-text'}[key])}<span>${formatName(key)}</span></button>`
+const buttonLabel={
+ toast:t('Tell a story','故事演讲'),explain:t('Explain','说明演讲'),
+ persuade:t('Persuade','说服演讲'),bank:t('Story bank','故事库')
+}
+const formatButton=(key)=>`<button data-format="${key}" aria-pressed="${p.format===key}">${icon({toast:'mic',explain:'lightbulb',persuade:'speech',bank:'book-open-text'}[key])}<span>${buttonLabel[key]}</span></button>`
 function earlyActions(){
- if(page>0)return action('resume',page>p.steps.length?t('Open script','查看讲稿'):t('Continue writing','继续写作'),'arrow-right','btn dark')
- return action('opening',t('Write the opening','写第一段'),'pencil','btn dark')+action('resume',t('Plan & set time','构思与时长'),'timer','text-action')
+ const hasText=!!content(d).trim()
+ const scriptLink=action('script',hasText?t('View script','查看讲稿'):t('Paste a speech','粘贴讲稿'),'book-open','text-action')
+ if(page>p.steps.length)return action('resume',t('Edit script','编辑讲稿'),'pencil','btn dark')+action('cards',t('Time sections','分段计时'),'timer','text-action')
+ if(page>0)return action('resume',t('Keep writing','继续写作'),'pencil','btn dark')+scriptLink
+ return action('opening',t('Write the opening','写开头'),'pencil','btn dark')+scriptLink
+}
+function targetField(){
+ const times=[1,2,3,4,5,6,7,8,9,10,12,15,18,20]
+ return `<label class="target-field">${t('Target time','目标时长')}<select id="target" ${p.format==='bank'?'disabled':''}>${(p.format==='bank'?[1]:times).map(n=>`<option value="${n}" ${n==d.target?'selected':''}>${secs(n)}</option>`).join('')}</select></label>`
 }
 const action=(key,title,svg,classes='btn small')=>`<button type="button" class="${classes}" data-action="${key}">${svg?icon(svg):''}${title}</button>`
 const printBtn=()=>action('print',t('Print worksheet','打印练习单'),'printer','text-action')
@@ -73,17 +107,14 @@ function navigation(){
  <div class="step-list">${Array.from({length:p.steps.length+2},(_,i)=>`<button data-step="${i}" ${i===page?'aria-current="step"':''}><span class="step-icon">${stepNumber(i)}</span><span>${stepTitle(i)}</span><small>${i>0&&i<=p.steps.length?counter(p.steps[i-1]):''}</small></button>`).join('')}</div>
  <select id="jump" aria-label="${t('Jump to a section','跳转到指定段落')}">${Array.from({length:p.steps.length+2},(_,i)=>`<option value="${i}" ${page===i?'selected':''}>${i&&i<=p.steps.length?i+'. ':''}${jumpTitle(stepTitle(i))}</option>`).join('')}</select>
  <div class="step-meta"><span id="word-count"></span><span>${targetLabel} · ${time(targetSec())}</span></div>
- <div class="bottom-links">${printBtn()}${action('download-plan',t('Save worksheet','保存练习单'),'download','text-action')}
+ <div class="bottom-links">${action('save',t('Save draft','保存草稿'),'save','text-action')}${printBtn()}${action('download-plan',t('Save worksheet','保存练习单'),'download','text-action')}
  <a class="text-action" target="_blank" rel="noopener" href="?outline=${p.id}${zh?'&amp;lang=zh':''}" title="${t('Open or share a blank copy of this structure. Your work stays in this browser.','打开或分享此结构的空白练习单。你写的内容只留在此浏览器中。')}">${icon('arrow-up-right')} ${t('Blank worksheet link','空白练习单链接')}</a></div></aside>`
 }
 function prewrite(){
- const bank=p.format==='bank'
- const times=bank?[1]:[1,2,3,4,5,6,7,8,9,10,12,15,18,20]
  return `<p class="eyebrow">${t('Get started','开始构思')}</p><h2 tabindex="-1">${p.name}</h2><p class="outline">${p.plan}</p>
  <p class="advice">${p.tip}</p>
- <div class="set-time group"><label for="target">${t('Target length','目标时长')}</label>${bank?'<b>'+secs(1)+'</b>':`<select id="target">${times.map(n=>`<option value="${n}" ${n==d.target?'selected':''}>${secs(n)}</option>`).join('')}</select>`}</div>
  <h3>${t('Planning notes','构思笔记')}</h3>
- <p class="fine">${t('These are just for you. Only the lines you write in the next steps go into your script.','这里可以随手记下想法。只有在后续段落中写下的话才会进入讲稿。')}</p>
+ <p class="fine">${t('Optional. Notes stay off your cue cards.','可选。笔记不会出现在提示卡上。')}</p>
  ${f.notes.map((n,i)=>`<label class="write-field">${n}<textarea rows="2" data-note="${i}" placeholder="${esc(f.hints[i])}">${esc(d.notes[i])}</textarea></label>`).join('')}`
 }
 function section(){
@@ -92,20 +123,20 @@ function section(){
  <h2 tabindex="-1">${step.title}</h2><p class="advice">${step.coach}</p>
  <details class="example"><summary>${icon('lightbulb')} ${t('See an example','查看示例')} ${icon('chevron-down')}</summary>
  <p>${step.fields.map(k=>esc(k.example)).join(zh?'':' ')}</p></details>
- <p class="fine">${t('Write what you’ll say out loud. Use as many sentences as you need. Skip any question that doesn’t fit.','写下你准备说出口的话。句数不限，不适合的问题可以跳过。')}</p>
+ <p class="fine">${t('Write as you speak. Skip any question.','按你说话的习惯写，不合适的问题可以跳过。')}</p>
  ${step.fields.map(k=>`<div class="write-field"><label for="field-${k.key}">${k.label}</label><textarea rows="3" data-field="${k.key}" id="field-${k.key}" placeholder="${esc(k.example)}">${value(k.key)}</textarea></div>`).join('')}
  ${p.format!=='bank'?action('insert',t('Insert a saved story','插入已保存的故事'),'book-open-text','text-action insert-link'):''}`
 }
 function scriptPage(){
  return `<p class="eyebrow">${t('Read it aloud','大声读一遍')}</p><h2 tabindex="-1">${t('Your script','完整讲稿')}</h2>
- <p class="advice">${t('This draft brings your answers together in order. Add transitions, shorten long sentences and listen for a natural ending.','讲稿已按顺序串起你的回答。加几句过渡，把长句改短，听听结尾是否自然。')}</p>
+ <p class="advice">${t('Leave a blank line between sections. Tap Next as you speak to time each part.','段落之间空一行。排练时，每讲完一段就点“下一段”计时。')}</p>
  <div class="script-state" id="script-state"></div>
  <label class="sr" for="script-text">${t('Editable script','可编辑的讲稿')}</label>
- <textarea id="script-text" rows="13" placeholder="${t('Your spoken lines will appear here. You can also type a script here.','你在各段写下的内容会出现在这里。也可以在这里直接写讲稿。')}">${esc(content(d))}</textarea>
+ <textarea id="script-text" rows="7" placeholder="${t('Paste or type your speech here.','在这里粘贴或输入讲稿。')}">${esc(content(d))}</textarea>
  <div class="script-stats row"><strong id="spoken"></strong>
  <div id="speed-controls"></div></div>
- <div class="buttons script-buttons">${action('rehearse',t('Rehearse · ','计时排练 · ')+time(targetSec()),'play','btn dark')}${action('download',t('Save text','保存文本'),'download')}${action('print-script',t('Print','打印'),'printer')}</div>
- <p class="fine">${t('Adjust the speed to match your voice. Chinese characters and words in other languages are timed separately. Allow extra time for pauses.','按你的语速调整估算值。汉字按字数、其他文字按词数分别计时。记得给停顿留出时间。')}</p>
+ <div class="buttons script-buttons">${action('cards',t('Time each section','分段计时排练'),'timer','btn dark')}${action('rehearse',t('Read all · ','通篇朗读 · ')+time(targetSec()),'play')}${action('download',t('Save text','保存文本'),'download')}${action('print-script',t('Print','打印'),'printer')}</div>
+ <p class="fine">${t('Reading estimates use your chosen speed. Allow time for pauses.','朗读时长按所选语速估算，记得给停顿留出时间。')}</p>
  ${p.format==='bank'?'<p class="tips">'+icon('lightbulb')+'<span>'+t('Practice a different final line for three topics. To reuse this story, open a longer speech and choose <b>Insert a saved story</b> under any writing section.','用三个不同的话题，各练一句结尾。想复用这个故事，打开一篇较长的演讲稿，在任意写作段落下选择<b>插入已保存的故事</b>。')+'</span></p>':''}`
 }
 function footer(){
@@ -122,19 +153,20 @@ compact.addEventListener?.('change',placeExports)
 function render(aim=false){
  p=planBy(d.plan);f=formats[p.format];fields=p.steps.flatMap(s=>s.fields)
  page=d.step=Math.min(Math.max(0,d.step||0),p.steps.length+1)
- host.innerHTML=`<div class="builder-lead row"><p class="lead">${t('Pick a structure. Write one section at a time, then rehearse your script.','选好结构，分段写下想说的话，再打开完整讲稿计时排练。')}</p>
- <div class="buttons">${action('library',t('My drafts','我的草稿'),'book-open')}${action('new',t('New','新建'),'plus','btn small')}</div></div>
+ host.innerHTML=`<div class="builder-lead row"><p class="lead">${t('Write or paste a speech. Time each section with cue cards.','写一篇讲稿，或直接粘贴，再用提示卡分段计时排练。')}</p>
+ </div>
  <div class="formats" role="group" aria-label="${t('Speech type','演讲类型')}">${Object.keys(formats).map(formatButton).join('')}</div>
  <div class="draft-head">
+ <label class="structure-field">${t('Structure','结构')}<select id="plan">${plans.filter(x=>x.format===p.format).map(q=>`<option value="${q.id}" ${p===q?'selected':''}>${q.name}</option>`).join('')}</select></label>
  <label>${p.format==='bank'?t('Story title','故事标题'):t('Speech title','演讲标题')}<input id="draft-title" type="text" maxlength="90" value="${esc(d.title)}" placeholder="${f.defaultTitle}"></label>
- <label>${t('Structure','结构')}<select id="plan">${plans.filter(x=>x.format===p.format).map(q=>`<option value="${q.id}" ${p===q?'selected':''}>${q.name}</option>`).join('')}</select></label>
- ${p.format==='bank'?`<label>${t('Topic tags','话题标签')}<input id="tags" type="text" maxlength="200" placeholder="${t('Courage, family, surprises','勇气、家人、惊喜')}" value="${esc(d.tags)}"></label>`:''}
+ ${targetField()}
+ ${p.format==='bank'?`<label class="tag-field">${t('Topic tags','话题标签')}<input id="tags" type="text" maxlength="200" placeholder="${t('Courage, family, surprises','勇气、家人、惊喜')}" value="${esc(d.tags)}"></label>`:''}
  </div>
- <div class="draft-saved row"><p class="fine" id="stored"></p><p class="fine">${t('Changing the structure starts a new draft.','切换结构将新建草稿。')}</p></div>
  <div class="early-actions">${earlyActions()}</div>
+ <div class="builder-lead row draft-controls"><div class="buttons">${action('library',t('My drafts','我的草稿'),'book-open')}${action('new',t('New','新建'),'plus','btn small')}${action('save',t('Save','保存'),'save','btn small')}</div><div class="draft-saved row"><p class="fine" id="stored" role="status"></p></div></div>
  <div class="workbench" id="workbench">${navigation()}
  <section class="sheet" aria-labelledby="studio-section">${page===0?prewrite():page>p.steps.length?scriptPage():section()}${footer()}</section></div>
- <p class="fine privacy">${icon('save')} ${t('Drafts stay in this browser on this device. Anyone who uses it may see them. Download a copy before clearing browser data or leaving a private window.','草稿只保存在这台设备的当前浏览器中。共用浏览器的人也可能看到。清除浏览器数据或关闭无痕窗口前，请先下载副本。')}</p>`
+ <p class="fine privacy">${icon('save')} ${t('Changing the structure starts a new draft. Saved drafts update automatically in this browser. Anyone using it can open them.','切换结构会新建草稿。已保存的草稿会在本机浏览器中自动更新，共用浏览器的人也能看到。')}</p>`
  $('.sheet h2').id='studio-section'
  placeExports()
  update()
@@ -160,7 +192,16 @@ function update(){
  $('.step-progress div').style.width=100*filled/fields.length+'%'
  if(page>0&&page<=p.steps.length)$('[data-step="'+page+'"] small').textContent=counter(p.steps[page-1])
  $('#word-count').textContent=stat()
- $('#stored').textContent=db.status(d);$('#stored').classList.toggle('warning',db.needsBackup())
+ const stored=$('#stored'),label=db.status(d)
+ if(stored.textContent!==label)stored.textContent=label
+ stored.classList.toggle('warning',db.isPending(d.id))
+ stored.classList.toggle('blank',!d.updated)
+ for(const b of $$('[data-action=save]',host))b.disabled=!db.isPending(d.id)
+ for(const b of $$('[data-action=cards]',host))b.disabled=!content(d).trim()
+ const scriptLink=$('[data-action=script]',host)
+ if(scriptLink)scriptLink.lastChild.textContent=content(d).trim()?t('View script','查看讲稿'):t('Paste a speech','粘贴讲稿')
+ const reading=$('[data-action=rehearse]',host)
+ if(reading)reading.lastChild.textContent=t('Read all · ','通篇朗读 · ')+time(targetSec())
  if($('#draft-title').value!==d.title)$('#draft-title').value=d.title
  if($('#script-text')){
   $('#spoken').textContent=stat();speedControls()
@@ -200,7 +241,7 @@ host.addEventListener('input',storeText)
 host.addEventListener('change',event=>{
  const t=event.target
  if(t.id==='plan')openDraft(blank(planBy(t.value)),false)
- if(t.id==='target'){d.target=Number(t.value);db.save(d);$('.step-meta span:last-child').textContent=targetLabel+' · '+time(targetSec());update()}
+ if(t.id==='target'){d.target=Number(t.value);db.save(d);$('.step-meta span:last-child').textContent=targetLabel+' · '+time(targetSec());if($('.time-chip'))$('.time-chip').textContent=targetLabel+' '+time(Math.round(targetSec()*p.steps[page-1].weight/100));update()}
  if(t.dataset.rate){rates[t.dataset.rate]=Number(t.value);update()}
  if(t.id==='jump')go(Number(t.value))
 })
@@ -225,7 +266,7 @@ function showLibrary(insert=false){
     return `<article class="saved-item"><p class="eyebrow">${formatName(plan.format)} · ${plan.name}</p><h3>${esc(nameOf(x))}</h3>
     ${x.tags?`<p class="saved-tags">${esc(x.tags)}</p>`:''}
     <p class="excerpt">${esc(content(x).slice(0,195))}${content(x).length>195?'…':''}</p>
-    <small>${measure(content(x)).label} · ${new Date(x.updated).toLocaleString(zh?'zh-CN':'en',{dateStyle:'medium',timeStyle:'short'})}</small>
+    <small>${db.isPending(x.id)?t('This tab only · ','仅本页 · '):''}${measure(content(x)).label} · ${new Date(x.updated).toLocaleString(zh?'zh-CN':'en',{dateStyle:'medium',timeStyle:'short'})}</small>
     <div class="buttons"><button class="btn small dark" data-open="${i}">${insert?t('Insert story','插入故事'):t('Open','打开')}</button>
     ${insert?'':`<button class="text-action" data-remove="${i}">${icon('trash-2')} ${t('Delete','删除')}</button>`}</div></article>`
   }).join('')||`<div class="library-empty"><h3>${search.value?t('No matches','没有找到匹配的草稿'):insert?t('Your story bank is empty','故事库里还没有可插入的故事'):t('No drafts here yet','这里还没有草稿')}</h3><p>${search.value?t('Try a shorter search.','试试更短的关键词。'):insert?t('Write a short story in Story bank. It will appear here once you’ve added spoken lines.','在故事库里写一个短故事。写下正文后，故事就会出现在这里。'):t('Choose a structure and start writing. Your drafts will appear here.','选好结构，开始写作。你的草稿会出现在这里。')}</p>${!search.value&&(insert||format==='bank')?action('story',t('Start a story','新建故事'),'plus'):''}</div>`
@@ -305,6 +346,9 @@ function rehearse(){
    finish:()=>`<p>${p.format==='bank'?t('Could you finish the story and connect it to the question in one minute?','你能在一分钟内讲完故事，并扣回题目吗？'):t('Was there a moment you rushed? Try cutting a sentence before it so you can pause.','有没有哪一处讲得太急？试着删掉前面的一句话，给自己留点停顿的时间。')}</p>`})
 }
 const handlers={
+ script:()=>go(p.steps.length+1),
+ cards:()=>openSections({draft:d,plan:p,rates,seconds:targetSec(),say}),
+ save:()=>{if(db.save(d,true))say('success');update()},
  next:()=>go(page+1),prev:()=>go(page-1),resume:focusWorksheet,opening:()=>go(1),
  library:()=>showLibrary(),insert:()=>showLibrary(true),
  new:()=>{openDraft(blank(p));$('#draft-title').focus({preventScroll:true})},

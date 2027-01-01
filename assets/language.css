@@ -29,3 +29,28 @@ header button.stm-lang:hover{background:#ffe000}
 @media(max-width:384px){header .mast:has(.stm-sound) .brand{font-size:15px;gap:4px}header .mast:has(.stm-sound) .brand img{width:26px}}
 @media(max-width:352px){header .mast:has(.stm-sound) .brand{font-size:13px;gap:3px}header .mast:has(.stm-sound) .brand img{width:22px}}
 @media(prefers-reduced-motion:no-preference){header button.stm-lang,header button.stm-sound{transition:background .14s ease,transform .12s ease}header button.stm-lang:active,header button.stm-sound:active{transform:scale(.94)}}
+/* Practice 3 */
+body[data-classic="push"]{--classic-icon:url("/practice/art/push.webp")}
+body[data-classic="pictures"]{--classic-icon:url("/practice/art/pictures.webp")}
+body[data-classic="studio"]{--classic-icon:url("/practice/art/studio.webp")}
+body[data-classic="five"]{--classic-icon:url("/practice/art/five.webp")}
+body[data-classic="pecha"]{--classic-icon:url("/practice/art/pecha.webp")}
+body[data-classic="emotions"]{--classic-icon:url("/practice/art/emotions.webp")}
+body[data-classic="mirror"]{--classic-icon:url("/practice/art/mirror.webp")}
+body[data-classic] :is(.tool,.intro)>h1{display:flex;align-items:center;justify-content:flex-start;gap:14px;letter-spacing:-.04em;font-size:clamp(29px,3.45vw,47px);line-height:1.07}
+body[data-classic] :is(.tool,.intro)>h1:before{content:"";flex:none;background:var(--classic-icon) center/cover no-repeat;width:1.43em;height:1.43em;border-radius:22%}
+body[data-classic] :is(.tool,.intro)>h1:lang(zh){letter-spacing:0;line-height:1.16}
+body[data-classic].playing>:is(header,main,.skip,footer){visibility:hidden!important}
+header .menu div a,header a.back{line-height:1.18}
+header .brand,footer .brand{min-height:44px;display:inline-flex;align-items:center}
+main .back{position:relative;min-height:44px;line-height:1.12;align-items:center}
+@media(max-width:600px){body main .back{margin-block:-8px 0!important}header .brand{min-height:44px}}
+@media(max-height:600px){body main .back{margin-block:-9px -5px!important}}
+@media(max-width:540px){body[data-classic] :is(.tool,.intro)>h1{font-size:clamp(22px,6.3vw,31px);gap:11px;margin-top:3px;margin-bottom:14px}
+ body[data-classic] :is(.tool,.intro)>h1:before{width:41px;height:41px}
+ .stm-special-header .stm-sound{display:inline-flex;flex-shrink:0;align-items:center;justify-content:center}
+}
+@media(max-width:352px),(max-height:600px){
+ body[data-classic] :is(.tool,.intro)>h1{margin:1px 0 9px;gap:9px}
+ body[data-classic] :is(.tool,.intro)>h1:before{width:34px;height:34px}
+}

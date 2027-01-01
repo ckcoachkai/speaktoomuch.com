@@ -1,13 +1,13 @@
 {
-  "name": "Logic Lens",
-  "short_name": "Logic Lens",
+  "name": "Fix the Argument",
+  "short_name": "Fix the Argument",
   "id": "/practice/logic-lens/",
   "scope": "/practice/logic-lens/",
   "start_url": "/practice/logic-lens/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Catch a leap in logic and repair the claim. Mark the weak phrase, name the flaw and rebuild the claim.",
+  "description": "Find the weak link and repair the claim. Mark the weak phrase, name the flaw and rebuild the claim.",
   "icons": [
     {
       "src": "/practice/art/logic192.png",

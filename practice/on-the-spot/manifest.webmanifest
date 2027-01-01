@@ -1,13 +1,13 @@
 {
-  "name": "On the Spot",
-  "short_name": "On the Spot",
+  "name": "Impromptu Q&A",
+  "short_name": "Impromptu Q&A",
   "id": "/practice/on-the-spot/",
   "scope": "/practice/on-the-spot/",
   "start_url": "/practice/on-the-spot/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Face a virtual audience and take a follow-up question. Speak to a virtual audience, then try a follow-up from the floor.",
+  "description": "Answer a surprise question, then a follow-up. Speak to a virtual audience, then try a follow-up from the floor.",
   "icons": [
     {
       "src": "/practice/art/spot192.png",

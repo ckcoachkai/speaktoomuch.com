@@ -1,13 +1,13 @@
 {
-  "name": "Wheel of Names",
-  "short_name": "Wheel of Names",
+  "name": "Random Name Picker",
+  "short_name": "Random Name Picker",
   "id": "/practice/wheel-of-names/",
   "scope": "/practice/wheel-of-names/",
   "start_url": "/practice/wheel-of-names/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Pick a speaker at random or give everyone a turn. Paste your list or take a sample spin.",
+  "description": "Draw speakers from a list, with optional passes. Paste your list or take a sample spin.",
   "icons": [
     {
       "src": "/practice/art/wheel192.png",

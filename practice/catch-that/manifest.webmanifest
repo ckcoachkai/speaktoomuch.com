@@ -1,13 +1,13 @@
 {
-  "name": "Catch That",
-  "short_name": "Catch That",
+  "name": "Listen & Retell",
+  "short_name": "Listen & Retell",
   "id": "/practice/catch-that/",
   "scope": "/practice/catch-that/",
   "start_url": "/practice/catch-that/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Listen to a short briefing and spot the details that matter. Hear or read a short briefing, pick three accurate notes and relay the message in your own words.",
+  "description": "Pick three details and pass them on. Hear or read a short briefing, pick three accurate notes and relay the message in your own words.",
   "icons": [
     {
       "src": "/practice/art/catch192.png",

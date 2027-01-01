@@ -1,4 +1,4 @@
-English narration for Catch That from Sound’s public VoiceCaster library. Edited for pacing, volume and pronunciation.
+English narration for Listen & Retell from Sound’s public VoiceCaster library. Edited for pacing, volume and pronunciation.
 
 react
 MIT License

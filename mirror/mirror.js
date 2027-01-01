@@ -1,6 +1,10 @@
 import { localizeCoach, localizeShell } from "./mirror-zh.js";
+import { runWithoutCamera } from "./takes.js";
 const zh = window.stmLang === "zh";
 const t = window.stmT || ((english, chinese) => zh ? chinese : english);
+
+document.title = t("Facial Expression Practice","表情练习") + " · Speak Too Much";
+const say = name => { try { window.stmCue?.(name); } catch {} };
 
 // coach.mjs
 var exercises = [
@@ -476,6 +480,10 @@ var session = null;
 var free = false;
 var cueOn = true;
 var meshOn = true;
+let completedTake = null;
+const ownText = () => $("ownLine").value.trim();
+const contextKey = () => free ? "free:" + ownText() : prompts[index].id;
+$("ownLine").placeholder = t("Add a line or speak freely","输入一句话，或自由发挥");
 var index = 0;
 var show = (id, visible) => $(id).hidden = !visible;
 function words(id, value) {
@@ -521,9 +529,18 @@ function exercise() {
   words("expressionName", p.name);
   selector.selectedIndex = index;
   words("position", index + 1 + " / " + prompts.length);
-  words("scene", p.scene);
-  words("line", "“" + p.line + "”");
-  words("direction", p.direction);
+  // Avoid selecting or exposing any prompt line in the setup screen.
+  const reveal = !!session && phase === "active";
+  if (session && contextKey() !== session.keyAtStart) session.mixed = true;
+  show("guidedCopy", reveal && !free);
+  words("scene", reveal && !free ? p.scene : "");
+  words("line", reveal && !free ? "“" + p.line + "”" : "");
+  const nextCue = session?.previous && !session.mixed ? session.previous.tip : null;
+  words("direction", reveal && !free ? nextCue || p.direction : "");
+  show("ownField", !session && free);
+  show("spokenLine", reveal && free);
+  words("spokenLine", reveal && free ? ownText() || t("Say a line from your next talk.","说一句下次演讲会用到的话。") : "");
+  show("cues", free);
   advice(free ? t("Speak in your own words. Try one change on a key word.", "用自己的话讲一讲，试着在一个关键词上改变表情。") : t("Let each change last a beat. Relax before you repeat the line.", "让每个动作保持一拍。放松面部，再说一遍。"));
 }
 for (const p of prompts) selector.add(new Option(p.name, p.id));
@@ -555,7 +572,6 @@ control("cues", () => {
 control("mesh", () => {
   meshOn = !meshOn;
   $("mesh").setAttribute("aria-checked", meshOn);
-  $("diagram").src = "./assets/" + (meshOn ? "mesh" : "outline") + ".svg";
   if (!meshOn) session?.overlay?.clear();
 });
 duration.addEventListener("change", () => words("durationText", duration.selectedOptions[0].text));
@@ -577,6 +593,8 @@ function setPhase(next, title = "", copy = "") {
   words("screenText", copy);
   words("cameraStatus", statusText[next]);
   show("start", !running);
+  show("manual", !running);
+  show("mesh", running && ["active","baseline","loading"].includes(phase));
   $("start").querySelector("span").textContent = phase === "error" ? t("Retry camera", "重新开启摄像头") : t("Start camera", "开启摄像头");
   show("cancel", setup);
   show("pause", phase === "active");
@@ -592,6 +610,7 @@ function setPhase(next, title = "", copy = "") {
   hint();
   meters();
   if (running) updateClock();
+  exercise();
 }
 function closeTracks(stream) {
   for (const t of stream?.getTracks() ?? []) t.stop();
@@ -662,12 +681,15 @@ function deadline(s, ms, fn) {
 function useSession(s) {
   return session === s && !s.controller.signal.aborted;
 }
-async function start() {
+async function start(previous = null) {
   if (session || document.hidden) return;
   if (!window.isSecureContext) return fail(t("Secure connection needed", "需要安全连接"), t("Open this page over HTTPS, then retry. Camera access is blocked on insecure pages.", "非安全页面无法使用摄像头。请用 HTTPS 打开本页后重试。"));
   if (!navigator.mediaDevices?.getUserMedia) return fail(t("Camera access unavailable", "无法访问摄像头"), t("Open this page in an up-to-date browser such as Safari or Chrome. Check camera access in your device settings.", "请用最新版 Safari 或 Chrome 打开本页，并在设备设置中检查摄像头权限。"));
   const s = session = {
     coach: createCoach(),
+    keyAtStart: contextKey(),
+    previous,
+    mixed: false,
     controller: new AbortController(),
     elapsed: 0,
     limit: Number(duration.value),
@@ -813,7 +835,7 @@ function sample(s, result, now) {
     hint(t("Relax your face · Hold for " + count + " s", "放松面部，再保持 " + count + " 秒"));
     if (amount === 1 && s.coach.ready()) {
       setPhase("active");
-      window.stmCue?.("start");
+      say("start");
       if (document.activeElement === $("cancel") || document.activeElement === document.body) focus("pause");
       hint(free ? t("Start speaking when you’re ready.", "准备好了就开始说吧。") : t("Try the line now.", "现在说一遍台词。"));
     }
@@ -861,14 +883,26 @@ async function resume() {
 function finish(reason = t("Camera off", "摄像头已关闭")) {
   if (!session) return;
   const data = session.coach.report();
+  // Compare one exercise only. Keep descriptions in memory until the
+  // report closes, without recording frames or persisting model output.
+  const key = session.keyAtStart;
+  const comparable = !session.mixed && key === contextKey() && data.metrics.length > 0;
+  const prior = comparable && session.previous?.key === key ? session.previous : null;
   release();
   setPhase("idle");
   words("summary", data.summary);
   words("tip", data.tip);
   const tenths = Math.round(data.seconds * 10);
   const elapsed = stamp(tenths / 10) + (tenths % 10 ? "." + tenths % 10 : "");
-  words("sessionDetails", reason + " · " + t(elapsed + " tracked", "有效时长 " + elapsed));
-  window.stmCue?.("end");
+  completedTake = comparable ? {key,elapsed,summary:data.summary,tip:data.tip} : null;
+  show("firstTake",!!prior);
+  words("priorTime",prior ? t("Previous take · ","上次 · ") + prior.elapsed : "");
+  words("priorSummary",prior?.summary || "");
+  words("reportTitle",prior ? t("Compare takes","两遍对比") : t("Session report","本次练习报告"));
+  words("sessionDetails",prior ? t("This take · ","这次 · ") + elapsed : reason + " · " + t(elapsed + " tracked", "有效时长 " + elapsed));
+  $("again").querySelector("span").textContent = !comparable ? t("Try again on camera","重新开摄像头练习") : prior ? t("Another take on camera","开摄像头再练一次") : t("Start second take on camera","开摄像头练第二遍");
+  words("chooseAgain",free?t("Change my line","换句话"):t("Choose another expression","换个表情"));
+  say("end");
   $("stats").replaceChildren();
   for (const metric of data.metrics) {
     const row = document.createElement("div");
@@ -884,17 +918,42 @@ function finish(reason = t("Camera off", "摄像头已关闭")) {
     $("stats").append(row);
   }
   show("statsNote", data.metrics.length > 0);
+  show("meterDetails",data.metrics.length > 0);
+  $("meterDetails").open=false;
   $("report").showModal();
 }
 function clearReport() {
-  for (const id of ["sessionDetails", "summary", "tip", "stats"]) $(id).replaceChildren();
+  completedTake=null;
+  for (const id of ["sessionDetails", "summary", "tip", "stats", "priorTime", "priorSummary"]) $(id).replaceChildren();
 }
-control("start", start);
+control("start", () => start());
+control("manual", () => {
+  if(session || document.hidden)return;
+  if(phase==="error")setPhase("idle");
+  runWithoutCamera({
+    t, say, free, ownLine:ownText(), limit:Number(duration.value),
+    getPrompt:()=>exercises[index],
+    advance:()=>{index=(index+1)%prompts.length;exercise();},
+    gesture:(prompt,change)=>cues[prompt.targets[change]][1],
+    onClose:()=>focus("manual")
+  });
+});
 control("cancel", cancel);
 control("pause", pause);
 control("resume", resume);
 control("stop", () => finish());
-control("again", () => $("report").close());
+control("again", () => {
+  const previous=completedTake;
+  $("report").close();
+  start(previous);
+});
+control("chooseAgain", () => {
+  $("report").dataset.returnTo = free ? "ownLine" : "expression";
+  if(!free){
+    index=(index+1)%prompts.length;
+    exercise();
+  }
+});
 control("help", () => {
   if (phase === "active") pause();
   $("guide").showModal();
@@ -902,7 +961,8 @@ control("help", () => {
 for (const button of document.querySelectorAll("[data-close]")) button.addEventListener("click", () => button.closest("dialog").close());
 $("report").addEventListener("close", () => {
   clearReport();
-  focus("start");
+  if(!session)focus($("report").dataset.returnTo || "start");
+  delete $("report").dataset.returnTo;
 });
 function exit() {
   if (session) {
@@ -927,3 +987,4 @@ window.addEventListener("pageshow", () => {
 exercise();
 setPhase("idle");
 $("start").disabled = false;
+$("manual").disabled = false;

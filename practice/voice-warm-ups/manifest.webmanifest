@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Warm up with voice drills, trills and tongue twisters. Pick a drill or try all three in one minute.",
+  "description": "Try a hum, a trill or a tongue twister. Pick a drill or try all three in one minute.",
   "icons": [
     {
       "src": "/practice/art/warmups192.png",

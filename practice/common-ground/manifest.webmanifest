@@ -1,13 +1,13 @@
 {
-  "name": "Common Ground",
-  "short_name": "Common Ground",
+  "name": "Negotiate a Deal",
+  "short_name": "Negotiate a Deal",
   "id": "/practice/common-ground/",
   "scope": "/practice/common-ground/",
   "start_url": "/practice/common-ground/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Uncover a hidden need and negotiate a fair trade. Ask about priorities, trade concessions and propose terms that work for both sides.",
+  "description": "Ask what matters. Trade one term at a time. Ask about priorities, trade concessions and propose terms that work for both sides.",
   "icons": [
     {
       "src": "/practice/art/deal192.png",

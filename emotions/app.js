@@ -1,20 +1,10 @@
-import {$,$$,esc,icon,shuffled,shuffleBag,options,val,startBtn,time} from '../assets/base.js'
+import {$,$$,esc,icon,shuffled,shuffleBag,options,val,startBtn,time,t} from '../assets/base.js'
 import {runRound} from '../assets/round.js'
-import * as english from './deck.js'
-import * as chinese from './deck.zh.js'
 
-const zh=window.stmLang==='zh',t=(en,cn)=>zh?cn:en
-const {feelings,words,lines}=zh?chinese:english
-const title=t('Same Line, New Feeling','同一句话，不同情绪')
+const zh=window.stmLang==='zh',host=$('#app')
+const title=t('Say It with Feeling','换语气说台词')
 $('main h1').textContent=title
-const css=document.createElement('link')
-css.rel='stylesheet'
-css.href=new URL('refresh.css',import.meta.url).href
-document.head.append(css)
-const host=$('#app')
-const idFor=(i,j)=>english.feelings[i][1][j][0]
-const cards=feelings.flatMap(([,rows],i)=>rows.map(([name,context],j)=>({name,context,i,id:idFor(i,j)})))
-const draw={word:shuffleBag(words),phrase:shuffleBag(lines)}
+document.title=title+' · Speak Too Much'
 const colors=['#ffe000','#00e9ad','#ff7bba','#00d9fc','#ae94ff','#ff6840']
 const countLabel=n=>t(n+' feeling'+(n===1?'':'s'),n+' 种情绪')
 const seconds=n=>t(n+'s',n+' 秒')
@@ -32,131 +22,226 @@ function face(i){
  return `<svg class="feel-face" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="#101012" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="22" r="20" fill="${colors[i]}"/>${expressions[i]}</svg>`
 }
 
-host.innerHTML=`<p class="lead">${t('Repeat your line for each new feeling. Change the pitch, stretch a word or add a pause.','每换一种情绪，就把同一句话再说一遍。试试改变音高、拉长一个字，或停顿一下。')}</p>
- <div class="stage-config line-setup">
- <div class="line-block"><div class="line-board board">
- <span class="chip">${t('Your line','你的台词')}</span>
- <h2 id="line" aria-live="polite" dir="auto"></h2>
- <button id="shuffle" class="btn small">${icon('shuffle')}${t('New line','换一句')}</button>
- <div class="feel-faces" aria-hidden="true">${face(0)}${face(2)}${face(5)}</div></div>
- <div class="tips">${icon('mic')} <span>${t('Picture the person you’re talking to. Can a partner guess your feeling with their eyes closed?','想象你正在和谁说话。请同伴闭上眼睛，听听能不能猜出你的情绪。')}</span></div></div>
- <div class="settings-stack">
- ${options('kind',t('What will you say?','想说什么？'),[['word',t('One word','一个词')],['phrase',t('Short phrase','一句话')],['custom',t('My own','自己写')]],'phrase')}
- <div class="group" id="custom" hidden><label for="mine">${t('Your word or phrase','你的词语或短句')}</label><input id="mine" dir="auto" type="text" maxlength="110" placeholder="${t('Enter a line to repeat','输入要反复练习的台词')}"></div>
- <div class="primary">${startBtn(t('Start practice','开始练习'))}<p class="hint" role="status" id="expect"></p></div>
- ${options('pace',t('Seconds per feeling','每种情绪练多久？'),[4,6,8,12].map(n=>[n,seconds(n)]),8)}
- ${options('howmany',t('Feelings per round','每轮练几种情绪？'),[[5,5],[10,10],[20,20],['all',t('All','全部')]],10)}
- <details class="feel-pick"><summary>${t('Choose feelings','选择情绪')} <span id="pool"></span></summary>
- <div class="pool-actions"><button id="every">${t('Select all','全选')}</button><button id="none">${t('Clear','清空')}</button></div>
- ${feelings.map(([group,rows],i)=>`<fieldset style="--group:${colors[i]}"><legend>${face(i)}${esc(group)}</legend><div>${rows.map(([name],j)=>`<label><input type="checkbox" name="chosen" value="${esc(idFor(i,j))}" checked><span>${esc(name)}</span></label>`).join('')}</div></fieldset>`).join('')}
- <button class="btn done-feelings" type="button">${icon('check')}${t('Use selection','确认选择')}</button></details>
- </div></div>
- <p class="tips">${icon('scan-face')}<span>${t('No camera or microphone needed. To watch your face while you speak, try <a href="../mirror/">Expression Mirror</a>.','本练习无需摄像头或麦克风。想边说边看自己的表情，可以试试<a href="../mirror/">表情镜</a>。')}</span></p>`
-
-let text='',typed=false
-const selected=()=>new Set($$('input[name=chosen]:checked').map(b=>b.value))
+// The four lesson links specify a preset, never a user-provided URL string.
+const practice=new URL(location.href).searchParams.get('practice')
+const linked=['voices','door','stress','no'].includes(practice)
+const kinds=[['phrase',t('Short line','短句')],['word',t('One word','一个词')],['custom',t('My own','自己写')]]
+if(linked)kinds.unshift(['lesson',t('Lesson','课程台词')])
+let pool=practice==='no'?new Set(['Relieved','Disappointed','Happy','Scared','Angry']):null
+let loading=false,session=0,running
+let cards,draw,lastCue='',lastPlayed=[],total=60
+const selectedCount=()=>pool?pool.size:total
 const count=n=>Math.min(n,Number(val('howmany'))||n)
-const startButton=$('#start')
+
+host.innerHTML=`<div class="stage-config line-setup">
+ <div class="line-block">
+  <div class="line-board">
+   <div class="feel-faces" aria-hidden="true">${face(0)}${face(2)}${face(5)}</div>
+   <p class="lead">${t('Say the same line with each new feeling. Try changing your pitch, pace or pauses.','每出现一种情绪，就把台词说一遍。换个语气，台词不变。')}</p>
+  </div>
+ </div>
+ <div class="settings-stack">
+  ${options('kind',t('What will you say?','想说什么？'),kinds,linked?'lesson':'phrase')}
+  <div class="group" id="custom" hidden><label for="mine">${t('Your word or line','你的词语或短句')}</label><input id="mine" dir="auto" type="text" autocomplete="off" maxlength="110" placeholder="${t('Type a line to repeat','输入要反复练习的台词')}"></div>
+  ${options('howmany',t('Feelings per round','每轮练几种情绪？'),[[2,2],[5,5],[10,10],[20,20],['all',t('All','全部')]],5)}
+  <div class="primary">${startBtn(t('Start & reveal my line','开始看台词'))}<p class="hint" role="status" id="expect"></p></div>
+  <details class="config-more">
+   <summary>${icon('timer')}${t('Timing','时间设置')}${icon('chevron-down')}</summary>
+   <div class="config-in">
+    ${options('pace',t('Seconds per feeling','每种情绪练多久？'),[4,6,8,12].map(n=>[n,seconds(n)]),8)}
+    ${options('prep',t('Reveal','何时开始'),[[0,t('Right away','立即')],[5,t('After 5 seconds','倒计时 5 秒')]],0)}
+    <button class="btn done-settings" type="button">${icon('check')}${t('Use settings','确认设置')}</button>
+   </div>
+  </details>
+  <details class="feel-pick">
+   <summary>${icon('smile')}${t('Choose feelings','选择情绪')} <span id="pool"></span>${icon('chevron-down')}</summary>
+   <div class="pool-inside"></div>
+  </details>
+  <details class="partner-explain">
+   <summary>${icon('speech')}${t('Playing with a partner?','想和同伴一起练？')}${icon('chevron-down')}</summary>
+   <p>${t('After a round, pick two feelings and tap “Partner guesses”. Keep the screen hidden while you speak, then let your partner choose what they heard.','一轮结束后，选两种情绪，点“让同伴猜”。说话时别让同伴看屏幕，说完后再请对方选择听到的情绪。')}</p>
+   <p>${t('No camera or mic needed. To watch your expression, try <a href="../mirror/">Facial Expression Practice</a>.','无需摄像头或麦克风。想看自己的表情，可以试试<a href="../mirror/">表情练习</a>。')}</p>
+  </details>
+ </div>
+</div>`
+const startButton=$('#start'),notice=$('#expect'),mine=$('#mine'),picker=$('.feel-pick')
 startButton.setAttribute('aria-describedby','expect')
 function update(){
- const n=selected().size,k=count(n),duration=time(Number(val('pace'))*k)
- const valid=!!text&&n>0
- $('#pool').textContent=n+' / '+cards.length
- const display=text?quote(text):t('Your line goes here','在下方写一句台词')
- if($('#line').textContent!==display)$('#line').textContent=display
- $('#line').classList.toggle('long-line',text.length>(zh?16:36))
- startButton.disabled=!valid
- $('#expect').textContent=!n?t('Choose at least one feeling.','请至少选择一种情绪。'):!text?t('Type your own line to start.','先输入台词，再开始练习。'):t(`${countLabel(k)} · ${duration} of practice after a 5-second countdown.`,`倒计时 5 秒后开始，练习 ${countLabel(k)}，用时 ${duration}。`)
- $('.done-feelings').disabled=n===0
-}
-function choose(){
- const kind=val('kind'),own=kind==='custom'
+ const own=val('kind')==='custom',n=selectedCount(),k=count(n),pace=Number(val('pace')),prep=Number(val('prep'))
  $('#custom').hidden=!own
- $('#shuffle').hidden=own
- $('#line').setAttribute('aria-live',own?'off':'polite')
- text=own?$('#mine').value.trim():draw[kind]()
- update()
+ $('#pool').textContent=n+' / '+total
+ startButton.disabled=loading||!n||(own&&!mine.value.trim())
+ startButton.innerHTML=icon('play')+' '+(own?t('Start & reveal feelings','开始抽情绪'):val('kind')==='word'?t('Start & reveal a word','开始抽词'):t('Start & reveal my line','开始抽台词'))
+ notice.textContent=loading?t('Loading…','加载中…'):!n?t('Choose at least one feeling.','请至少选择一种情绪。'):
+   own&&!mine.value.trim()?t('Type a line to start.','先输入台词，再开始练习。'):
+   countLabel(k)+' × '+seconds(pace)+' · '+time(k*pace)+(prep?t(' after countdown','（倒计时后开始）'):'')
+ const done=$('.done-feelings')
+ if(done)done.disabled=!n
 }
-$('#shuffle').onclick=()=>{
- window.stmCue?.('tap')
- choose()
-}
-$('#mine').oninput=()=>{
- typed=!!$('#mine').value.trim()
- window.stmBusy?.(typed)
- choose()
-}
-$$('input[name=kind]').forEach(el=>el.onchange=choose)
-$$('input[name=pace],input[name=howmany],input[name=chosen]').forEach(el=>el.onchange=update)
-function setAll(v){$$('input[name=chosen]').forEach(el=>el.checked=v);update()}
-$('#every').onclick=()=>setAll(true)
-$('#none').onclick=()=>setAll(false)
-$('.done-feelings').onclick=()=>{
- $('.feel-pick').open=false
- const target=startButton.disabled?$('#mine'):startButton
+function closeSettings(container){
+ container.open=false
+ const target=!selectedCount()?$('summary',picker):startButton.disabled?mine:startButton
  target.focus({preventScroll:true})
  target.scrollIntoView({block:'center'})
 }
-// Video links use only the predefined examples. Never render a URL as custom text.
-const practice=new URL(location.href).searchParams.get('practice')
-const examples=new Map([['voices',t('I’ll be there.','我会去的。')],['door',t('Open up.','开门。')],['stress',t('You said it was today.','你说的是今天。')],['no',t('No.','不。')]])
-if(examples.has(practice)){
- $('input[name=kind][value=custom]').checked=true
- $('#mine').value=examples.get(practice)
- if(practice==='no'){
-  const chosen=new Set(['Relieved','Disappointed','Happy','Scared','Angry'])
-  for(const el of $$('input[name=chosen]'))el.checked=chosen.has(el.value)
-  $('input[name=howmany][value="5"]').checked=true
+$('.done-settings').onclick=()=>closeSettings($('.config-more'))
+mine.oninput=()=>{
+ window.stmBusy?.(!!mine.value.trim())
+ update()
+}
+$$('input[type=radio]').forEach(input=>input.onchange=update)
+update()
+
+// Only an explicit visit to the picker loads its names. No scenes or lines are loaded.
+picker.ontoggle=async()=>{
+ const inside=$('.pool-inside')
+ if(!picker.open){inside.replaceChildren();return}
+ inside.innerHTML=`<p role="status">${t('Loading…','加载中…')}</p>`
+ try{
+   const {groups}=await import('./pool.js')
+   if(!picker.open)return
+   const lang=zh?1:0
+   inside.innerHTML=`<div class="pool-actions"><button id="every" type="button">${t('Select all','全选')}</button><button id="none" type="button">${t('Clear','清空')}</button><button class="btn done-feelings" type="button">${icon('check')}${t('Done','完成')}</button></div>
+   ${groups.map(([group,rows],i)=>`<fieldset style="--group:${colors[i]}"><legend>${face(i)}${esc(group[lang])}</legend><div>${rows.map(pair=>`<label><input type="checkbox" name="chosen" value="${esc(pair[0])}" ${!pool||pool.has(pair[0])?'checked':''}><span>${esc(pair[lang])}</span></label>`).join('')}</div></fieldset>`).join('')}
+   `
+   const choices=$$('input[name=chosen]',inside)
+   function setSelected(){
+    const list=choices.filter(e=>e.checked).map(e=>e.value)
+    pool=list.length===total?null:new Set(list)
+    update()
+   }
+   choices.forEach(el=>el.onchange=setSelected)
+   function all(v){choices.forEach(el=>el.checked=v);setSelected()}
+   $('#every').onclick=()=>all(true)
+   $('#none').onclick=()=>all(false)
+   $('.done-feelings').onclick=()=>closeSettings(picker)
+   update()
+ }catch{
+   inside.innerHTML=`<p role="alert">${t('Couldn’t load feelings. Check your connection and reload.','加载失败，请检查网络后重新加载。')}</p><button class="btn reload" type="button">${t('Reload','重新加载')}</button>`
+   $('.reload',inside).onclick=()=>location.reload()
  }
 }
-choose()
 
-function start(repeat){
- const set=selected(),pace=Number(val('pace'))
- const cues=repeat||shuffled(cards.filter(c=>set.has(c.id))).slice(0,count(set.size))
+async function load(){
+ if(cards)return
+ const {feelings,groups,words,lines,lessons}=await(zh?import('./deck.zh.js'):import('./deck.js'))
+ cards=feelings.flatMap(([,rows],i)=>rows.map(([name,context],j)=>({name,context,i,id:groups[i][1][j][0]})))
+ total=cards.length
+ draw={word:shuffleBag(words),phrase:shuffleBag(lines),custom:()=>mine.value.trim(),lesson:()=>lessons[practice]}
+}
+function newRound(){
+ const set=cards.filter(c=>!pool||pool.has(c.id)),n=count(set.length)
+ // Prefer cues the speaker has not just had, then avoid the previous final cue.
+ const shuffledSet=shuffled(set)
+ const ordered=[...shuffledSet.filter(c=>!lastPlayed.includes(c.id)),...shuffledSet.filter(c=>lastPlayed.includes(c.id))]
+ if(ordered.length>1&&ordered[0].id===lastCue)ordered.push(ordered.shift())
+ const cues=ordered.slice(0,n)
+ const kind=val('kind')
+ begin({cues,line:draw[kind](),kind,pace:Number(val('pace')),prep:Number(val('prep'))})
+}
+startButton.onclick=async()=>{
+ if(loading||startButton.disabled||$('dialog.round[open]'))return
+ const current=++session
+ loading=true
+ update()
+ $('.settings-stack').inert=true
+ try{
+   await load()
+   if(current!==session)return
+   loading=false
+   $('.settings-stack').inert=false
+   update()
+   startButton.focus({preventScroll:true})
+   newRound()
+ }catch{
+   if(current!==session)return
+   loading=false
+   $('.settings-stack').inert=false
+   update()
+   notice.innerHTML=t('Couldn’t load the exercise. Check your connection and <a href="">reload</a>.','加载失败，请检查网络后<a href="">重新加载</a>。')
+   startButton.focus({preventScroll:true})
+ }
+}
+window.addEventListener('pagehide',()=>{
+ ++session
+ running?.close()
+ loading=false
+ $('.settings-stack').inert=false
+ update()
+})
+
+const focusOptions=[
+ [t('Pause','停顿'),t('Pause before you speak.','开口前停一下。'),t('Start immediately.','直接开口。')],
+ [t('Pitch','音高'),t('Finish on a higher note.','结尾把音调提起来。'),t('Let the ending fall.','结尾把音调放低。')],
+ [t('Pace','语速'),t('Stretch the first sound.','把第一个音拉长。'),t('Keep it quick and light.','说得轻快一点。')]
+]
+
+function begin(round){
+ const {line,cues,kind,pace,prep,focus}=round
  const n=cues.length
- if(!n||!text)return
- const line=quote(text),limit=Math.min(2,n),pair=new Set(Array.from({length:limit},(_,i)=>i))
- let at=-1,last=-1
- runRound({title:t('New Feeling','换种情绪'),seconds:n*pace,theme:'feeling-round',again:()=>{choose();start()},
+ if(!n||!line)return
+ const quoted=quote(line),limit=Math.min(2,n),pair=new Set(Array.from({length:limit},(_,i)=>i))
+ const contrast=focus===undefined?null:focusOptions[focus]
+ const pairNames=()=>[...pair].map(i=>cues[i].name)
+ let at=-1,last=-1,stageRef
+ running=runRound({title,seconds:n*pace,prep,theme:'feeling-round',again:newRound,
   resultTitle:t('Round complete','本轮完成'),
-  onClose:()=>window.stmBusy?.(typed),
+  onClose:()=>window.stmBusy?.(!!mine.value.trim()),
   setup(stage,{skip,stop}){
+    stageRef=stage
     stage.innerHTML=`<div class="cue-wrap"><div class="cue-box" aria-live="polite" aria-atomic="true">
-    <div class="cue-name"><span class="cue-icon"></span><strong id="feeling"></strong></div><p id="scene"></p></div>
-    <h2 dir="auto" class="${$('#line').classList.contains('long-line')?'long-line':''}">${esc(line)}</h2><div class="cue-progress"><span></span></div>
+    <div class="cue-name"><span class="cue-icon"></span><strong id="feeling"></strong></div><p id="scene"></p>
+    ${contrast?'<p class="cue-focus"></p>':''}</div>
+    <h2 dir="auto" id="line" tabindex="-1" class="${line.length>(zh?16:36)?'long-line':''}${line.length>(zh?44:75)?' dense-line':''}">${esc(quoted)}</h2><div class="cue-progress"><span></span></div>
     <div class="cue-controls"><b id="position"></b><span id="seconds"></span><button class="btn small" id="advance"></button></div></div>`
+    $('#line',stage).focus({preventScroll:true})
     $('#advance',stage).onclick=()=>skip((at+1)*pace)
     stage.addEventListener('click',event=>{
+      const more=event.target.closest('.more-cues')
+      if(more){
+        const expanded=more.getAttribute('aria-expanded')!=='true'
+        more.setAttribute('aria-expanded',String(expanded))
+        more.textContent=expanded?t('Show fewer','收起'):t('Show all '+n+' feelings','查看全部 '+n+' 种情绪')
+        $('.feel-recap',stage).classList.toggle('limited',!expanded)
+        if(!expanded)more.scrollIntoView({block:'nearest'})
+        return
+      }
       const pick=event.target.closest('[data-cue]')
       if(pick){
         const which=Number(pick.dataset.cue)
         if(pair.has(which))pair.delete(which)
-        else {
+        else{
           if(pair.size===limit)pair.delete(pair.values().next().value)
           pair.add(which)
         }
         $$('[data-cue]',stage).forEach(button=>button.setAttribute('aria-pressed',String(pair.has(Number(button.dataset.cue)))))
-        $('.try-same',stage).disabled=pair.size!==limit
+        $$('.try-same,.partner-test',stage).forEach(button=>button.disabled=pair.size!==limit)
         $('.retry-label',stage).textContent=label()
         window.stmCue?.('tap')
       }
-      if(event.target.closest('.try-same')&&pair.size===limit){
+      if(pair.size!==limit)return
+      const selected=[...pair].map(i=>cues[i])
+      if(event.target.closest('.try-same')){
+        const chosen=Number(val('focus'))
         stop()
-        start([...pair].map(i=>cues[i]))
+        begin({...round,cues:selected,focus:chosen})
       }
+      if(event.target.closest('.partner-test'))partnerGuess(stage,selected,quoted,focusOptions[Number(val('focus'))])
     })
   },
   tick({elapsed},stage){
-    const i=Math.floor(elapsed/pace),next=Math.ceil(pace-elapsed%pace)
+    const i=Math.min(n-1,Math.floor(elapsed/pace)),next=Math.ceil(pace-elapsed%pace)
     if(at!==i){
       if(at>=0)window.stmCue?.('tick')
       at=i
       const c=cues[i]
+      lastCue=c.id
+      lastPlayed=cues.slice(0,i+1).map(cue=>cue.id)
       $('#feeling',stage).textContent=c.name
       $('.cue-icon',stage).innerHTML=face(c.i)
       $('.cue-box',stage).style.background=colors[c.i]
       $('#scene',stage).textContent=c.context
+      if(contrast)$('.cue-focus',stage).textContent=contrast[i+1]
       $('#position',stage).textContent=t((i+1)+' of '+n,(i+1)+' / '+n)
       $('#advance',stage).innerHTML=(i===n-1?t('Finish','完成'):t('Next','下一个'))+' '+icon('skip-forward')
     }
@@ -164,21 +249,76 @@ function start(repeat){
     if(next!==last){last=next;$('#seconds',stage).textContent=seconds(next)}
   },
   finish(){
-   const help=n===1?t('Say it again at half speed. What changed?','把语速放慢一半再说一遍。听起来有什么变化？'):
-     n===2?t('Try both again and change only the pause. Can a listener tell them apart?','再试这两种情绪，只改变停顿。听的人能分辨出来吗？'):
-     t('Which two sounded most alike? Pick them below. Try the same line and change only the pause.','哪两种情绪听起来最相似？在下面选出这两种，用同一句台词再练一次，只改变停顿。')
-   return `<p class="recap-line" dir="auto">${esc(line)}</p><p>${esc(help)}</p>
-   <div class="feel-recap" role="group" aria-label="${countLabel(n)}">${cues.map((c,i)=>n<=2?
-    `<span class="chip" style="background:${colors[c.i]}">${esc(c.name)}</span>`:
-    `<button type="button" class="chip" data-cue="${i}" aria-pressed="${pair.has(i)}" style="--group:${colors[c.i]}">${esc(c.name)}</button>`).join('')}</div>
-   <div role="status" class="retry-label">${esc(label())}</div>
-   <button type="button" class="btn try-same">${icon('rotate-ccw')}${n===1?t('Repeat this feeling','再练这种情绪'):t('Practice this pair','对比练习这两种情绪')}</button>`
+   const help=n===1?t('Keep the same line. Change one thing on the next try.','台词不变，下次只改一点。'):
+     n===2?t('Did the two sound different? Change one thing and try again.','两次听起来有区别吗？只改一点，再对比一次。'):
+     t('Pick the two that sounded most alike.','选出听起来最相近的两种情绪。')
+   queueMicrotask(()=>{
+     const fresh=$('.again',stageRef),settings=$('.settings',stageRef)
+     if(fresh){
+      fresh.innerHTML=icon('shuffle')+(kind==='custom'||kind==='lesson'?t('New feelings','换情绪'):kind==='word'?t('New word','换个词'):t('New line','换台词'))
+      if((kind==='custom'||kind==='lesson')&&selectedCount()===1)fresh.hidden=true
+     }
+     if(settings)settings.textContent=t('Settings','返回设置')
+   })
+   return `<p class="recap-line" dir="auto">${esc(quoted)}</p><p>${esc(help)}</p>
+    <div class="feel-recap${n>7?' limited':''}" id="all-feelings" role="group" aria-label="${countLabel(n)}">${cues.map((c,i)=>n<=2?
+      `<span class="chip" style="background:${colors[c.i]}">${esc(c.name)}</span>`:
+      `<button type="button" class="chip" data-cue="${i}" aria-pressed="${pair.has(i)}" style="--group:${colors[c.i]}">${esc(c.name)}</button>`).join('')}</div>
+    ${n>7?`<button type="button" class="more-cues" aria-controls="all-feelings" aria-expanded="false">${t('Show all '+n+' feelings','查看全部 '+n+' 种情绪')}</button>`:''}
+    <div role="status" class="retry-label">${esc(label())}</div>
+    ${options('focus',t('Change just one thing','这次只改一项'),focusOptions.map(([name],i)=>[i,name]),contrast?(focus+1)%focusOptions.length:0)}
+    <div class="recap-actions">
+     <button type="button" class="btn try-same">${icon('rotate-ccw')}${n===1?t('Repeat this feeling','再练这种情绪'):t('Retry this pair','对比练习')}</button>
+     ${n===1?'':`<button type="button" class="btn partner-test">${icon('speech')}${t('Partner guesses','让同伴猜')}</button>`}
+    </div>`
   }
  })
  function label(){
   if(n<=2)return ''
   if(pair.size!==limit)return t('Choose two feelings to practice.','请选择两种情绪。')
-  return t('Practice next','接下来练习')+' · '+[...pair].map(i=>cues[i].name).join(' → ')
+  return pairNames().join(' → ')
  }
 }
-startButton.onclick=()=>start()
+
+// Pass-and-play. Only the speaker sees the answer. No voice recognition or uploads.
+function partnerGuess(stage,pair,line,focus){
+ const summary=$('.result-in',stage),previousY=stage.scrollTop
+ const panel=document.createElement('div')
+ panel.className='partner-panel'
+ stage.replaceChildren(panel)
+ function show(content){
+   panel.innerHTML=content+`<button class="btn return-pair" type="button">${icon('arrow-left')}${t('Back to pair','返回对比练习')}</button>`
+   stage.scrollTop=0
+   $('h2',panel).focus({preventScroll:true})
+   $('.return-pair',panel).onclick=()=>{
+    stage.replaceChildren(summary)
+    stage.scrollTop=previousY
+    $('.partner-test',summary).focus({preventScroll:true})
+   }
+ }
+ function speak(){
+   const [answer]=shuffled(pair)
+   window.stmCue?.('tap')
+   show(`<h2 tabindex="-1">${t('Speaker only','请说话的人看屏幕')}</h2>
+    <p>${t('Hide the screen. Say the line with this feeling.','别让同伴看屏幕。用这种情绪说出台词。')}</p>
+    <div class="cue-box" style="background:${colors[answer.i]}"><div class="cue-name">${face(answer.i)}<strong>${esc(answer.name)}</strong></div><p>${esc(answer.context)}</p><p class="cue-focus">${esc(focus[pair.indexOf(answer)+1])}</p></div>
+    <p class="recap-line" dir="auto">${esc(line)}</p>
+    <button class="btn dark handoff" type="button">${icon('eye-off')}${t('Hide answer & pass','隐藏答案，交给同伴')}</button>`)
+   $('.handoff',panel).onclick=()=>{
+    const choices=shuffled(pair)
+    show(`<h2 tabindex="-1">${t('Which feeling did you hear?','你听出了哪种情绪？')}</h2>
+     <p class="recap-line" dir="auto">${esc(line)}</p>
+     <div class="guesses">${choices.map((c,i)=>`<button type="button" class="btn" data-guess="${i}">${esc(c.name)}</button>`).join('')}</div>`)
+    $$('[data-guess]',panel).forEach((button,i)=>button.onclick=()=>{
+      const match=choices[i]===answer
+      window.stmCue?.(match?'success':'tap')
+      show(`<h2 tabindex="-1">${match?t('You heard it!','猜对了！'):t('Compare the two','听听两者的区别')}</h2>
+       <p class="answer-pair">${t('Speaker','说话者')} <b>${esc(answer.name)}</b><br>${t('Listener','听者')} <b>${esc(choices[i].name)}</b></p>
+       <p>${match?t('Tell the speaker which sound gave it away. Trade roles and try again.','告诉同伴，你从哪个音听出了情绪。换个角色再试试。'):t('Try the line both ways. Change only the ending. Which felt clearer?','用这两种语气各说一遍，只改变尾音。哪种听起来更清楚？')}</p>
+       <button class="btn dark guess-again" type="button">${icon('shuffle')}${t('Swap roles & play again','交换角色再猜一次')}</button>`)
+      $('.guess-again',panel).onclick=speak
+    })
+   }
+ }
+ speak()
+}

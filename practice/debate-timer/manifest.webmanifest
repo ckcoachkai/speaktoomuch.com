@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Run a round with speech timers and team prep banks. Set up WSDA, Public Forum, World Schools and other formats.",
+  "description": "Time speeches and prep for both teams. Set up WSDA, Public Forum, World Schools and other formats.",
   "icons": [
     {
       "src": "/practice/art/timer192.png",

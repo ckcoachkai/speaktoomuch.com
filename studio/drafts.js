@@ -23,7 +23,7 @@ function usable(item,key){
    (item.step==null||Number.isInteger(+item.step))&&(item.updated==null||Number.isSafeInteger(item.updated))
 }
 export function newLibrary(){
- const cache=new Map(),unsaved=new Set()
+ const cache=new Map(),unsaved=new Set(),temporary=new Set()
  let offline=false,removed=new Set(),conflictId=null
  function getAll(){
    try{
@@ -48,9 +48,23 @@ export function newLibrary(){
    const list=getAll()
    try{return list.find(d=>d.id===localStorage.getItem(lastKey))}catch{}
  }
- function save(d){
-   if(!hasWork(d)&&!d.updated)return
+ function save(d,retain=false){
+   if(!hasWork(d)){
+     if(temporary.has(d.id)){
+       temporary.delete(d.id);unsaved.delete(d.id);cache.delete(d.id)
+       d.updated=0
+     }
+     if(!d.updated)return
+   }
    let old=d.updated
+   // New work stays in memory until the writer chooses Save on this device.
+   // Drafts already saved in this browser keep their existing autosave behavior.
+   if(!retain&&(!old||temporary.has(d.id))){
+     d.updated=Math.max(Date.now(),old+1)
+     cache.set(d.id,d);unsaved.add(d.id);temporary.add(d.id)
+     return true
+   }
+   temporary.delete(d.id)
    try{
      const disk=JSON.parse(localStorage.getItem(prefix+d.id))
      if(old&&!unsaved.has(d.id)&&(!disk||disk.updated!==old)){
@@ -63,16 +77,25 @@ export function newLibrary(){
      localStorage.setItem(prefix+d.id,JSON.stringify(d));unsaved.delete(d.id);offline=false
      try{localStorage.setItem(lastKey,d.id)}catch{}
    }catch{unsaved.add(d.id);offline=true}
+   return !unsaved.has(d.id)
+ }
+ function persistAll(){
+   for(const id of [...unsaved]){
+     const item=cache.get(id)
+     if(item)save(item,true)
+   }
+   return !unsaved.size
  }
  function remove(id){
-   try{localStorage.removeItem(prefix+id)}catch{if(!unsaved.has(id))return false}
-   cache.delete(id);removed.add(id);unsaved.delete(id);return true
+   if(!temporary.has(id))try{localStorage.removeItem(prefix+id)}catch{if(!unsaved.has(id))return false}
+   cache.delete(id);removed.add(id);unsaved.delete(id);temporary.delete(id);return true
  }
  function status(d){
-   if(offline||unsaved.has(d.id))return t('Browser storage unavailable. Download a copy before leaving.','浏览器无法保存。请在离开前下载一份副本。')
+   if(temporary.has(d.id))return t('Only in this tab. Save to keep it.','仅在本页保留，点“保存”即可留在本机。')
+   if(unsaved.has(d.id)||(!d.updated&&offline))return t('Unable to save. Download a copy before leaving.','无法保存，离开前请下载副本。')
    if(conflictId===d.id)return t('Another tab changed this draft. Saved your version as a separate copy.','另一个标签页改动了这份草稿。你的版本已另存为副本。')
-   if(d.updated)return t('Saved in this browser','已保存在此浏览器中')
-   return t('Autosaves in this browser','将在此浏览器中自动保存')
+   if(d.updated)return t('Autosaved in this browser','已自动保存在本机浏览器中')
+   return t('Save to keep a draft in this browser.','点“保存”，把草稿留在本机浏览器中。')
  }
- return {getAll,current,save,remove,status,needsBackup:()=>unsaved.size>0}
+ return {getAll,current,save,remove,status,persistAll,isPending:id=>unsaved.has(id),pendingCount:()=>unsaved.size,needsBackup:()=>unsaved.size>0}
 }

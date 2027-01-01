@@ -51,5 +51,10 @@ if(menu&&menubtn){
 document.addEventListener('click',e=>{const route=e.composedPath();if(details?.open&&!route.includes(details))details.open=false;if(menu&&!menu.hidden&&!route.includes($('header')))show(false)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(details?.open){details.open=false;$('summary',details)?.focus()}if(menu&&!menu.hidden){show(false);menubtn?.focus()}}})
 for(const b of [$('#random'),$('#roll')].filter(Boolean)){
- b.onclick=()=>{const href=pick($$('.toolcard[href]').map(c=>c.href));if(href)location.assign(href)}
+ b.onclick=()=>{
+  const links=[...document.querySelectorAll('.toolcard[href]:not([hidden])')],games=links.filter(c=>!c.closest('#tools')&&!/\/(studio|mirror)\/$/.test(c.pathname))
+  const href=pick((games.length?games:links).map(c=>c.href))
+  if(href){window.stmCue?.('tap');const u=new URL(href);if(new URLSearchParams(location.search).has('lang'))u.searchParams.set('lang',window.stmLang||'en');location.assign(u.href)}
+  else document.querySelector('#search-games')?.focus()
+ }
 }

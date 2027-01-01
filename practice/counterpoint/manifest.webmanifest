@@ -1,13 +1,13 @@
 {
-  "name": "Counterpoint",
-  "short_name": "Counterpoint",
+  "name": "Question & Rebut",
+  "short_name": "Question & Rebut",
   "id": "/practice/counterpoint/",
   "scope": "/practice/counterpoint/",
   "start_url": "/practice/counterpoint/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Challenge a claim and handle the pushback. Question a claim, make your case and respond to a stronger objection.",
+  "description": "Spot a weak claim and answer a challenge. Question a claim, make your case and respond to a stronger objection.",
   "icons": [
     {
       "src": "/practice/art/counter192.png",

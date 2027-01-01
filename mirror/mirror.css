@@ -398,3 +398,116 @@ html:lang(zh) :is(.signals,.stat,.exercise,.feedback,.screenNote,.try,.time,dial
  @keyframes mirror-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Keep the camera optional. The illustration is a fixed example, independent
+   of the line or direction that will be revealed in practice. */
+.intro{margin:clamp(20px,3.6vw,38px) 0 6px}
+.intro h1{font-size:clamp(36px,4.8vw,56px);text-wrap:balance}
+.intro-copy{font-size:18px;max-width:64ch;margin-bottom:22px;color:#363747}
+body.running .intro-copy{display:none}
+body[data-phase=idle] .stage{min-height:0;aspect-ratio:1.65;background:#00dafc;border:0}
+body[data-phase=idle] .hud{display:none}
+body[data-phase=idle] .art,html:lang(en) body[data-phase=idle] .art{position:static;transform:none;width:76%;max-width:85%;height:auto;aspect-ratio:2.64}
+.art svg{display:block;height:100%;width:100%}
+body:not(.running) .lesson{min-height:0}
+body:not(.running) .exercise{padding-block:20px;flex:0}
+body:not(.running) .time{min-height:58px}
+body:not(.running) .primary,body:not(.running) .secondary{min-height:50px;border-radius:14px;font-size:16px}
+#manual,#chooseAgain{margin-top:9px}
+#manual{background:#fff;border-color:#91919d}
+#manual:hover{background:#f8f9ff}
+#speechExercise{overflow-wrap:anywhere}
+#ownField{display:grid;gap:6px;font-size:15px;font-weight:670}
+#ownLine{width:100%;font:inherit;font-weight:450;font-size:16px;border:1px solid #81838c;border-radius:11px;min-height:46px;padding:9px 12px}
+#ownLine::placeholder{color:#64657a}
+#speechExercise #cues{margin-top:8px}
+#speechExercise #spokenLine{font-size:21px}
+body.running #scene{display:block;font-size:14px}
+body.running #speechExercise{display:block}
+body.running .hud .switch,.stepper .circle,.circle,.modes button,.timerPicker,.picker{min-height:44px}
+.stepper .circle,.circle{width:44px}
+#firstTake{background:#f0f3ff;border-radius:12px;padding:12px 14px;margin:13px 0}
+#firstTake p{margin:3px 0 0}
+#sessionDetails{margin:8px 0 4px;color:#3d435a;font-weight:625}
+#summary{margin-top:6px}
+#meterDetails summary{padding-block:12px;cursor:pointer;font-weight:640;min-height:44px}
+#meterDetails #stats{margin-block:4px 10px}
+#statsNote{margin-bottom:14px}
+#report .try{margin:6px 0 14px}
+#report .primary,#report .secondary{font-size:15px}
+#report .dialogTitle,#guide .dialogTitle,.manual-room .dialogTitle{gap:10px}
+.manual-room .dialogTitle strong{color:#2342ab;font-weight:700;font-size:15px}
+.manual-room .manual-work{overflow-wrap:anywhere}
+#manual-title{font-size:clamp(24px,6.6vw,32px);margin-block:8px 14px}
+#manual-title:focus{outline:none}
+.manual-room .manual-time{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;border-block:1px solid #e0e3ec;min-height:49px}
+.manual-time time{font-size:23px;font-weight:770;font-variant-numeric:tabular-nums}
+.manual-room p{font-size:16px;line-height:1.42}
+.manual-room .manual-scene{font-size:15px}
+.manual-room blockquote{font-size:clamp(23px,6.2vw,28px);line-height:1.25;margin-bottom:12px}
+.manual-actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.manual-room .manual-actions button{padding:10px 13px;flex:1 0 auto;font-size:15px;width:auto;min-height:48px}
+.manual-room .manual-actions button.primary{flex-grow:2}
+.manual-change,.manual-room .manual-choice{font-size:16px;color:#10121c;line-height:1.4;font-weight:675;border-radius:12px;margin:14px 0 0;background:#dce6ff;padding:13px 14px}
+.manual-takes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.manual-takes button{flex-direction:column;border-radius:13px;background:#fff;border:1px solid #9696a2;font-size:16px;padding:14px 9px}
+.manual-takes span{font-size:15px;font-variant-numeric:tabular-nums;color:#40434d}
+.manual-takes small{font-size:13px}
+.manual-takes button:hover{background:#f4f7ff;border-color:var(--mirror-accent)}
+body:has(.manual-room[open]){overflow:hidden}
+@media(min-width:851px){
+ body:not(.running) .studio{grid-template-columns:minmax(0,1.3fr) minmax(355px,1fr);align-items:start}
+ body:not(.running) .stage{aspect-ratio:1.72}
+ body[data-phase=error] .stage{min-height:315px}
+ body:not(.running) .exercise{padding-block:24px}
+}
+@media(max-width:850px){
+ .intro{margin:15px 0 6px}
+ .intro h1{font-size:clamp(26px,7.45vw,36px)}
+ .intro-copy{font-size:16px;line-height:1.42;margin-bottom:14px}
+ body[data-phase=idle] .stage{aspect-ratio:auto;height:clamp(110px,20svh,180px)}
+ body[data-phase=idle] .art,html:lang(en) body[data-phase=idle] .art{height:65%;width:auto;max-width:78%}
+ body:not(.running) .exercise{padding-block:13px}
+ body:not(.running) .time{min-height:52px}
+ body:not(.running) .lesson{margin-top:12px}
+ body:not(.running) .privacy{font-size:13px}
+ #position{font-size:12px}
+ body.running #speechExercise #spokenLine{font-size:19px}
+}
+@media(max-width:380px){
+ .intro h1{font-size:clamp(24px,7.1vw,30px)}
+ .intro .quiet{font-size:13px}
+ body:not(.running) .privacy{font-size:12px}
+ .stepper{gap:5px}
+ #expressionName{font-size:21px}
+ .manual-room .manual-actions button{padding-inline:8px;font-size:14px}
+}
+@media(max-height:650px) and (max-width:500px) and (orientation:portrait){
+ .intro{margin-block:7px 5px}
+ .intro-copy{font-size:15px;margin-bottom:10px}
+ body[data-phase=idle] .stage{height:74px}
+ body[data-phase=idle] .art,html:lang(en) body[data-phase=idle] .art{height:72%}
+ body:not(.running) .lesson{margin-top:9px}
+ body:not(.running) .exercise{padding-block:7px}
+ body:not(.running) .time{min-height:46px}
+ .modes{padding:3px}
+ body:not(.running) .lesson .primary,body:not(.running) .lesson .secondary{min-height:45px;font-size:15px}
+}
+@media(orientation:landscape) and (min-width:565px) and (max-height:520px){
+ .intro{margin:6px 0}
+ .intro h1{font-size:26px}
+ .intro-copy{font-size:15px;margin-bottom:10px}
+ body:not(.running) .lesson{margin-top:0}
+ body[data-phase=idle] .stage{height:clamp(140px,43vh,250px)}
+ body:not(.running) .exercise{padding-block:6px}
+ body:not(.running) .time{min-height:46px}
+}
+@media(max-width:420px){
+ header nav.frame.stm-special-header:has(.stm-sound){width:calc(100% - 20px);gap:4px}
+ header nav.frame.stm-special-header:has(.stm-sound) .all{font-size:0;width:44px;min-width:44px;height:44px;padding:0;gap:0;margin:0}
+ header nav.frame.stm-special-header:has(.stm-sound) .all .ico{display:block;width:19px;height:19px}
+}
+@media(max-width:355px){
+ header nav.frame.stm-special-header:has(.stm-sound) .brand{font-size:13px;gap:3px}
+ header nav.frame.stm-special-header:has(.stm-sound) .brand img{width:22px}
+}
