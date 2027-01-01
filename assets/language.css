@@ -43,6 +43,8 @@ body[data-classic] :is(.tool,.intro)>h1:lang(zh){letter-spacing:0;line-height:1.
 body[data-classic].playing>:is(header,main,.skip,footer){visibility:hidden!important}
 header .menu div a,header a.back{line-height:1.18}
 header .brand,footer .brand{min-height:44px;display:inline-flex;align-items:center}
+body>footer nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
+body>footer nav{row-gap:0}
 main .back{position:relative;min-height:44px;line-height:1.12;align-items:center}
 @media(max-width:600px){body main .back{margin-block:-8px 0!important}header .brand{min-height:44px}}
 @media(max-height:600px){body main .back{margin-block:-9px -5px!important}}

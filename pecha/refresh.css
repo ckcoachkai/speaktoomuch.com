@@ -214,7 +214,7 @@ body.page-pecha.playing > :not(dialog) { visibility: hidden !important; }
 }
 @media (max-width: 400px) and (max-height: 700px) {
   .page-pecha .tool { padding-top: 6px; }
-  .page-pecha .pecha-start { gap: 9px; margin-top: 10px; }
+  .page-pecha .pecha-start { gap: 7px; margin-top: 6px; }
   .page-pecha .lead { font-size: 15px; margin-top: 4px; }
   .page-pecha .coach-cue { padding: 9px 12px; }
   .page-pecha .coach-cue .eyebrow { display: none; }
