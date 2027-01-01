@@ -10,7 +10,10 @@ const app=$('#app')
 const pageTitle=t('Picture Stories','看图讲故事')
 $('main h1').textContent=pageTitle
 const url=s=>asset+'photos/'+s.id+'.webp'
-const photo=s=>`<img src="${url(s)}" alt="${esc(s.alt)}" decoding="async">`
+const photo=s=>`<img data-photo-pending src="${url(s)}" alt="${esc(s.alt)}" decoding="async">`
+document.addEventListener('load',e=>{
+ if(e.target?.matches?.('img[data-photo-pending]'))e.target.removeAttribute('data-photo-pending')
+},true)
 const isInterview=()=>val('mode')==='vericant'
 const cue=()=>window.stmCue?.('tap')
 let scene,other,next,chosen,view=0,selectedSeconds=90
@@ -19,6 +22,7 @@ let scene,other,next,chosen,view=0,selectedSeconds=90
 document.addEventListener('error',e=>{
  const img=e.target
  if(!img.matches?.('.photos img,.photo-round img,.large-photo img')||img.hidden)return
+ img.removeAttribute('data-photo-pending')
  img.hidden=true
  const fallback=document.createElement('small')
  fallback.className='photo-fallback'
