@@ -5,8 +5,8 @@
   "scope": "/practice/on-the-spot/",
   "start_url": "/practice/on-the-spot/",
   "display": "standalone",
-  "background_color": "#faf9f5",
-  "theme_color": "#faf9f5",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "description": "Face a virtual audience and take a follow-up question. Speak to a virtual audience, then try a follow-up from the floor.",
   "icons": [
     {

@@ -1,0 +1,31 @@
+{
+  "name": "Say It Another Way",
+  "short_name": "Say It Another Way",
+  "id": "/practice/say-it-another-way/",
+  "scope": "/practice/say-it-another-way/",
+  "start_url": "/practice/say-it-another-way/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Explain a concept without using the obvious words. Give a clue that avoids the blocked words. Check it and try another approach.",
+  "icons": [
+    {
+      "src": "/practice/art/rephrase192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/rephrase512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

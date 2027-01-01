@@ -1,0 +1,31 @@
+{
+  "name": "Copy My Map",
+  "short_name": "Copy My Map",
+  "id": "/practice/copy-my-map/",
+  "scope": "/practice/copy-my-map/",
+  "start_url": "/practice/copy-my-map/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Rebuild a hidden layout from spoken directions. Work alone or in pairs. Describe a map, place the pieces and compare the two layouts.",
+  "icons": [
+    {
+      "src": "/practice/art/blueprint192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/blueprint512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

@@ -104,6 +104,104 @@
  .bottom-links{column-gap:15px}
  .script-buttons .dark{width:100%}
 }
+/* Builder. Keep the writing surface clear while bringing the action in reach. */
+.page-studio{--builder-blue:#6433ff;--builder-ink:#101012;--builder-yellow:#ffe000}
+.page-studio .tool>h1{display:flex;align-items:center;gap:.25em;letter-spacing:-.045em}
+.studio-glyph{display:block;width:1.28em;height:auto;flex:none}
+.page-studio .tool>h1:lang(zh),.page-studio :is(h2,h3,.step-label strong):lang(zh){letter-spacing:0;line-height:1.25}
+.page-studio .builder-lead{gap:13px;margin-top:9px;margin-bottom:19px}
+.page-studio .builder-lead .lead{margin:0;color:#34343b}
+.page-studio .builder-lead .btn{border:1.5px solid #696974;background:#fff;min-height:44px}
+.page-studio .builder-lead .ic{width:19px}
+.page-studio .formats{margin-bottom:16px;gap:9px}
+.page-studio .formats button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 7px;line-height:1.2;border:1.5px solid #696974;color:var(--builder-ink);transition:background-color .16s,border-color .16s,color .16s,transform .16s}
+.page-studio .formats button span{overflow-wrap:anywhere}
+.page-studio .formats button[aria-pressed=true]{background:var(--builder-blue);border-color:var(--builder-blue);box-shadow:none;color:#fff}
+.page-studio .formats .ic{width:20px;height:20px}
+.page-studio .formats button:active{transform:scale(.98)}
+.page-studio .btn.dark,.page-studio .step-list button[aria-current]{color:#fff;background:var(--builder-blue);border-color:var(--builder-blue)}
+.page-studio .step-list button[aria-current] .step-icon,.page-studio .sheet .time-chip{background:var(--builder-yellow);color:var(--builder-ink)}
+.page-studio .step-progress{height:7px;background:#e1e1ea}
+.page-studio .step-progress div{background:var(--builder-blue);transition:width .23s ease-out}
+.page-studio :is(.draft-head,.sheet,.library-tools) :is(input,select,textarea),.page-studio #jump{border-color:#777780;background:#fff}
+/* Native WebKit select text can escape its layout box for long outline titles.
+   Keep the ink in the control while preserving native selection and focus. */
+.page-studio :is(.draft-head,.sheet,.library-tools) select,.page-studio #jump{contain:paint;padding-block:8px;line-height:1.3;text-overflow:ellipsis}
+.page-studio :is(input,textarea)::placeholder{color:#64646c;opacity:1}
+.page-studio :is(textarea,input,select):focus-visible{outline:3px solid var(--builder-blue);outline-offset:2px}
+.page-studio .sheet{border:1.5px solid var(--builder-ink);box-shadow:0 4px 0 var(--builder-ink)}
+.page-studio .sheet .row{flex-wrap:wrap;gap:9px}
+.page-studio .sheet .eyebrow{color:#5120e0}
+.page-studio .sheet .time-chip{font-variant-numeric:tabular-nums}
+.page-studio .sheet .example{padding:0;background:var(--builder-yellow);border-radius:12px}
+.page-studio .sheet .example summary{padding:12px 15px;min-height:46px}
+.page-studio .example p{margin:0;padding:14px 15px;border:2px solid var(--builder-yellow);border-radius:0 0 12px 12px;background:#fff}
+.page-studio .set-time,.page-studio .step-meta{flex-wrap:wrap}
+.page-studio .sheet .script-state:not(.changed){border-color:var(--builder-blue);background:#fff}
+.page-studio :is(.btn,.text-action,.square,select){min-height:44px}
+.page-studio .square{min-width:44px}
+.page-studio .saved-item .saved-tags{background:var(--builder-yellow);border-radius:6px}
+.page-studio .library-dialog{max-width:calc(100vw - 20px)}
+.page-studio .early-actions{display:none}
+.page-studio #speed-controls{display:grid;gap:9px;min-width:0}
+.page-studio #speed-controls label{display:grid;grid-template-columns:auto minmax(0,1fr);min-width:0}
+.page-studio #speed-controls [data-rate]{width:100%;padding:7px 8px}
+.page-studio .stepper .text-action{justify-content:flex-start}
+@media(hover:hover){
+ .page-studio .builder-lead .btn:hover,.page-studio .formats button:not([aria-pressed=true]):hover{color:var(--builder-blue);border-color:var(--builder-blue)}
+ .page-studio .btn.dark:hover{background:#4d18e6}
+}
+@media(max-width:860px){
+ .page-studio .tool{padding-top:16px}
+ .page-studio #jump{scroll-margin-top:12px;background:white}
+ .page-studio .sheet{scroll-margin-top:12px}
+ .page-studio .stepper{gap:7px}
+ .page-studio .bottom-links{gap:2px 14px}
+ .page-studio .early-actions{display:flex;align-items:center;gap:8px 17px;flex-wrap:wrap;margin-top:15px}
+ .page-studio .early-actions .btn{font-size:16px;min-height:49px;padding:11px 18px;flex:auto}
+ .page-studio .early-actions .text-action{padding-inline:3px}
+ .page-studio .step-progress{height:6px}
+ .page-studio .builder-lead .lead{font-size:16px}
+ .page-studio .sheet .advice{margin-bottom:17px}
+ .page-studio .sheet .write-field{margin-top:19px}
+}
+@media(max-width:620px){
+ .page-studio .tool>h1{font-size:clamp(30px,9.3vw,42px)}
+ .page-studio .tool>h1:lang(zh){font-size:clamp(31px,9.5vw,42px)}
+ .page-studio .builder-lead{margin-bottom:14px;gap:11px}
+ .page-studio .formats{gap:7px;margin-bottom:13px}
+ .page-studio .formats button{font-size:15px;gap:7px;min-height:46px}
+ .page-studio .formats .ic{height:18px;width:18px}
+ .page-studio .draft-head{gap:8px}
+ .page-studio .draft-head :is(select,input){margin-top:4px;height:47px}
+ .page-studio .draft-saved{margin-top:7px}
+ .page-studio .early-actions .btn{padding-inline:11px;font-size:15px}
+ .page-studio .early-actions{gap:6px 12px}
+ .page-studio .bottom-links{column-gap:17px}
+ .page-studio .bottom-links .text-action{font-size:14px}
+ .page-studio .step-footer .btn{font-size:15px}
+ .page-studio .step-meta{line-height:1.4}
+ .page-studio #speed-controls{width:100%}
+}
+@media(max-width:430px){
+ .page-studio .formats:lang(zh) .ic{display:none}
+ .page-studio .formats:lang(zh) button span{word-break:keep-all}
+}
+@media(max-width:375px){
+ .page-studio .formats button{font-size:14px;gap:4px}
+ .page-studio .formats button .ic{display:none}
+ .page-studio .early-actions .text-action{font-size:14px;padding-inline:0}
+ .page-studio .early-actions .text-action .ic{display:none}
+}
+@media(max-width:335px){
+ .page-studio .early-actions .btn .ic{display:none}
+ .page-studio .builder-lead .btn{padding-inline:11px}
+ .page-studio .step-footer .btn{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .page-studio .example[open] p{animation:builder-enter .19s ease-out}
+ @keyframes builder-enter{from{opacity:.2;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+}
 #print-view{display:none}
 @media print{
  @page{size:auto;margin:16mm}

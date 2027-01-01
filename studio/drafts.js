@@ -1,4 +1,4 @@
-import {planBy,formats,assemble} from './plans.js'
+import {planBy,formats,assemble,t,outlineTerms} from './language.js'
 const prefix='speaktoo.draft.v1.',lastKey='speaktoo.current.v1'
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
 export const blank=(p)=>({id:uid(),plan:p.id,title:'',tags:'',target:formats[p.format].minutes,notes:{},lines:{},script:null,base:'',step:0,updated:0})
@@ -6,15 +6,25 @@ export const content=d=>d.script??assemble(d)
 export const hasWork=d=>!![d.title,d.tags,...Object.values(d.notes),...Object.values(d.lines),d.script].some(s=>s?.trim())
 export const nameOf=d=>d.title.trim()||formats[planBy(d.plan).format].defaultTitle
 export const isOld=d=>d.script!==null&&d.base!==assemble(d)
-export const freshCopy=d=>({...d,id:uid(),title:nameOf(d).slice(0,66)+' (copy)',notes:{...d.notes},lines:{...d.lines},updated:0})
+export const freshCopy=d=>({...d,id:uid(),title:nameOf(d).slice(0,66)+t(' (copy)','（副本）'),notes:{...d.notes},lines:{...d.lines},updated:0})
 export const findIn=(drafts,term,format)=>drafts.filter(d=>{
  const p=planBy(d.plan)
- const index=[nameOf(d),p.name,d.tags,formats[p.format].name,...Object.values(d.notes),...Object.values(d.lines),content(d)].join(' ').toLowerCase()
+ const index=[nameOf(d),...outlineTerms(d.plan),d.tags,...Object.values(d.notes),...Object.values(d.lines),content(d)].join(' ').toLowerCase()
  return (!format||p.format===format)&&term.trim().toLowerCase().split(/\s+/).every(w=>index.includes(w))
 })
+// Ignore damaged storage records rather than allowing one bad draft to
+// prevent every other one opening. Never rewrite the damaged record.
+const textMap=value=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.values(value).every(v=>typeof v==='string')
+function usable(item,key){
+ return !!item&&typeof item.id==='string'&&item.id.length>0&&key===prefix+item.id&&planBy(item.plan)&&
+   textMap(item.lines)&&textMap(item.notes)&&typeof item.title==='string'&&
+   (item.tags==null||typeof item.tags==='string')&&(item.script==null||typeof item.script==='string')&&
+   (item.base==null||typeof item.base==='string')&&Number.isFinite(+item.target)&&+item.target>0&&
+   (item.step==null||Number.isInteger(+item.step))&&(item.updated==null||Number.isSafeInteger(item.updated))
+}
 export function newLibrary(){
  const cache=new Map(),unsaved=new Set()
- let offline=false,removed=new Set(),conflict=false
+ let offline=false,removed=new Set(),conflictId=null
  function getAll(){
    try{
      const existing=new Set()
@@ -23,7 +33,8 @@ export function newLibrary(){
        if(!key?.startsWith(prefix))continue
        try{
         const item=JSON.parse(localStorage.getItem(key))
-        if(!item?.id||key!==prefix+item.id||!planBy(item.plan)||!item.lines||!item.notes||typeof item.title!=='string')continue
+        if(!usable(item,key))continue
+        item.tags??='';item.script??=null;item.base??='';item.updated??=0
         existing.add(item.id)
         if(!unsaved.has(item.id)&&!removed.has(item.id))cache.set(item.id,item)
        }catch{}
@@ -43,7 +54,7 @@ export function newLibrary(){
    try{
      const disk=JSON.parse(localStorage.getItem(prefix+d.id))
      if(old&&!unsaved.has(d.id)&&(!disk||disk.updated!==old)){
-       d.id=uid();d.title=nameOf(d).slice(0,60)+' (another tab)';conflict=true
+       d.id=uid();d.title=nameOf(d).slice(0,60)+t(' (another tab)','（另一标签页的副本）');conflictId=d.id
      }
    }catch{}
    d.updated=Math.max(Date.now(),old+1)
@@ -58,10 +69,10 @@ export function newLibrary(){
    cache.delete(id);removed.add(id);unsaved.delete(id);return true
  }
  function status(d){
-   if(offline||unsaved.has(d.id))return 'Browser storage unavailable. Download a copy before leaving.'
-   if(conflict)return 'Another tab changed this draft. Saved your version as a separate copy.'
-   if(d.updated)return 'Saved in this browser'
-   return 'Autosaves in this browser'
+   if(offline||unsaved.has(d.id))return t('Browser storage unavailable. Download a copy before leaving.','浏览器无法保存。请在离开前下载一份副本。')
+   if(conflictId===d.id)return t('Another tab changed this draft. Saved your version as a separate copy.','另一个标签页改动了这份草稿。你的版本已另存为副本。')
+   if(d.updated)return t('Saved in this browser','已保存在此浏览器中')
+   return t('Autosaves in this browser','将在此浏览器中自动保存')
  }
  return {getAll,current,save,remove,status,needsBackup:()=>unsaved.size>0}
 }

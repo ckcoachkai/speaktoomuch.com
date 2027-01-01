@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
+  <script src="/assets/locale.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Practice impromptu speaking with a timer, bilingual help and 1,300 open-ended questions for grades 1–12 and adults.">
@@ -10,9 +11,10 @@
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSI+CiAgPHBhdGggZD0iTTMgMjEuNUMzIDkuNyAxMiAzIDI0LjMgMyAzNyAzIDQ1IDExLjQgNDUgMjJzLTguNCAxOS0yMSAxOWEzMSAzMSAwIDAgMS02LjktLjhMNiA0NWwyLjQtMTAuNkExNyAxNyAwIDAgMSAzIDIxLjVaIiBmaWxsPSIjRkY1RDM4IiBzdHJva2U9IiMxRDFCMTkiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTEyIDIxdjNtNi03LjV2MTJNMjQgMTJ2MjBtNi0xNS41djEybTYtNy41djMiIHN0cm9rZT0iIzFEMUIxOSIgc3Ryb2tlLXdpZHRoPSIzLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K">
   <!-- A self-contained practice screen. No editorial-theme.css overrides. -->
   <link rel="canonical" href="https://speaktoomuch.com/push/">
-  <link rel="stylesheet" href="./practice.css?v=1">
+  <link rel="stylesheet" href="/assets/language.css">
+  <link rel="stylesheet" href="./practice.css?v=2">
   <script defer src="./library.js?v=1"></script>
-  <script defer src="./app.js?v=1"></script>
+  <script defer src="./app.js?v=2"></script>
 </head>
 <body data-phase="ready" class="home">
   <main>
@@ -27,7 +29,7 @@
         <div class="sheet back"></div>
         <div class="sheet middle"></div>
         <div class="panel-face">
-          <h1 class="brand" aria-label="Speak60">Speak<span>60</span></h1>
+          <h1 class="brand" lang="en" aria-label="Speak60">Speak<span>60</span></h1>
           <div class="button-frame">
             <svg class="rays" aria-hidden="true" viewBox="0 0 440 275" fill="currentColor">
               <path d="M62 30c-3-6 4-10 8-5l23 36q1 3-2 2ZM33 55c-6-5 1-12 7-9l40 29q1 2-2 2ZM33 90c-7-1-4-11 3-9l39 9q2 2-1 3Z"/>
@@ -43,7 +45,8 @@
           </div>
         </div>
       </div>
-      <div id="launch-meta"><a href="../#tools" id="tools-home" aria-label="Back to all speaking tools">← Tools</a><button class="help" id="intro-help" aria-haspopup="dialog">Help</button><span class="length"><i data-icon="timer"></i><span id="lengthText">60 seconds</span></span><button class="gear" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 2.7 2 .9 2.5-1.3 2.2 3.6-2 2 .2 2.4 2.2 1.8-1.9 3.8-2.8-.8-2.1 1.5-.6 3.1h-4.6l-.7-3-2.2-1.4-2.7.9-2-3.9 2.2-2 .1-2.2-2-2L4.7 4.4l2.6 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.6"/></svg></button></div>
+      <p id="s60intro">Draw a topic. Think of one example. Speak aloud.</p>
+      <div id="launch-meta"><a href="../#tools" id="tools-home" aria-label="Back to all speaking tools">← Tools</a><button id="s60lang" class="s60-lang" type="button" lang="zh-Hans">中文</button><button class="help" id="intro-help" aria-haspopup="dialog">Help</button><span class="length"><i data-icon="timer"></i><span id="lengthText">60 seconds</span></span><button class="gear" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 2.7 2 .9 2.5-1.3 2.2 3.6-2 2 .2 2.4 2.2 1.8-1.9 3.8-2.8-.8-2.1 1.5-.6 3.1h-4.6l-.7-3-2.2-1.4-2.7.9-2-3.9 2.2-2 .1-2.2-2-2L4.7 4.4l2.6 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.6"/></svg></button></div>
       <div class="toolbar">
         <button id="categories" title="Change categories" aria-haspopup="dialog"><i data-icon="grid"></i><span id="category-name">All categories</span><i data-icon="chevron"></i></button>
         <nav id="level" aria-label="Practice mode">
@@ -119,17 +122,16 @@
 <label>Speaking time<select name="speech"></select></label>
 <label>Auto-start timer<input name="auto" type="checkbox"></label>
 <label>Sound effects<input name="sound" type="checkbox"></label>
+<div class="s60-switch"><span id="s60-language-label">Language</span><button id="s60lang-settings" type="button" class="s60-lang" lang="zh-Hans">中文</button></div>
 <p>Timing changes apply to the next round.</p>
 <div class="actions-row"><button type="button" class="reset" id="defaults">Reset defaults</button><button type="submit" class="save">Save</button></div>
 </form></dialog>
 <dialog id="intro" aria-labelledby="intro-title">
     <div class="dialog-head"><h2 id="intro-title">How to play</h2><button id="close-intro" aria-label="Close help"><i data-icon="close"></i></button></div>
-    <p class="level-intro">Simple has short prompts for grades 1–6. Hard has the original collection. Choose Q for open-ended questions, then pick a grade or Adults. Tap Q again to change levels.</p>
-    <p lang="zh-Hans">Simple 适合小学一至六年级，Hard 保留原题。点 Q 可选择一至十二年级或成人的开放式问题。再点一次 Q 可切换年级。</p>
-    <p>Choose categories, tap Done, then press PUSH. Changing levels during a round draws a new prompt. Use Settings to change the spin, prep time and speaking time.</p>
-    <p lang="zh-Hans">选择类别，点 Done 保存，再按 PUSH 抽题。中途切换难度或年级会重新抽题。设置中可调整抽题、准备和演讲时间。</p>
-    <p>Stuck? Tap Help to pause and read both languages. Tap Go to continue.</p>
-    <p lang="zh-Hans">没看懂？按 Help 暂停并查看中英文解释。准备好后按 Go 继续。</p>
+    <p class="level-intro">Choose Simple for grades 1–6, Hard for the full collection or Q for open questions by grade. Tap Q again to change grades.</p>
+    <p>Tap a category, then Done. Press PUSH to draw. Use Settings to adjust the spin, thinking time, speech timer and sounds.</p>
+    <p>Give an answer, tell one short story and finish with your main point. Tap Help for a bilingual hint. Tap Go to continue.</p>
+    <p>To try the same topic again, tap Try again after the timer ends. Switching levels draws a new topic.</p>
     <button class="primary action" id="intro-go"><i data-icon="play"></i>Go</button>
   </dialog>
   <dialog aria-labelledby="dialog-title" id="panel">
@@ -144,7 +146,7 @@
   </dialog>
   <div class="toast" role="status" id="toast"></div>
   <p class="load-error" role="status" id="loadError" hidden>Practice could not load. <a href="">Try again</a></p>
-  <noscript>Enable JavaScript to draw a prompt and start your one-minute speech.</noscript>
+  <noscript>Enable JavaScript to draw a prompt and start your one-minute speech. <span lang="zh-Hans">请启用 JavaScript 来抽题，开始一分钟演讲练习。</span></noscript>
 
 </body>
 </html>

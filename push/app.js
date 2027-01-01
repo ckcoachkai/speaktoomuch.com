@@ -1,5 +1,105 @@
 (()=>{
 'use strict';
+// The site sets language synchronously, before this standalone player starts.
+const ZH=window.stmLang==='zh';
+const t=window.stmT||((en,zh)=>ZH?zh:en);
+const locale=ZH?'zh-Hans':'en';
+let translated=null;
+async function loadTranslations(){
+ if(!ZH)return;
+ if(typeof Speak60Chinese==='undefined'){
+  await new Promise((resolve,reject)=>{
+   const node=document.createElement('script');
+   node.src='./zh.js?v=2';
+   node.onload=resolve;
+   node.onerror=()=>reject(Error('Chinese practice data unavailable'));
+   document.head.append(node);
+  });
+ }
+ translated=Speak60Chinese;
+}
+const topicNames={
+ q01:'好奇物件',q02:'意外来客',q03:'幻想旅行',q04:'五感体验',q05:'日常作息',q06:'趣味惊喜',q07:'传统习俗',q08:'拉近距离的36问',
+ q09:'学习方法',q10:'个人成长',q11:'背后的原理',q12:'公平的规则',q13:'共享空间',q14:'轻重缓急',q15:'证据',q16:'科技与人工智能',
+ q17:'大自然',q18:'城市与出行',q19:'美食',q20:'游戏与运动',q21:'艺术与设计',q22:'图书与电影',q23:'团队合作',q24:'公众演讲',
+ q25:'科学',q26:'媒体',q27:'未来职业',q28:'两难选择',q29:'换个说法',q30:'小谜团',q31:'说服别人',
+ places:'城市生活',mystery:'神秘事件',habits:'习惯',skills:'教你一招',travel:'旅行',community:'辩论',food:'美食',invention:'发明',
+ values:'价值观',friendship:'朋友',work:'团队合作',art:'艺术创作',fantasy:'奇幻想象',business:'创业',nature:'大自然',advice:'提建议',
+ past:'穿越时空',powers:'超能力',words:'打比方',memory:'回忆',trips:'动物出游',pets:'趣味宠物',yummy:'美食趣事',teams:'新朋友',
+ found:'失物招领',design:'动手做',snacks:'野餐',helpers:'帮帮忙',gifts:'礼物',share:'分享'
+};
+const familyName=i=>t(Speak60Questions.families[i],['即兴话题','人际关系','ESDP 风格','挑战题','快问快答'][i]);
+const topicName=(id,name)=>t(name,topicNames[id]||name);
+// Word-sized runs help Chinese labels wrap naturally in both the drawing
+// animation and the finished card. Keep closing punctuation with its word.
+let segmenter;
+try{if(ZH&&Intl.Segmenter)segmenter=new Intl.Segmenter('zh-Hans',{granularity:'word'})}catch{}
+function chineseRuns(text){
+ if(!segmenter)return Array.from(text);
+ const words=[];
+ let lead='';
+ for(const {segment:s} of segmenter.segment(text)){
+  if(/^[“‘《【（(]$/.test(s)){lead+=s;continue}
+  if(words.length&&/^[，。！？、；：…’”》】）).,?!%]$/.test(s)){words[words.length-1]+=s;continue}
+  if(words.length&&!lead&&/^[吗呢吧了的得着过]$/.test(s)&&words.at(-1).length<4){words[words.length-1]+=s;continue}
+  words.push(lead+s);lead='';
+ }
+ if(lead)words.push(lead);
+ return words;
+}
+function setupPage(){
+ const id=name=>document.getElementById(name);
+ for(const button of document.querySelectorAll('.s60-lang')){
+  button.textContent=t('中文','English');
+  button.lang=t('zh-Hans','en');
+  button.setAttribute('aria-label',t('中文 · Switch to Simplified Chinese','English · 切换到英文'));
+  button.onclick=()=>window.stmSwitch?.(t('zh','en'));
+ }
+ if(!ZH)return;
+ document.querySelector('meta[name="description"]').content='按下按钮抽题，开口即兴演讲。内置计时器、中英文提示和适合一年级至十二年级及成人的 1,300 道开放题。';
+ const texts={
+  mixName:'全部类别','s60intro':'抽一道题，想一个例子，开口讲出来。','tools-home':'← 工具','intro-help':'玩法',lengthText:'60 秒',
+  'category-name':'全部类别',simple:'简单',harder:'进阶',help:'提示',source:'出处','ready-label':'准备',
+  'grades-title':'选择年级','grades-note':'每个级别有 100 道开放题','settings-title':'设置',defaults:'恢复默认',
+  's60-language-label':'语言','intro-title':'怎么玩',selectAll:'清空',apply:'完成'
+ };
+ for(const [name,value] of Object.entries(texts))id(name).textContent=value;
+ const labels={
+  find:'搜索题目',launch:'按下按钮抽题','tools-home':'回到全部练习工具',level:'练习模式',questions:'Q，按年级抽取开放题',
+  guide:'题目提示',clock:'还剩一分钟',home:'回到抽题页','close-grades':'关闭年级选择',dismiss:'取消',
+  'close-intro':'关闭玩法说明',close:'关闭',search:'搜索题目',families:'题目合集'
+ };
+ for(const [name,value] of Object.entries(labels))id(name).setAttribute('aria-label',value);
+ for(const [name,value] of Object.entries({find:'搜索题目',categories:'更换类别',simple:'简单，适合小学一至六年级',harder:'进阶，经典题库',questions:'按年级抽取开放题',home:'回到抽题页'}))id(name).title=value;
+ for(const button of document.querySelectorAll('.gear')){
+  button.title='设置';button.setAttribute('aria-label','设置');
+ }
+ document.querySelector('.stack').setAttribute('aria-label','演讲题目');
+ document.querySelector('.clock-area').setAttribute('aria-label','演讲计时器');
+ id('launch').querySelector('.launch-type').textContent='抽题';
+ id('next').querySelector('span').textContent='换一题';
+ id('start').querySelector('span').textContent='开始计时';
+ id('restart').lastChild.textContent=' 重新计时';
+ document.querySelector('.grade-tip').textContent='抽题后点“提示”，就能看到思路和英文原题。';
+ const options=id('options');
+ for(const [name,label] of Object.entries({spin:'滚动时长',motion:'即使系统设置了减少动态效果也滚动',speed:'滚动速度',prep:'准备时间',speech:'演讲时间',auto:'自动开始计时',sound:'提示音效'})){
+  options.elements[name].parentElement.firstChild.nodeValue=label;
+ }
+ options.querySelector('p').textContent='计时设置从下一轮开始生效。';
+ options.querySelector('.save').textContent='保存';
+ const intro=[
+  '小学一至六年级可选“简单”。“进阶”包含完整题库。点 Q 可以按年级抽取开放题，也可以选成人题。再次点 Q 就能换级别。',
+  '选择类别后点“完成”，再按“抽题”。在“设置”里可以调整抽题动画、准备时间、演讲时间和音效。',
+  '先回答问题，再举一个简短的例子，最后点明重点。想不出内容时，点“提示”看中英文提示，再点“继续”开口讲。',
+  '计时结束后，点“再试一次”重练这道题。中途更换级别会重新抽题。'
+ ];
+ id('intro').querySelectorAll('p').forEach((p,i)=>{p.textContent=intro[i]});
+ id('intro-go').lastChild.textContent='开始抽题';
+ id('loadError').firstChild.nodeValue='暂时无法加载练习。';
+ id('loadError').querySelector('a').textContent='重新加载';
+}
+setupPage();
+
 const modules = Object.create(null);
 const documents = typeof Speak60Library==='undefined'?null:Speak60Library;
 async function readLocal(url) {
@@ -9,7 +109,7 @@ async function readLocal(url) {
 }
 modules["audio.js"] = (()=>{
 // Audio assets are recordings. Queue the cues on the audio clock for stable timing.
-let ctx, enabled=true, report, generation=0;
+let ctx, master, enabled=false, report, generation=0;
 const files=typeof Speak60Sounds==='undefined'?{}:Speak60Sounds;
 const media={},decoded={},nodes=new Set(),timeouts=new Set();
 function decode(key){
@@ -32,6 +132,7 @@ function unlock(){
    const Context=window.AudioContext||window.webkitAudioContext;
    if((!ctx||ctx.state==="closed")&&Context){
      ctx=new Context();
+     master=ctx.createGain();master.gain.value=.21;master.connect(ctx.destination);
      for(const key of Object.keys(decoded))delete decoded[key];
    }
    if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});
@@ -60,9 +161,9 @@ function schedule(events){
    const run=()=>{
     if(!valid()||(key!=='drum'&&left() < -450))return;
     const clip=media[key]??=new Audio(files[key]);
-    clip.loop=key==='drum';
+    clip.loop=key==='drum';clip.volume=.21;
     clip.currentTime=key==='drum'?Math.min(Math.max(0,-left()/1000),clip.duration||0):0;
-    clip.play().catch(()=>{if(valid())report?.('Sound unavailable. Check your device volume.')});
+    clip.play().catch(()=>{if(valid())report?.(t('Sound unavailable. Check your device volume.','无法播放提示音，请检查设备音量。'))});
    };
    if(left()>0)timeouts.add(setTimeout(run,left()));else run();
   }
@@ -75,7 +176,7 @@ function schedule(events){
    if(ctx.state!=='running'){fallback();return}
    if(key!=='drum'&&left() < -450)return;
    const node=ctx.createBufferSource();
-   node.loop=key==='drum';node.buffer=buffer;node.connect(ctx.destination);nodes.add(node);
+   node.loop=key==='drum';node.buffer=buffer;node.connect(master||ctx.destination);nodes.add(node);
    node.onended=()=>{nodes.delete(node);node.disconnect()};
    node.start(ctx.currentTime+Math.max(0,left())/1000,key==='drum'?Math.max(0,-left())/1000:0);
   }).catch(fallback);
@@ -88,7 +189,7 @@ modules["reveal.js"] = (()=>{
 const {play,quiet} = modules["audio.js"];
 const reel=document.getElementById('reel');
 const result=document.getElementById('result');
-const colors=['#ff5148','#4286ff','#ffdf2b','#30d489','#b28bff','#ff9b3a','#ff82b5','#32cdd5'];
+const colors=['#ff654a','#659aff','#ffe000','#00e9ad','#b28bff','#ff8a00','#ff6cae','#00d9fc'];
 // A shuffled five-color ring fits the twenty pre-rendered rows exactly.
 // It starts with the landing hue, so its last passing row is always different.
 // Avoid grouping the two warm reds or the two blues consecutively.
@@ -152,7 +253,7 @@ function fitCards(cards){
 
 // Measure individual words at one size. Reuse these widths across candidate
 // line counts, including the fallbacks for Chinese and single long words.
-function bestLines(words,widths,space,w,h,design){
+function bestLines(words,widths,space,w,h,design,separator=' '){
  const {maxRows,span,inset,orphan,leading}=design;
  let best;
  const width=w*span;
@@ -171,7 +272,7 @@ function bestLines(words,widths,space,w,h,design){
     if(rows>1&&Math.abs(x-goal)>Math.abs(length-goal))break;
     length=x;end++;
    }
-   lengths.push(length);lines.push(words.slice(start,end).join(' '));
+   lengths.push(length);lines.push(words.slice(start,end).join(separator));
    remain-=length+space;start=end;
   }
   const longest=Math.max(...lengths),shortest=Math.min(...lengths);
@@ -196,19 +297,21 @@ function makeStrip(w,h,pick,band,widths){
    g.fillStyle=band[j];g.fillRect(0,top,w,height);
    g.fillStyle='#111';g.fillRect(0,top,w,Math.max(1,Math.round(h/400)));
    const max=w*reelDesign.span;
-   g.font='900 100px Inter,Arial,Han,sans-serif';
+   const type=ZH?'"PingFang SC","Microsoft YaHei",Han,HelpHan,sans-serif':'Inter,Arial,Han,sans-serif';
+   g.font='900 100px '+type;
    const measure=part=>{
      if(!widths.has(part))widths.set(part,g.measureText(part).width/100);
      return widths.get(part);
    };
-   const words=text.split(' ');
-   const {size,lines,leading}=bestLines(words,words.map(measure),measure(' '),w,height,reelDesign);
-   g.font='900 '+size+'px Inter,Arial,Han,sans-serif';
+   const words=ZH?chineseRuns(text):text.split(' ');
+   const {size,lines,leading}=bestLines(words,words.map(measure),ZH?0:measure(' '),w,height,ZH?{...reelDesign,leading:1.17}:reelDesign,ZH?'':' ');
+   g.font='900 '+size+'px '+type;
    g.save();g.beginPath();g.rect(0,top,w,height);g.clip();
    g.lineWidth=size*.093;g.strokeStyle='#fff';g.fillStyle='#111';
    lines.forEach((line,k)=>{
      const y=top+height/2+(k-(lines.length-1)/2)*size*leading;
-     g.strokeText(line,w/2,y,max);g.fillText(line,w/2,y,max);
+     if(!ZH)g.strokeText(line,w/2,y,max);
+     g.fillText(line,w/2,y,max);
    });
    g.restore();
  }
@@ -217,7 +320,7 @@ function makeStrip(w,h,pick,band,widths){
 function reveal(pool,chosen,settings,onFinish){
  const duration=settings.spin*1000;
  const available=pool.filter(c=>c.id!==chosen.id);
- if(!duration||!available.length){onFinish();return}
+ if(!duration||!available.length||(reduced.matches&&!settings.motion)){onFinish();return}
  let deck=[],frame,timeout;
  const pick=()=>{
    if(!deck.length)deck=available.slice();
@@ -235,7 +338,7 @@ function reveal(pool,chosen,settings,onFinish){
  const canvas=document.createElement('canvas');
  const palette=rowPalette(landing);
  const ctx=canvas.getContext('2d',{alpha:false});
- if((reduced.matches&&!settings.motion)||!ctx){
+ if(!ctx){
    const count=Math.min(4,settings.spin,available.length);
    const show=i=>{
      if(finish!==complete)return;
@@ -346,18 +449,21 @@ function makeCollection(decks){
  const stride=100*contexts,perDeck=stride*10;
  const total=decks.length*perDeck;
  const offsets=new Map(decks.map((deck,i)=>[deck.id,i*perDeck]));
- const index=decks.map(({a,b,frames,name})=>({
+ const index=decks.map(({a,b,frames,name,id})=>({
    a:a.map(parts=>key(parts.join(' '))),b:b.map(parts=>key(parts.join(' '))),
-   frames:frames.map(pair=>key(name+' '+pair.slice(0,2).join(' ').replace(/\{[ab]\}/g,' ')))
+   frames:frames.map(pair=>key(topicName(id,name)+' '+name+' '+pair.slice(0,2).join(' ').replace(/\{[ab]\}/g,' ')))
  }));
  function at(n){
    if(!Number.isInteger(n)||n<1||n>total)return null;
    const i=n-1,deck=decks[Math.floor(i/perDeck)];
    const subject=deck.a[i%100],context=deck.b[Math.floor(i/100)%contexts];
-   const frame=deck.frames[Math.floor(i/stride)%10];
-   return {id:'m'+n,serial:n,group:deck.id,text:fill(frame[0],subject[0],context[0]),
-     en:frame[2],zh:fill(frame[1],subject[1],context[1]),
-     def:[subject[2],context[2]].filter(Boolean).join(' '),pinyin:'',equivalent:''};
+   const slot=Math.floor(i/stride)%10,frame=deck.frames[slot];
+   const original=fill(frame[0],subject[0],context[0]);
+   const chinese=fill(frame[1],subject[1],context[1]);
+   const details=[subject,context].filter(row=>row[2]).map(row=>ZH?translated.vocab[row[0]]:row[2]);
+   return {id:'m'+n,serial:n,group:deck.id,text:t(original,chinese),original,
+     en:ZH?original:frame[2],zh:ZH?translated.frames[deck.id][slot]:chinese,
+     def:details.join(ZH?'':' '),pinyin:'',equivalent:''};
  }
  function draw(group,excluded){
    const size=group==='all'?total:perDeck;
@@ -439,7 +545,7 @@ modules["app.js"] = (()=>{
 const {colorPrompt,reveal,skipReveal} = modules["reveal.js"];
 const {unlock,play,schedule,quiet,setAudio} = modules["audio.js"];
 const {icon} = modules["icons.js"];
-const defaults={spin:5,speed:20,prep:5,speech:60,auto:true,sound:true,motion:false};
+const defaults={spin:2,speed:13,prep:5,speech:60,auto:true,sound:false,motion:false};
 const choices={spin:[0,1,2,3,4,5,6,7,8,9,10],speed:[13,20,26],prep:[0,3,5,10,15,30,60],speech:[15,30,45,60,90,120,180,300]};
 const settings={...defaults},key='speak60.settings.v1';
 try{
@@ -447,6 +553,10 @@ try{
  for(const k of Object.keys(defaults)){
    if(choices[k]?choices[k].includes(saved?.[k]):typeof saved?.[k]==='boolean')settings[k]=saved[k];
  }
+}catch{}
+try{
+ const siteSound=localStorage.getItem('stm.sound');
+ if(siteSound==='on'||siteSound==='off')settings.sound=siteSound==='on';
 }catch{}
 let {SPEECH,ROUND,cues,clockReadout}=modules["timing.mjs"](settings);
 let toastTimer;
@@ -462,9 +572,9 @@ const gradeParam=params.get('grade');
 // The shared Q link always opens the grade chooser. A normal return visit
 // restores the previous grade. Explicit grade links go straight to practice.
 const firstGrade=gradeParam==='adults'?13:Number(gradeParam??(params.get('level')==='q'?0:retrieve('speak60.grade')));
-const gradeLabel=n=>n===13?'Adults':'Grade '+n;
+const gradeLabel=n=>n===13?t('Adults','成人'):t('Grade '+n,n+' 年级');
 let level='',grade=0,simple=false,qMode=false,expanded=false,allLabel,prefix,collection,groups,groupsById,library;
-const page=(v2,mode,g)=>'?'+(v2?'edition=2&':'')+'level='+mode+(mode==='q'?'&grade='+(g===13?'adults':g):'');
+const page=(v2,mode,g)=>'?'+(params.has('lang')?'lang='+t('en','zh')+'&':'')+(v2?'edition=2&':'')+'level='+mode+(mode==='q'?'&grade='+(g===13?'adults':g):'');
 const levelButtons=[$('simple'),$('harder'),$('questions')];
 const grades=$('grades');
 levelButtons[0].onclick=()=>switchLevel('simple');
@@ -474,7 +584,7 @@ $('close-grades').onclick=()=>grades.close();
 for(let g=1;g<=13;g++){
  const b=document.createElement('button');
  b.type='button';b.dataset.grade=g;
- b.textContent=g===13?'Adults':g;
+ b.textContent=g===13?t('Adults','成人'):g;
  b.setAttribute('aria-label',gradeLabel(g));
  b.onclick=()=>{grades.close();switchLevel('q',g)};
  $('grade-list').append(b);
@@ -489,7 +599,7 @@ function openGrades(){
 }
 function reflectLevel(){
  prefix=qMode?'speak60.q.v1.'+grade+'.':(simple?'kids.':'')+(expanded?'speak60.v2.':'offscript.');
- allLabel=qMode?'All questions':expanded?'All 1M questions':'All categories';
+ allLabel=qMode?t('All questions','全部问题'):expanded?t('All 1M questions','百万题库'):t('All categories','全部类别');
  levelButtons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(level===['simple','harder','q'][i])));
  body.classList.toggle('simple',simple);
  body.classList.toggle('question-mode',qMode);
@@ -499,15 +609,15 @@ function reflectLevel(){
  $('grade').hidden=!qMode;
  if(qMode){
    $('gradeName').textContent=gradeLabel(grade);
-   $('grade').setAttribute('aria-label','Change level, '+gradeLabel(grade));
+   $('grade').setAttribute('aria-label',t('Change level, ','切换级别，当前为')+gradeLabel(grade));
  }
- document.title=qMode?'Speak60 Q — '+gradeLabel(grade):expanded?'Speak60 V2 — One million questions':'Speak60 — One-minute speaking practice';
- search.placeholder=qMode?'Search this level':expanded?'Keyword or number':'Search prompts';
- search.setAttribute('aria-label',qMode?'Search all questions for '+gradeLabel(grade):expanded?'Search by keyword or question number':'Search prompts');
+ document.title=qMode?'Speak60 Q — '+gradeLabel(grade):expanded?'Speak60 V2 — '+t('One million questions','百万题库'):'Speak60 — '+t('One-minute speaking practice','一分钟演讲练习');
+ search.placeholder=qMode?t('Search this level','搜索本级别题目'):expanded?t('Keyword or number','关键词或题号'):t('Search prompts','搜索题目');
+ search.setAttribute('aria-label',qMode?t('Search all questions for '+gradeLabel(grade),'搜索'+gradeLabel(grade)+'的全部题目'):expanded?t('Search by keyword or question number','按关键词或题号搜索'):t('Search prompts','搜索题目'));
  edition.href=page(!edition2,simple?'simple':'harder');
- edition.innerHTML=edition2?'<span>V1</span><b>Classic</b>':'<span>V2</span><b>1M</b>';
- edition.title=edition2?'Classic prompts':'One million questions';
- edition.setAttribute('aria-label','Open Speak60 '+(edition2?'Classic':'V2 with one million questions')+(simple?', Simple':''));
+ edition.innerHTML=edition2?'<span>V1</span><b>'+t('Classic','经典')+'</b>':'<span>V2</span><b>'+t('1M','百万题')+'</b>';
+ edition.title=edition2?t('Classic prompts','经典题库'):t('One million questions','百万题库');
+ edition.setAttribute('aria-label',edition.textContent+' · '+t('Open Speak60 '+(edition2?'Classic':'V2 with one million questions')+(simple?', Simple':''),'打开 Speak60 '+edition.title+(simple?'，简单模式':'')));
 }
 let questionLoad;
 function questionData(){
@@ -526,10 +636,11 @@ async function questionBank(g){
  const {families,themes}=await questionData();
  const groups={},groupsById={},library=[];
  for(const {id,name,icon,family,questions} of themes){
-  groups[id]=[name,'#eee',icon,family];
-  groupsById[id]=questions.filter(row=>row[0]===g).map(([,text,zh,en],i)=>{
-   const card={group:id,id:id+'-'+g+'-'+i,text,zh,en,pinyin:'',def:'',equivalent:'',
-    searchText:normalize([text,zh,name,families[family]].join(' '))};
+  groups[id]=[topicName(id,name),'#eee',icon,family];
+  // Keep the original index for language data and the per-grade index for saved progress.
+  groupsById[id]=questions.map((row,index)=>[...row,index]).filter(row=>row[0]===g).map(([,text,zh,en,index],i)=>{
+   const card={group:id,id:id+'-'+g+'-'+i,text:t(text,zh),original:text,zh:ZH?translated.q[id][index]:zh,en:ZH?text:en,pinyin:'',def:'',equivalent:'',
+    searchText:normalize([text,zh,name,topicNames[id],familyName(family),families[family]].join(' '))};
    library.push(card);return card;
   });
  }
@@ -547,6 +658,12 @@ const groups={
 };
 if(simple){
  const labels=['Big ideas','Our world','Words','Silly things','Sayings','Chinese idioms','Explain it','My stories','Pick one','What if?','Questions','Friends','Analogies','Quotes','Hypothetical questions'];
+ Object.keys(groups).forEach((k,i)=>{groups[k][0]=labels[i]});
+}
+if(ZH){
+ const labels=simple
+  ?['大想法','我们的世界','词语','奇趣小事','常用语','成语','讲明白','我的故事','选一个','如果……','来回答','交朋友','打比方','名言','假如是你']
+  :['概念','社会议题','随机词语','奇思妙想','流行语','成语','解释原理','亲身经历','做选择','如果……','即兴话题','拉近距离的36问','类比','名言','假设情境'];
  Object.keys(groups).forEach((k,i)=>{groups[k][0]=labels[i]});
 }
 return groups;
@@ -591,11 +708,11 @@ function chooseCategories(ids){
    seen=new Set([...seen].filter(id=>valid.has(id)));
  }
  const family=familyFor(selected);
- const label=all?allLabel:family>=0?Speak60Questions.families[family]:selected.length===1?groups[category][0]:selected.length+(qMode?' topics':' categories');
+ const label=all?allLabel:family>=0?familyName(family):selected.length===1?groups[category][0]:selected.length+(qMode?t(' topics',' 个主题'):t(' categories',' 个类别'));
  $('mixName').textContent=label;
- $('category-name').textContent=qMode?'Topics':label;
- $('browse').setAttribute('aria-label','Categories, '+label);
- $('categories').setAttribute('aria-label','Change categories, '+(qMode?gradeLabel(grade)+', ':'')+label);
+ $('category-name').textContent=qMode?t('Topics','主题'):label;
+ $('browse').setAttribute('aria-label',t('Categories, ','类别，')+label);
+ $('categories').setAttribute('aria-label',(qMode?t('Topics, ','主题，')+gradeLabel(grade)+t(', ','，'):'')+t('Change categories, ','更换类别，')+label);
  write('selected',all?['all']:selected);
  write('position',[category,null]);
 }
@@ -624,7 +741,7 @@ $('launch').onclick=push;
 function toast(t){clearTimeout(toastTimer);$('toast').textContent=t;$('toast').classList.add('show');toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1800)}
 const dialog=$('settings'),fields=$('options').elements;
 for(const [k,values] of Object.entries(choices)){
- for(const n of values)fields[k].add(new Option(k==='speed'?({13:'Classic',20:'Fast',26:'Turbo'})[n]:n?n+' sec':'Off',n));
+ for(const n of values)fields[k].add(new Option(k==='speed'?({13:t('Classic','标准'),20:t('Fast','快速'),26:t('Turbo','极速')})[n]:n?n+t(' sec',' 秒'):t('Off','关闭'),n));
 }
 function fillSettings(values){
  for(const k of Object.keys(defaults))fields[k][choices[k]?'value':'checked']=values[k];
@@ -633,7 +750,7 @@ function fillSettings(values){
 }
 function applySettings(){
  setAudio(settings.sound,toast);
- $('lengthText').textContent=settings.speech+' seconds';
+ $('lengthText').textContent=settings.speech+t(' seconds',' 秒');
 }
 applySettings();
 function updateSpeed(){
@@ -652,7 +769,7 @@ $('options').onsubmit=e=>{
  e.preventDefault();
  for(const k of Object.keys(defaults))settings[k]=choices[k]?Number(fields[k].value):fields[k].checked;
  applySettings();dialog.close();
- try{localStorage.setItem(key,JSON.stringify(settings))}catch{toast('Settings saved for this visit only.')}
+ try{localStorage.setItem(key,JSON.stringify(settings));localStorage.setItem('stm.sound',settings.sound?'on':'off')}catch{toast(t('Settings saved for this visit only.','设置仅在本次访问中生效。'))}
 };
 // Size against the actual rendered width and height, including sublines.
 function maximize(min,max,set,ok){
@@ -671,7 +788,7 @@ const guide=$('guide'),translation=guide.querySelector('.translation');
 function fillShortLines(width,height,fits){
  const text=current.text;
  const node=prompt.firstChild;
- if(!node||current.def||text.length>52||prompt.offsetHeight>height*.94)return;
+ if(ZH||!node||current.def||text.length>15||prompt.offsetHeight>height*.94)return;
  const lines=[],range=document.createRange();
  for(const word of text.matchAll(/\S+/g)){
    range.setStart(node,word.index);
@@ -697,6 +814,16 @@ function fillShortLines(width,height,fits){
  prompt.replaceChildren(...parts);
  if(!fits())prompt.textContent=text;
 }
+function typesetPrompt(card){
+ const roomy=!card.pinyin&&card.text.length>(ZH?5:15);
+ prompt.classList.toggle('s60-long',roomy);
+ if(!roomy||!segmenter){prompt.textContent=card.text;return}
+ prompt.replaceChildren(...chineseRuns(card.text).map(word=>{
+  const span=document.createElement('span');
+  span.textContent=word;span.className='s60-word';
+  return span;
+ }));
+}
 function fit(){
  if(!current||atHome())return;
  const w=copy.clientWidth,h=copy.clientHeight;
@@ -708,11 +835,17 @@ function fit(){
    maximize(11,Math.min(35,w*.062,h*.108),x=>copy.style.fontSize=x+'px',fits);
  }else{
    copy.style.fontSize='';
-   if(prompt.childElementCount)prompt.textContent=current.text;
+   if(!ZH&&prompt.childElementCount)prompt.textContent=current.text;
    const compact=w<h*1.12;
    prompt.style.setProperty('--width',compact?(current.text.length<=45?63:73):86);
-   maximize(14,Math.min(w*.68,h*.94),x=>prompt.style.fontSize=x+'px',fits);
-   if(compact)fillShortLines(w,h,fits);
+   const roomy=prompt.classList.contains('s60-long');
+   const n=current.text.length;
+   const cap=ZH?(n<=9?.16:n<=22?.127:n<40?.111:.10):(n<=30?.185:n<=60?.145:.125);
+   const maximum=roomy?Math.min(w*cap,h*.27,112)
+    :ZH?Math.min(w*.88/Math.max(2,n),h*.45,168)
+    :Math.min(w*.57,h*.66,205);
+   maximize(14,Math.max(14,maximum),x=>prompt.style.fontSize=x+'px',fits);
+   if(compact&&!roomy)fillShortLines(w,h,fits);
  }
  if(phase==='help'){
    maximize(13,Math.min(43,w*.078),x=>translation.style.fontSize=x+'px',
@@ -725,7 +858,7 @@ function flip(show){
  guide.inert=!show;
  guide.setAttribute('aria-hidden',String(!show));
  $('help').setAttribute('aria-expanded',String(show));
- $('help').textContent=show?'Prompt':'Help';
+ $('help').textContent=show?t('Prompt','题目'):t('Help','提示');
 }
 function explain(){
  if(!current||atHome())return;
@@ -734,7 +867,7 @@ function explain(){
  if(active())tick();
  clearTimeout(timer);quiet();helpPrior=phase;
  $('subject').textContent=current.text;
- $('subject').lang=current.pinyin?'zh-Hans':'en';
+ $('subject').lang=current.pinyin?'zh-Hans':locale;
  $('english').textContent=current.en;
  $('chinese').textContent=current.zh;
  state('help');fit();flip(true);
@@ -745,15 +878,15 @@ function present(card){
  current=card;
  colorPrompt();
  body.classList.remove('home');
- $('source').hidden=!(card.group==='quotes'||(!simple&&card.group==='concepts'))||!refs[card.text];
- if(!$('source').hidden)$('source').href=refs[card.text];
+ $('source').hidden=!(card.group==='quotes'||(!simple&&card.group==='concepts'))||!refs[card.original||card.text];
+ if(!$('source').hidden)$('source').href=refs[card.original||card.text];
  else $('source').removeAttribute('href');
  $('tag').innerHTML=groupIcon(card.group)+groups[card.group][0]+(card.serial?' · #'+number(card.serial):'');
- prompt.lang=card.group==='chengyu'?'zh-Hans':'en';
+ prompt.lang=card.group==='chengyu'?'zh-Hans':locale;
  prompt.style.fontSize='';
- prompt.textContent=card.text;
+ typesetPrompt(card);
  $('result').classList.toggle('is-idiom',!!card.pinyin);
- $('pinyin').hidden=$('equivalent').hidden=!card.pinyin;
+ $('pinyin').hidden=!card.pinyin;$('equivalent').hidden=!card.pinyin||!card.equivalent;
  $('equivalent').textContent=card.equivalent?'“'+card.equivalent+'”':'';
  $('pinyin').replaceChildren();
  if(card.pinyin){
@@ -783,7 +916,7 @@ function present(card){
     const progress=document.createElement('span');
     progress.className='draw-count';
     progress.textContent=seen.size+' / '+pool.length;
-    progress.setAttribute('aria-label',seen.size+' of '+pool.length+' questions seen');
+    progress.setAttribute('aria-label',t(seen.size+' of '+pool.length+' questions seen','已看过 '+seen.size+' 题，共 '+pool.length+' 题'));
     $('tag').append(progress);
    }
  }
@@ -827,7 +960,7 @@ function updateClock(){
  $('ready-label').hidden=!prep;
  clock.textContent=label;
  clock.setAttribute('datetime','PT'+seconds+'S');
- clock.setAttribute('aria-label',seconds+(seconds===1?' second':' seconds')+(prep?' to prepare':' remaining'));
+ clock.setAttribute('aria-label',t(seconds+(seconds===1?' second':' seconds')+(prep?' to prepare':' remaining'),(prep?'准备时间还剩 ':'还剩 ')+seconds+' 秒'));
  body.classList.toggle('urgent',!prep&&seconds<=5&&seconds>0);
 }
 async function syncWake(){
@@ -848,14 +981,15 @@ async function syncWake(){
 }
 function state(s){
  body.dataset.phase=phase=s;syncWake();
+ window.stmBusy?.(!['ready','done'].includes(s));
  const [a,b,msg]={
-   drawing:['close','Skip spin',''],
-   ready:['play','Start timer',''],
-   preparing:['pause','Pause',''],
-   running:['pause','Pause',''],
-   help:['play','Go',remaining?'Paused · Take your time':'Go starts a new round'],
-   paused:['play','Resume',''],
-   done:['play','Try again','Time’s up!']
+   drawing:['close',t('Skip spin','跳过动画'),''],
+   ready:['play',t('Start timer','开始计时'),''],
+   preparing:['pause',t('Pause','暂停'),''],
+   running:['pause',t('Pause','暂停'),''],
+   help:['play',t('Go','继续'),remaining?t('Paused · Take your time','已暂停，慢慢想'):t('Go starts a new round','点“继续”开始新一轮')],
+   paused:['play',t('Resume','继续'),''],
+   done:['play',t('Try again','再试一次'),t('Time’s up!','时间到！')]
  }[s];
  $('start').innerHTML=icon(a)+'<span>'+b+'</span>';
  $('next').hidden=s==='drawing';
@@ -914,7 +1048,7 @@ function showFamilies(){
  const strip=$('families');strip.replaceChildren();
  if(!qMode)return;
  for(const [i,name] of Speak60Questions.families.entries()){
-  const b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.family=i;
+  const b=document.createElement('button');b.type='button';b.textContent=familyName(i);b.dataset.family=i;
   b.onclick=()=>{
    draft=new Set(familyFor([...draft])===i?Object.keys(groups):familyKeys(i));
    renderList();
@@ -928,10 +1062,10 @@ function updateChecks(){
  const family=familyFor([...draft]);
  for(const b of $('families').children)b.setAttribute('aria-pressed',String(+b.dataset.family===family));
  const all=draft.size===Object.keys(groups).length;
- $('selectAll').textContent=all?'Clear all':'Select all';
+ $('selectAll').textContent=all?t('Clear all','清空'):t('Select all','全选');
  $('apply').disabled=!draft.size;
  const count=Array.from(draft).reduce((n,k)=>n+groupsById[k].length,0);
- $('apply').textContent=count?'Done · '+number(count):'Choose at least one';
+ $('apply').textContent=count?t('Done · ','完成 · ')+number(count):t('Choose at least one','至少选一项');
 }
 $('selectAll').onclick=()=>{
  const keys=Object.keys(groups);
@@ -962,36 +1096,36 @@ function renderList(){
   updateChecks();
   const note=document.createElement('p');note.className='details';
   if(qMode){
-    note.textContent='Tap a collection to select its topics. These are original practice questions, including ESDP-style prompts.';
+    note.textContent=t('Tap a collection to select its topics. These are original practice questions, including ESDP-style prompts.','点选一组即可选中其中全部主题。本题库为原创练习，包含 ESDP 风格的题目。');
     list.append(note);return;
   }
   if(expanded){
-    note.textContent=simple?'Grades 1–6 · Type a word or a question number to find it again.':'Find a question by number (1–'+number(collection.total)+'). Each combines a topic, a situation and a question pattern.';
+    note.textContent=simple?t('Grades 1–6 · Type a word or a question number to find it again.','一至六年级 · 输入关键词或题号，找回练过的题目。'):t('Find a question by number (1–'+number(collection.total)+'). Each combines a topic, a situation and a question pattern.','输入题号就能找到原题（1 至 '+number(collection.total)+'）。每道题都由话题、情境和问法组成。');
     list.append(note);
     return;
   }
   if(simple){
-    note.textContent='Grades 1–6 · Tap Help on any card for a hint in English and Chinese.';
+    note.textContent=t('Grades 1–6 · Tap Help on any card for a hint in English and Chinese.','一至六年级 · 抽题后点“提示”，可查看中文提示和英文原题。');
     list.append(note);return;
   }
-  note.innerHTML='Table Topics draws inspiration from the <a href="https://toastmasters-ywcaquebec.ca/wp-content/uploads/2023/11/365_Sample_Table_Topics_Questions.pdf" rel="noopener noreferrer">365-question collection</a>. The <a href="https://ggia.berkeley.edu/practice/36_questions_for_increasing_closeness" rel="noopener noreferrer">36 Questions</a> are adapted for solo practice and follow the original order in their category.';
+  note.innerHTML=ZH?'“即兴话题”参考了<a href="https://toastmasters-ywcaquebec.ca/wp-content/uploads/2023/11/365_Sample_Table_Topics_Questions.pdf" rel="noopener noreferrer">365 道话题合集</a>。“<a href="https://ggia.berkeley.edu/practice/36_questions_for_increasing_closeness" rel="noopener noreferrer">拉近距离的 36 问</a>”改编为单人练习，单独选中该类别时按原顺序出题。':'Table Topics draws inspiration from the <a href="https://toastmasters-ywcaquebec.ca/wp-content/uploads/2023/11/365_Sample_Table_Topics_Questions.pdf" rel="noopener noreferrer">365-question collection</a>. The <a href="https://ggia.berkeley.edu/practice/36_questions_for_increasing_closeness" rel="noopener noreferrer">36 Questions</a> are adapted for solo practice and follow the original order in their category.';
   list.append(note);
   return;
  }
  const matches=expanded?collection.search(q):library.filter(c=>c.searchText.includes(q)||(c.pinyin&&normalize(c.pinyin).replaceAll(' ','').includes(q.replaceAll(' ',''))));
- if(!matches.length){list.innerHTML='<p class="empty">No matches. Try a different word.</p>';return}
+ if(!matches.length){list.innerHTML='<p class="empty">'+t('No matches. Try a different word.','没有找到相关题目，换个词再试试。')+'</p>';return}
  for(const card of matches.slice(0,120)){
    const btn=document.createElement('button');btn.className='row';
    btn.innerHTML='<span class="symbol">'+groupIcon(card.group)+'</span><span>'+safe(card.text)+'<small class="meta">'+(card.pinyin?safe(card.pinyin)+' · ':'')+(card.def&&!card.serial?safe(card.def):groups[card.group][0])+(card.serial?' · #'+number(card.serial):'')+'</small></span>';
    btn.onclick=()=>{unlock();panel.close();reset();present(card);if(settings.auto)begin();else state('ready')};
    list.append(btn);
  }
- if(matches.length>120)list.insertAdjacentHTML('beforeend','<p class="details">Showing the first 120 matches. Type more to narrow your search.</p>');
+ if(matches.length>120)list.insertAdjacentHTML('beforeend','<p class="details">'+t('Showing the first 120 matches. Type more to narrow your search.','仅显示前 120 条结果。再加几个字，缩小搜索范围。')+'</p>');
 }
 function openCategories(focusSearch=false){
  if(!ready||changing||launchPending||panel.open)return;
  draft=new Set(selected);
- search.value='';$('dialog-title').textContent=qMode?gradeLabel(grade)+' questions':'Categories';
+ search.value='';$('dialog-title').textContent=qMode?gradeLabel(grade)+t(' questions','题目'):t('Categories','选择类别');
  showFamilies();
  renderList();panel.showModal();
  $('browse').setAttribute('aria-expanded','true');
@@ -1039,11 +1173,36 @@ async function loadMillion(simple){
  ]);
  const collection=makeCollection(decks);
  for(const {id,name,icon} of decks){
-   groups[id]=[name,'#eee',icon];
+   groups[id]=[topicName(id,name),'#eee',icon];
    groupsById[id]={length:collection.perDeck};
  }
  groupsById.all={length:collection.total};
  return {groups,groupsById,collection};
+}
+const simpleSayings=['夸别人做得好。','和对方击掌庆祝。','这件事做起来很容易。','相信对方能做到。','表示你很喜欢或赞同。','鼓励别人试一试。','夸别人做了明智的选择。','表示自己也想参加。','准备认真听别人说。','表示自己很乐意帮忙。','请大家为他们鼓掌。','修好后和新的一样。','就算没成功，也值得肯定。','鼓励别人大胆去做。','高兴得不得了。','准备好了，可以开始。','意想不到的好事。'];
+const idiomDefinitions=new Map();
+function localizeClassic(card,simple){
+ const {text,group,index,zh,def}=card;
+ card.original=text;
+ if(!ZH)return;
+ if(group==='chengyu'){
+  if(!idiomDefinitions.size)documents['data/chengyu.json'].forEach(([id],i)=>{
+   idiomDefinitions.set(id,documents['help.json'].chengyu[i][1].split('。')[0]+'。');
+  });
+  card.def=idiomDefinitions.get(text);
+  card.en=card.equivalent?'“'+card.equivalent+'” · '+card.en:card.en;
+  card.equivalent='';
+ }else{
+  card.text=(simple?translated.kids:translated.classic)[group][index];
+  card.zh=(!simple&&translated.tips[group]?.[index])||zh;
+  card.en=text;
+  if(group==='quotes')card.def=translated.quotes[def];
+  if(group==='slang'){
+   card.def=simple?simpleSayings[index]:zh.split('。')[0]+'。';
+   if(!simple)card.zh='想想谁可能这样说。用这句话编一段简短的对话。';
+  }
+ }
+ card.searchText+=' '+normalize([card.text,card.def,card.zh].join(' '));
 }
 async function loadClassic(simple){
  const groups=classicGroups(simple),groupsById={},library=[];
@@ -1060,7 +1219,8 @@ async function loadClassic(simple){
    const [text,def='',pinyin='',equivalent='']=typeof item==='string'?[item]:item;
    const [en,zh]=simple?item.slice(4):explanations[group][index];
    const searchText=normalize([text,def,pinyin,equivalent,groups[group][0]+(!simple&&group==='connection'?' to fall in love':'')].join(' '));
-   const card={text,def,pinyin,equivalent,en,zh,searchText,group,index,id:group+'-'+index};library.push(card);return card;
+   const card={text,def,pinyin,equivalent,en,zh,searchText,group,index,id:group+'-'+index};
+   localizeClassic(card,simple);library.push(card);return card;
   });
  }
  groupsById.all=library;
@@ -1102,17 +1262,18 @@ async function switchLevel(mode,g=0){
    await setBank(mode,g);
    try{history.replaceState(null,'',page(edition2,level,grade))}catch{}
  }catch{
-   toast('Could not load this level. Tap again to retry.');
+   toast(t('Could not load this level. Tap again to retry.','无法加载这个级别，请再点一次。'));
  }finally{
    body.removeAttribute('aria-busy');
    $('launch').disabled=false;changing=false;
  }
 }
 async function init(){
+ await loadTranslations();
  const startQ=requested==='q'&&validGrade(firstGrade);
  if(startQ){
    try{await setBank('q',firstGrade)}
-   catch{await setBank('harder');toast('Questions unavailable. Tap Q to retry.')}
+   catch{await setBank('harder');toast(t('Questions unavailable. Tap Q to retry.','题目暂时不可用。点 Q 重试。'))}
  }else await setBank(requested==='simple'?'simple':'harder');
  $('launch').disabled=false;
  document.fonts.ready.then(fit);body.classList.add('loaded');
@@ -1120,7 +1281,7 @@ async function init(){
 }
 init().catch(e=>{
  console.error(e);$('loadError').hidden=false;body.classList.add('loaded');
- $('launch').querySelector('.launch-type').textContent='Retry';
+ $('launch').querySelector('.launch-type').textContent=t('Retry','重试');
  $('launch').disabled=false;$('launch').onclick=()=>location.reload();
 });
 

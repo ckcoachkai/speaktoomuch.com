@@ -1,0 +1,31 @@
+{
+  "name": "Debate Timer",
+  "short_name": "Debate Timer",
+  "id": "/practice/debate-timer/",
+  "scope": "/practice/debate-timer/",
+  "start_url": "/practice/debate-timer/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Run a round with speech timers and team prep banks. Set up WSDA, Public Forum, World Schools and other formats.",
+  "icons": [
+    {
+      "src": "/practice/art/timer192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/timer512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

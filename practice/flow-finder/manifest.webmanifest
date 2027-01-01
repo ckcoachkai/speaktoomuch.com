@@ -1,0 +1,31 @@
+{
+  "name": "Flow Finder",
+  "short_name": "Flow Finder",
+  "id": "/practice/flow-finder/",
+  "scope": "/practice/flow-finder/",
+  "start_url": "/practice/flow-finder/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Track each argument through a fast exchange. Follow the opening. Connect each reply to its original argument and find the gap.",
+  "icons": [
+    {
+      "src": "/practice/art/flow192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/flow512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

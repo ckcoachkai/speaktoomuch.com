@@ -1,0 +1,31 @@
+{
+  "name": "Four Ps",
+  "short_name": "Four Ps",
+  "id": "/practice/four-ps/",
+  "scope": "/practice/four-ps/",
+  "start_url": "/practice/four-ps/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Change power, pitch, pace or pause, one at a time. Follow the guide or compare your delivery with the microphone.",
+  "icons": [
+    {
+      "src": "/practice/art/power192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/power512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

@@ -13,27 +13,43 @@ export function shuffleBag(values){
  return ()=>{if(!bag.length){bag=shuffled(values);if(bag.length>1&&bag.at(-1)===last)bag.unshift(bag.pop())}return last=bag.pop()}
 }
 export const time=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
-export const read=async name=>{let r=await fetch(asset+name);if(!r.ok)throw Error('Unable to load '+name);return r.json()}
-export function retry(message='We couldn’t load the practice materials.'){
+export const t=(en,zh)=>window.stmT?.(en,zh)??(window.stmLang==='zh'?zh:en)
+const translated=new Set(['gallery.json','words.json','prompts.json','table.json'])
+async function getData(name){
+ const response=await fetch(asset+name)
+ if(!response.ok)throw Error(t('Unable to load ','无法加载')+name)
+ return response.json()
+}
+export async function read(name){
+ if(window.stmLang==='zh'&&translated.has(name)){
+  // A stale cache or a partially deployed translation should never block a round.
+  try{return await getData(name.replace('.json','.zh.json'))}catch{}
+ }
+ return getData(name)
+}
+export function retry(message=t('We couldn’t load the practice materials.','练习内容加载失败。')){
  const host=$('#app')||$('main')
- host.innerHTML=`<div class="error" role="alert">${esc(message)} Check your connection and <a href="">try again</a>.</div>`
+ host.innerHTML=`<div class="error" role="alert">${esc(message)} ${t('Check your connection and <a href="">try again</a>.','请检查网络连接，<a href="">再试一次</a>。')}</div>`
 }
 export function options(name,title,items,current){
  return `<fieldset><legend>${title}</legend><div class="choices">${items.map(item=>{const [v,t]=Array.isArray(item)?item:[item,item];return `<label><input type="radio" name="${name}" value="${v}" ${v==current?'checked':''}><span>${t}</span></label>`}).join('')}</div></fieldset>`
 }
 export const val=name=>$('input[name="'+name+'"]:checked')?.value
-export const durations=(def=90)=>options('duration','Speaking time',[60,90,120,180].map(n=>[n,n+'s']),def)
-export const startBtn=(text='Start practice')=>`<button id="start" class="btn dark">${icon('play')} ${text}</button>`
+export const durations=(def=90)=>options('duration',t('Speaking time','发言时长'),[60,90,120,180].map(n=>[n,n+t('s',' 秒')]),def)
+export const startBtn=(text=t('Start practice','开始练习'))=>`<button id="start" class="btn dark">${icon('play')} ${text}</button>`
 const menubtn=$('.mobile-nav'),menu=$('#navmobile'),details=$('details.menu')
 function show(v){
- if(v===!menu.hidden)return
- menu.hidden=!v;menubtn.setAttribute('aria-expanded',String(v));menubtn.setAttribute('aria-label',v?'Close menu':'Open menu');menubtn.innerHTML=icon(v?'x':'menu')
+ if(!menu||!menubtn)return
+ menu.hidden=!v;menubtn.setAttribute('aria-expanded',String(v));menubtn.setAttribute('aria-label',v?t('Close menu','关闭菜单'):t('Open menu','打开菜单'));menubtn.innerHTML=icon(v?'x':'menu')
 }
-menubtn.onclick=()=>show(menu.hidden)
-menu.onclick=()=>show(false)
+if(menu&&menubtn){
+ show(!menu.hidden)
+ menubtn.onclick=()=>show(menu.hidden)
+ menu.onclick=()=>show(false)
+}
 // The menu toggle replaces its own SVG. Its original click path still contains the header.
-document.addEventListener('click',e=>{const route=e.composedPath();if(!route.includes(details))details.open=false;if(!route.includes($('header')))show(false)})
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(details.open){details.open=false;$('summary',details).focus()}if(!menu.hidden){show(false);menubtn.focus()}}})
+document.addEventListener('click',e=>{const route=e.composedPath();if(details?.open&&!route.includes(details))details.open=false;if(menu&&!menu.hidden&&!route.includes($('header')))show(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(details?.open){details.open=false;$('summary',details)?.focus()}if(menu&&!menu.hidden){show(false);menubtn?.focus()}}})
 for(const b of [$('#random'),$('#roll')].filter(Boolean)){
- b.onclick=()=>location.assign(pick($$('.toolcard').map(c=>c.href)))
+ b.onclick=()=>{const href=pick($$('.toolcard[href]').map(c=>c.href));if(href)location.assign(href)}
 }

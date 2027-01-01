@@ -1,0 +1,31 @@
+{
+  "name": "Story Arc",
+  "short_name": "Story Arc",
+  "id": "/practice/story-arc/",
+  "scope": "/practice/story-arc/",
+  "start_url": "/practice/story-arc/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Put five scenes in order and retell the story. Arrange the scenes, tap two to swap and retell with fewer cues.",
+  "icons": [
+    {
+      "src": "/practice/art/story192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/story512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Voice Warm-ups",
+  "short_name": "Voice Warm-ups",
+  "id": "/practice/voice-warm-ups/",
+  "scope": "/practice/voice-warm-ups/",
+  "start_url": "/practice/voice-warm-ups/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Warm up with voice drills, trills and tongue twisters. Pick a drill or try all three in one minute.",
+  "icons": [
+    {
+      "src": "/practice/art/warmups192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/warmups512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

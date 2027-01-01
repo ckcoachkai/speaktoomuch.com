@@ -1,0 +1,125 @@
+.page-pictures {
+  --photo-cyan: var(--stm-cyan, #00d9fc);
+  --photo-coral: var(--stm-cut, #ff503b);
+}
+.page-pictures .photos {
+  grid-template-areas: "frames mode" "frames prompt" "frames timing" "frames start";
+  grid-template-rows: auto auto auto 1fr;
+  margin-top: 24px;
+  row-gap: 17px;
+}
+.page-pictures .photos > fieldset { grid-area: mode; }
+.page-pictures #frames { grid-area: frames; }
+.page-pictures #prompt { grid-area: prompt; min-width: 0; }
+.page-pictures #timing { grid-area: timing; min-width: 0; }
+.page-pictures #start { grid-area: start; width: 100%; min-height: 52px; font-size: 18px; }
+.page-pictures .photos > fieldset label { min-width: 0; }
+.page-pictures .photos .choices span { border-color: #68686e; }
+.page-pictures .photos .choices input:checked + span {
+  color: var(--ink);
+  background: var(--photo-cyan);
+  border-color: var(--ink);
+}
+.page-pictures .photos .btn.small,
+.page-pictures .photo-stage .btn.small,
+.page-pictures .large-photo :is(.btn.small,.photo-credit),
+.page-pictures .round .square { min-height: 44px; min-width: 44px; }
+.page-pictures .photos :is(.help,.caption) summary { min-height: 44px; }
+.page-pictures .photos .caption summary { line-height: 44px; }
+.page-pictures .photos .help summary { text-decoration: underline; text-underline-offset: 4px; }
+.page-pictures .photos .help .ic:first-child { color: #161617; background: var(--photo-cyan); border-radius: 50%; padding: 3px; width: 26px; height: 26px; }
+.page-pictures .photos .actions { margin-top: 8px; }
+.page-pictures #frames .actions { align-items: start; }
+.page-pictures #frames .actions .fine { align-self: center; }
+.page-pictures .photos .pick-photo span { background: var(--photo-cyan); min-height: 44px; }
+.page-pictures .photos .photo-frame,
+.page-pictures .photos .pick-photo,
+.page-pictures .live-photo,
+.page-pictures .large-photo { color: #fff; }
+.page-pictures .photos .pick-photo span, .page-pictures .photos .zoom { color: var(--ink); }
+.page-pictures .photo-fallback { display: grid; align-content: center; color: inherit; font-size: 15px; line-height: 1.4; padding: 12px; }
+.page-pictures .pick-photo .photo-fallback { min-height: 115px; }
+.page-pictures :is(.photo-frame,.large-photo) .photo-fallback { position: absolute; inset: 0; overflow: auto; }
+.page-pictures .photos #photo-frame:has(.photo-fallback) .zoom { display: none; }
+.page-pictures .large-photo .photo-credit { display: flex; gap: 5px; align-items: center; }
+.page-pictures .photos .zoom { background: var(--photo-cyan); box-shadow: 0 0 0 2px #101012; }
+.page-pictures #start,
+.page-pictures .same-photo,
+.page-pictures .photo-stage .cue {
+  color: #101012;
+  background: var(--photo-coral);
+  box-shadow: 0 3px 0 #101012;
+}
+.page-pictures :is(#start,.same-photo,.photo-stage .cue):active { box-shadow: none; }
+.page-pictures .photo-round :is(.count,.badge,.track > div),
+.page-pictures #source-note { background: var(--photo-cyan); }
+.page-pictures .photo-round .stage:not(.result) { text-align: left; }
+.page-pictures .photo-stage #type,
+.page-pictures .photos #prompt .eyebrow {
+  display: inline-flex;
+  background: var(--photo-cyan);
+  color: #101012;
+  border-radius: 20px;
+  padding: 4px 10px;
+  letter-spacing: .04em;
+  line-height: 1.2;
+  vertical-align: top;
+}
+.page-pictures .photos #prompt h2 { margin: 5px 0 2px; }
+.page-pictures .photos #prompt h2:lang(zh),
+.page-pictures .photo-stage h2:lang(zh) { letter-spacing: 0; line-height: 1.3; }
+.page-pictures .photos #prompt .eyebrow:lang(zh), .page-pictures .photo-stage #type:lang(zh) { letter-spacing: 0; text-transform: none; }
+.page-pictures .photo-round .result-in .buttons { margin-top: 18px; }
+.page-pictures .photo-round .result-in > img { margin: 14px auto 18px; }
+.page-pictures .photo-round .round-head b { overflow-wrap: anywhere; min-width: 0; }
+.page-pictures :is(.photos,.photo-round) .btn { -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) {
+  .page-pictures .photos .pick-photo:hover span,
+  .page-pictures :is(#start,.same-photo,.photo-stage .cue):hover { background: var(--sun); }
+}
+@media (max-width: 860px) {
+  .page-pictures .tool { padding-top: 12px; }
+  .page-pictures .tool > .back { margin-bottom: 7px; }
+  .page-pictures .lead { margin-top: 6px; font-size: 16px; line-height: 1.35; }
+  .page-pictures .photos {
+    grid-template-areas: "mode" "frames" "prompt" "timing" "start";
+    grid-template-rows: auto;
+    gap: 10px;
+    grid-template-columns: minmax(0,1fr);
+    margin-top: 13px;
+  }
+  .page-pictures .photos legend { font-size: 15px; line-height: 1.25; margin-bottom: 5px; }
+  .page-pictures .photos button.photo-frame { height: clamp(145px, 21svh, 256px); aspect-ratio: auto; }
+  .page-pictures .photos .actions { margin-top: 5px; }
+  .page-pictures #frames .actions { flex-wrap: wrap; gap: 5px; }
+  .page-pictures .photos #prompt h2 { font-size: clamp(20px, 4vw, 24px); }
+  .page-pictures .photos .choices span { font-size: 15px; padding-inline: 6px; }
+  .page-pictures #start { min-height: 50px; }
+}
+@media (max-width: 375px) {
+  .page-pictures .photos #timing .choices span { padding: 5px 1px; font-size: 14px; }
+  .page-pictures .photos .choices span { font-size: 14px; }
+  .page-pictures .photo-stage .buttons .btn { padding-inline: 9px; font-size: 14px; }
+  .page-pictures .photo-stage .buttons { gap: 7px; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .page-pictures .photo-stage {
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-content: safe center;
+    gap: 20px;
+  }
+  .page-pictures .live-photo {
+    height: clamp(min(32svh,75vw), calc((100vw - 28px) / var(--photo-ratio,1.2)), 52svh);
+  }
+  .page-pictures .photo-stage h2 { font-size: clamp(21px,6.4vw,30px); text-wrap: pretty; }
+  .page-pictures .photo-stage .buttons .btn { min-height: 48px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-pictures .photos .choices span { transition: background .14s ease; }
+  .page-pictures .photos #prompt h2, .page-pictures .pick-photo { animation: photo-reveal .16s ease-out; }
+  @keyframes photo-reveal { from { transform: translateY(4px); opacity: .3; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-pictures :is(.photos,.round,.large-photo) :is(.btn,.square) { transform: none; transition: none; }
+}

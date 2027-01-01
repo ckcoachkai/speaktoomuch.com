@@ -1,0 +1,168 @@
+/* Five Random Words · a reusable set of tap-to-mark word tiles. */
+.page-five { --words-blue:#1642ed; --words-green:#b1f800; --words-ink:#101012; }
+.page-five .lead { max-width:61ch; }
+.page-five .stage-config { gap:clamp(22px,4vw,52px); margin-top:24px; }
+.page-five .sample {
+ background:var(--words-blue);
+ color:white;
+ border:0;
+ border-radius:24px;
+ gap:18px;
+ min-height:380px;
+ padding:36px 24px;
+ min-width:0;
+}
+.page-five .sample .eyebrow,
+.page-five .word-play .eyebrow {
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ font-size:13px;
+ font-weight:800;
+ line-height:1.35;
+}
+.page-five .sample .eyebrow .ic { width:17px; height:17px; color:#ffe000; }
+.page-five .sample h2 { margin:0; max-width:18ch; text-wrap:balance; }
+.page-five .sample .sample-count { font-size:15px; line-height:1.35; font-weight:620; margin:0; }
+.page-five .tokens { color:var(--words-ink); }
+.page-five .tokens.samplewords { margin:4px auto 7px; gap:12px; max-width:min(100%,405px); }
+.page-five:lang(zh) .tokens.samplewords { max-width:min(100%,320px); }
+.page-five .tokens :is(button,span) {
+ --rotation:0deg;
+ position:relative;
+ background:#fff;
+ color:var(--words-ink);
+ border-color:var(--words-ink);
+ min-height:50px;
+ max-width:100%;
+ text-align:center;
+ line-height:1.25;
+ box-shadow:2px 3px 0 var(--words-ink);
+ transform:rotate(var(--rotation));
+ transition:background-color .13s ease,transform .13s ease,box-shadow .13s ease;
+}
+.page-five .tokens :is(button,span):nth-child(2) { background:#ffe000; }
+.page-five .tokens :is(button,span):nth-child(3) { background:#00d9fc; }
+.page-five .tokens :is(button,span):nth-child(4) { background:#ff61a9; }
+.page-five .tokens :is(button,span):nth-child(5) { background:#ff8a00; }
+.page-five .samplewords button { --rotation:-3deg; padding:10px 14px; font-size:clamp(17px,1.75vw,23px); }
+.page-five .samplewords button:nth-child(even) { --rotation:3deg; }
+.page-five .tokens button .ic {
+ position:absolute;
+ top:-7px;
+ right:-7px;
+ background:var(--words-ink);
+ color:#fff;
+ width:20px;
+ height:20px;
+ padding:3px;
+ border-radius:50%;
+ stroke-width:3;
+}
+.page-five .tokens button[aria-pressed='true'],
+.page-five .tokens span.used {
+ background:var(--words-green);
+ box-shadow:none;
+ transform:translate(1px,2px);
+}
+.page-five .tokens button:focus-visible { outline:3px solid #fff; outline-offset:2px; box-shadow:0 0 0 7px #111; z-index:1; }
+.page-five .tokens button:active { transform:scale(.96); box-shadow:none; }
+.page-five .settings-stack { gap:19px; }
+.page-five .settings-stack .primary { margin-bottom:3px; }
+.page-five .primary .hint { text-align:center; margin-top:8px; }
+.page-five .settings-stack select,
+.page-five .choices span { border:1.5px solid #74747f; }
+.page-five .choices input:checked+span { background:var(--words-green); border-color:#101012; }
+.page-five .settings-stack .btn.dark,
+.page-five .finish-words { background:var(--words-blue); border-color:var(--words-blue); color:white; }
+.page-five .settings-stack .btn.dark:not(:disabled):hover,
+.page-five .finish-words:hover { background:#101012; border-color:#101012; color:white; }
+.page-five .tips { background:white; border:1px solid #d8d8df; border-radius:18px; }
+.page-five .tips svg { color:var(--words-blue); }
+.page-five .word-round .count { color:white; background:var(--words-blue); }
+.page-five .word-round .track>div { background:var(--words-blue); }
+.page-five .word-play .eyebrow { color:var(--words-blue); }
+.page-five .word-play .counter { font-size:clamp(16px,2vw,21px); font-weight:680; color:var(--words-ink); }
+.page-five .word-play h2 { font-size:clamp(29px,4.4vw,64px); line-height:1.15; overflow-wrap:anywhere; }
+.page-five .word-play details summary { padding:8px 10px; min-height:44px; margin-bottom:7px; }
+.page-five .word-play .tokens { gap:16px; padding-inline:8px; }
+.page-five .word-play .finish-words { margin-top:16px; }
+/* Leave the word targets in place as the final button appears. */
+@media (min-height:680px) {
+ .page-five .word-play .finish-words[hidden] { display:inline-flex!important; visibility:hidden; pointer-events:none; }
+}
+.page-five .word-summary { display:flex; gap:9px 18px; align-items:center; justify-content:center; flex-wrap:wrap; }
+.page-five .word-summary span { font-size:16px; color:#46464e; }
+.page-five .result-in .badge,
+.page-five .retry-words { background:var(--words-green); }
+.page-five .word-round .buttons { flex-wrap:wrap; }
+.page-five .word-round .round-head .buttons { flex-wrap:nowrap; }
+.page-five:lang(zh) :is(h1,h2,.tokens button,.tokens span,.round-head b) { letter-spacing:0; line-height:1.28; }
+.page-five:lang(zh) .sample h2 { max-width:12em; }
+.page-five:lang(zh) .sample .eyebrow { font-size:15px; }
+@media (max-width:860px) {
+ .page-five .stage-config { gap:17px; margin-top:18px; }
+ .page-five .settings-stack { gap:15px; padding-top:0; }
+ .page-five .tool { padding-top:15px; }
+ .page-five .tool>.back { margin-bottom:10px; }
+ .page-five .tool>h1 { font-size:clamp(28px,8.2vw,40px); }
+ .page-five .lead { font-size:16px; line-height:1.4; margin-top:9px; }
+ .page-five .sample { min-height:0; padding:16px 12px 14px; gap:10px; border-radius:20px; }
+ .page-five .sample .eyebrow { font-size:12px; }
+ .page-five .sample h2 { font-size:clamp(23px,6.6vw,32px); }
+ .page-five .sample .sample-count { font-size:14px; }
+ .page-five .tokens.samplewords { margin:3px auto 2px; gap:10px; max-width:min(100%,286px); }
+ .page-five:lang(zh) .tokens.samplewords { max-width:min(100%,238px); }
+ .page-five .tokens button { min-height:48px; font-size:18px; padding-inline:12px; }
+ .page-five .samplewords button { min-height:44px; font-size:16px; padding:8px 12px; }
+ .page-five .word-play { padding:18px 1%; }
+ .page-five .word-play .tokens { gap:13px; }
+ .page-five .word-play h2 { font-size:clamp(24px,7vw,40px); margin-block:14px; }
+ .page-five .word-play .counter { margin-top:20px; }
+ .page-five .word-round .result-in { padding:20px 0; }
+ .page-five .word-round .result-in .badge { width:54px; height:54px; padding:8px; margin-bottom:15px; }
+ .page-five .word-round .result-in h2 { font-size:34px; }
+ .page-five .result-in .buttons { margin-top:14px; }
+ .page-five .word-round .result-in .tokens span { min-height:40px; font-size:16px; }
+ .page-five :is(#deck,.settings-stack .choices span) { min-height:46px; }
+ .page-five .settings-stack .choices span { padding-inline:6px; }
+ .page-five .word-round .round-head { gap:6px; }
+ .page-five .word-round .round-head .square { min-width:44px; width:44px; height:44px; }
+}
+@media (max-width:650px) and (min-height:680px) {
+ .page-five .word-play .counter { min-height:3.2em; }
+}
+@media (max-width:370px) {
+ .page-five .word-round .round-head b { font-size:15px; }
+ .page-five .result-in .buttons .btn { padding-inline:12px; font-size:15px; gap:5px; }
+ .page-five .samplewords button { padding-inline:9px; font-size:15px; }
+}
+@media (max-width:650px) and (max-height:680px) {
+ .page-five .tool { padding-top:8px; }
+ .page-five .tool>.back { margin-bottom:5px; }
+ .page-five .tool>h1 { font-size:27px; }
+ .page-five .lead { margin-top:6px; font-size:15px; line-height:1.32; }
+ .page-five .stage-config { margin-top:12px; gap:10px; }
+ .page-five .sample { padding:10px 9px; gap:6px; border-radius:16px; }
+ .page-five .sample h2 { font-size:20px; max-width:22ch; }
+ .page-five .sample .eyebrow { font-size:12px; }
+ .page-five .sample .sample-count { font-size:13px; }
+ .page-five .settings-stack { gap:9px; }
+ .page-five .settings-stack legend { margin-bottom:6px; font-size:16px; }
+ .page-five .settings-stack .btn.dark { min-height:48px; }
+ .page-five .word-round .result-in { padding:10px 0; }
+ .page-five .word-round .result-in h2 { font-size:30px; }
+ .page-five .word-round .result-in .badge { display:none; }
+ .page-five .word-round .result-in p { margin:9px auto; font-size:16px; }
+ .page-five .word-round .result-in .tokens { gap:8px; margin:12px auto; }
+ .page-five .word-round .result-in .tokens span { padding:6px 10px; }
+}
+@media (max-height:510px) and (orientation:landscape) {
+ .page-five .word-play { padding:8px 0; }
+ .page-five .word-play h2 { font-size:clamp(20px,3.5vw,28px); margin-block:4px; }
+ .page-five .word-play details { margin-bottom:3px; }
+ .page-five .word-play details summary { min-height:36px; padding:4px 6px; margin-bottom:3px; }
+ .page-five .word-play .tokens { gap:10px; margin:10px auto; }
+ .page-five .word-play .counter { margin:7px auto 0; }
+ .page-five .word-play .finish-words { margin-top:7px; }
+}

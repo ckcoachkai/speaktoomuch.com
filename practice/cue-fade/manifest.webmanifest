@@ -1,0 +1,31 @@
+{
+  "name": "Cue Fade",
+  "short_name": "Cue Fade",
+  "id": "/practice/cue-fade/",
+  "scope": "/practice/cue-fade/",
+  "start_url": "/practice/cue-fade/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Speak from memory as your notes disappear. Study three beats. Hide the notes and recover the next idea at each break.",
+  "icons": [
+    {
+      "src": "/practice/art/recall192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/recall512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

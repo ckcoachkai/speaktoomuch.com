@@ -1,3 +1,7 @@
+import { localizeCoach, localizeShell } from "./mirror-zh.js";
+const zh = window.stmLang === "zh";
+const t = window.stmT || ((english, chinese) => zh ? chinese : english);
+
 // coach.mjs
 var exercises = [
   {
@@ -127,7 +131,6 @@ var exercises = [
     repeat: "Say it again. Start small and save the biggest change for “tomorrow.”"
   }
 ];
-var prompts = exercises.map(({ id, name, scene, line, direction }) => Object.freeze({ id, name, scene, line, direction }));
 var cues = {
   lift: ["your brows rose", "Lift your brows a little.", "Raised", 0.44],
   inner: ["your inner brows rose", "Lift the inner ends of your brows.", "Inner lift", 0.42],
@@ -150,6 +153,11 @@ var regions = [
   ["brows", "Brows", ["lift", "inner", "lower"], "raised or lowered"],
   ["mouth", "Mouth", ["smile", "dip", "press", "round", "lip", "open"], "changed"]
 ];
+if (zh) {
+  localizeCoach(exercises, cues, regions);
+  localizeShell();
+}
+var prompts = exercises.map(({ id, name, scene, line, direction }) => Object.freeze({ id, name, scene, line, direction }));
 var eyes = /* @__PURE__ */ new Set(["wide", "narrow", "side", "up", "down"]);
 var categoryPairs = [
   "eyeBlink",
@@ -176,7 +184,7 @@ var required = [
 var clamp = (x) => Math.max(0, Math.min(x, 1));
 var capitalize = (s) => s[0].toUpperCase() + s.slice(1);
 var blank = () => Object.fromEntries(Object.keys(cues).map((key) => [key, 0]));
-var secondsText = (seconds) => seconds > 0 && seconds < 0.05 ? "<0.1 s" : Math.round(seconds * 10) / 10 + " s";
+var secondsText = (seconds) => seconds > 0 && seconds < 0.05 ? t("<0.1 s", "<0.1 秒") : Math.round(seconds * 10) / 10 + t(" s", " 秒");
 function read(result) {
   const categories = result?.faceBlendshapes?.[0]?.categories;
   if (!Array.isArray(categories) || result.faceBlendshapes.length !== 1 || result.faceLandmarks?.length === 0 || result.faceLandmarks?.length > 1) return null;
@@ -240,33 +248,38 @@ function quiet() {
   return {
     valid: false,
     meters: Object.fromEntries(regions.map(([id]) => [id, { value: 0, label: "—" }])),
-    feedback: "Face the camera to continue."
+    feedback: t("Face the camera to continue.", "请面向镜头，继续练习。")
   };
 }
 function guidedFeedback(prompt, seen) {
   const [a, b] = prompt.targets;
-  if (seen.has(a) && seen.has(b)) return "Both cues showed. " + prompt.repeat;
-  if (seen.has(a)) return capitalize(cues[a][0]) + ". " + cues[b][1];
-  if (seen.has(b)) return capitalize(cues[b][0]) + ". " + cues[a][1];
-  return "Let each change last a beat. Relax before you repeat the line.";
+  if (seen.has(a) && seen.has(b)) return t("Both cues showed. ", "两个动作都做出来了。") + prompt.repeat;
+  if (seen.has(a)) return capitalize(cues[a][0]) + t(". ", "。") + cues[b][1];
+  if (seen.has(b)) return capitalize(cues[b][0]) + t(". ", "。") + cues[a][1];
+  return t("Let each change last a beat. Relax before you repeat the line.", "让每个动作保持一拍。放松面部，再说一遍。");
 }
 function freeFeedback(seen) {
   if (seen.has("lift") || seen.has("lower") || seen.has("inner")) {
-    const motion = seen.has("lift") || seen.has("inner") ? seen.has("lower") ? "rose and lowered" : "rose" : "lowered";
-    return ["Your brows " + motion + ".", "Try saving that change for one key word."];
+    const motion = seen.has("lift") || seen.has("inner")
+      ? seen.has("lower") ? t("rose and lowered", "扬起又压低了") : t("rose", "扬了起来")
+      : t("lowered", "压低了");
+    return [t("Your brows " + motion + ".", "眉毛" + motion + "。"), t("Try saving that change for one key word.", "试试只在一个关键词上做这个动作。")];
   }
   if (seen.has("wide") || seen.has("narrow")) {
-    return ["Your eye shape changed.", "Try that again just before a turning point."];
+    return [t("Your eye shape changed.", "眼睛张开的幅度有变化。"), t("Try that again just before a turning point.", "试着在故事转折前再做一次。")];
   }
   if (seen.has("side") || seen.has("down") || seen.has("up")) {
-    return ["Your gaze shifted.", "Bring it back toward the lens for your main point."];
+    return [t("Your gaze shifted.", "目光移动了。"), t("Bring it back toward the lens for your main point.", "说到重点时，再看回镜头。")];
   }
-  if (seen.has("smile")) return ["Your lip corners lifted.", "Let the smile arrive before you speak."];
-  if (seen.size) return ["Your mouth moved.", "Add a small brow lift as you ask a question."];
-  return ["Few sustained changes showed.", "Try raising your brows on one word, then let them settle."];
+  if (seen.has("smile")) return [t("Your lip corners lifted.", "嘴角扬了起来。"), t("Let the smile arrive before you speak.", "试试先笑，再开口。")];
+  if (seen.size) return [t("Your mouth moved.", "嘴形有变化。"), t("Add a small brow lift as you ask a question.", "提问时试着轻轻扬一下眉。")];
+  return [t("Few sustained changes showed.", "持续的动作还不太明显。"), t("Try raising your brows on one word, then let them settle.", "选一个词，先扬眉，再放松。")];
 }
 function summaryFor(prompt, seen) {
   const hits = prompt.targets.filter((key) => seen.has(key));
+  if (zh) return "练习“" + prompt.name + "”时，" + (hits.length
+    ? hits.map((key) => cues[key][0]).join("，") + "。"
+    : "两个目标动作都不太明显。");
   if (!hits.length) return "Neither cue came through clearly in the “" + prompt.name + "” exercise.";
   return "In the “" + prompt.name + "” exercise, " + hits.map((key) => cues[key][0]).join(" and ") + ".";
 }
@@ -319,7 +332,7 @@ function createCoach() {
         next: 2.5,
         complete: null,
         relaxed: 0,
-        hint: "Tell a short story. Pause just before the turning point."
+        hint: t("Tell a short story. Pause just before the turning point.", "讲个小故事，在转折前停一下。")
       };
     }
     const raw = movements(sample2, reference);
@@ -355,7 +368,7 @@ function createCoach() {
       const strongest = members.reduce((a, b) => filtered[a] >= filtered[b] ? a : b);
       const value = filtered[strongest];
       const hidden = eyeHold > 0 && (id === "eyes" || id === "gaze");
-      const label = hidden ? id === "eyes" && blinking ? "Lids down" : "—" : value >= 0.2 ? cues[strongest][2] : "Near neutral";
+      const label = hidden ? id === "eyes" && blinking ? t("Lids down", "闭眼") : "—" : value >= 0.2 ? cues[strongest][2] : t("Near neutral", "接近自然");
       meters2[id] = { value, label };
       if (!hidden) sampled[id] += dt;
       const streak = streaks[id];
@@ -384,7 +397,7 @@ function createCoach() {
       }
       segment.hint = guidedFeedback(prompt, segment.window);
     } else if (segment.seconds >= segment.next) {
-      segment.hint = freeFeedback(segment.window).join(" ");
+      segment.hint = freeFeedback(segment.window).join(t(" ", ""));
       segment.window.clear();
       segment.next = segment.seconds + 5;
     }
@@ -395,28 +408,28 @@ function createCoach() {
       return {
         seconds,
         metrics: [],
-        summary: "Too little tracked time for a comparison.",
-        tip: "Keep your face in view for at least three seconds after the neutral check."
+        summary: t("Too little tracked time for a comparison.", "有效时间太短，暂时无法比较。"),
+        tip: t("Keep your face in view for at least three seconds after the neutral check.", "完成自然表情校准后，请保持面部入镜至少 3 秒。")
       };
     }
     const metrics = regions.map(([id, label, , description]) => ({
       label,
-      text: sampled[id] ? secondsText(active[id]) + " " + description : "No clear view",
+      text: sampled[id] ? t(secondsText(active[id]) + " " + description, description + " " + secondsText(active[id])) : t("No clear view", "未看清"),
       value: clamp(active[id] / seconds)
     }));
     let summary, tip;
     if (latestGuided && (current || freeSeconds < 2)) {
       const { prompt, seen } = latestGuided;
       const missing = prompt.targets.find((key) => !seen.has(key));
-      summary = (promptsTried.size > 1 ? promptsTried.size + " prompts tried. " : "") + summaryFor(prompt, seen);
-      tip = missing ? "Try “" + prompt.line + "” again. " + cues[missing][1] : prompt.repeat;
+      summary = (promptsTried.size > 1 ? t(promptsTried.size + " prompts tried. ", "共试了 " + promptsTried.size + " 句台词。") : "") + summaryFor(prompt, seen);
+      tip = missing ? t("Try “" + prompt.line + "” again. ", "再说一遍“" + prompt.line + "”") + cues[missing][1] : prompt.repeat;
     } else if (freeSeconds >= 2) {
       const [observation, advice2] = freeFeedback(freeSeen);
       summary = observation;
       tip = advice2;
     } else {
-      summary = "Each prompt was only on screen briefly.";
-      tip = "Stay with one prompt long enough to try its two cues.";
+      summary = t("Each prompt was only on screen briefly.", "每句台词练习的时间都很短。");
+      tip = t("Stay with one prompt long enough to try its two cues.", "下次先练一句台词，试完两个动作再换。");
     }
     return { seconds, metrics, summary, tip };
   }
@@ -447,12 +460,17 @@ function face(id) {
 
 // app.js
 var $ = (id) => document.getElementById(id);
+const compactHelp = document.createElement("span");
+compactHelp.className = "compactHelp";
+compactHelp.textContent = t("Guide", "练习说明");
+$("help").append(compactHelp);
+$("help").setAttribute("aria-label", t("Guide · How it works", "练习说明"));
 var feed = $("feed");
 var stage = $("stage");
 var duration = $("duration");
 var selector = $("expression");
 var names = ["eyes", "gaze", "brows", "mouth"];
-var statusText = { idle: "Camera off", opening: "Starting", loading: "Camera on", baseline: "Neutral pose", active: "Live", paused: "Paused", error: "Camera off" };
+var statusText = { idle: t("Camera off", "摄像头已关闭"), opening: t("Starting", "正在开启"), loading: t("Camera on", "摄像头已开启"), baseline: t("Neutral pose", "校准自然表情"), active: t("Live", "练习中"), paused: t("Paused", "已暂停"), error: t("Camera off", "摄像头已关闭") };
 var phase = "idle";
 var session = null;
 var free = false;
@@ -475,7 +493,7 @@ function stamp(seconds) {
 function updateClock() {
   const { limit, elapsed } = session;
   words("clock", stamp(limit ? Math.ceil(Math.max(0, limit - elapsed)) : Math.floor(elapsed)));
-  words("clockLabel", limit ? "Time left" : "Elapsed");
+  words("clockLabel", limit ? t("Time left", "剩余时间") : t("Elapsed", "已用时"));
 }
 function hint(message = "") {
   words("hint", message);
@@ -491,7 +509,7 @@ function meters(values) {
 function advice(message = "") {
   const enabled = phase === "active" && (!free || cueOn);
   show("feedback", enabled);
-  words("advice", enabled ? message || "Try your line once, then try it with one small change." : "");
+  words("advice", enabled ? message || t("Try your line once, then try it with one small change.", "先说一遍，再试着加一个小动作。") : "");
 }
 function exercise() {
   const p = prompts[index];
@@ -506,7 +524,7 @@ function exercise() {
   words("scene", p.scene);
   words("line", "“" + p.line + "”");
   words("direction", p.direction);
-  advice(free ? "Speak in your own words. Try one change on a key word." : "Let each change last a beat. Relax before you repeat the line.");
+  advice(free ? t("Speak in your own words. Try one change on a key word.", "用自己的话讲一讲，试着在一个关键词上改变表情。") : t("Let each change last a beat. Relax before you repeat the line.", "让每个动作保持一拍。放松面部，再说一遍。"));
 }
 for (const p of prompts) selector.add(new Option(p.name, p.id));
 selector.addEventListener("change", () => {
@@ -532,7 +550,7 @@ control("free", () => {
 control("cues", () => {
   cueOn = !cueOn;
   $("cues").setAttribute("aria-checked", cueOn);
-  advice("Keep speaking. Watch what changes on your next key word.");
+  advice(t("Keep speaking. Watch what changes on your next key word.", "继续说，留意下一个关键词上的表情变化。"));
 });
 control("mesh", () => {
   meshOn = !meshOn;
@@ -546,6 +564,7 @@ function setPhase(next, title = "", copy = "") {
   document.body.dataset.phase = phase;
   const running = !!session;
   document.body.classList.toggle("running", running);
+  window.stmBusy?.(running);
   const setup = ["opening", "baseline", "loading"].includes(phase);
   const paused = phase === "paused";
   show("art", phase === "idle");
@@ -558,7 +577,7 @@ function setPhase(next, title = "", copy = "") {
   words("screenText", copy);
   words("cameraStatus", statusText[next]);
   show("start", !running);
-  $("start").querySelector("span").textContent = phase === "error" ? "Retry camera" : "Start camera";
+  $("start").querySelector("span").textContent = phase === "error" ? t("Retry camera", "重新开启摄像头") : t("Start camera", "开启摄像头");
   show("cancel", setup);
   show("pause", phase === "active");
   show("resume", paused);
@@ -622,17 +641,17 @@ function fail(title, detail) {
 }
 function cameraError(error) {
   const reasons = {
-    NotAllowedError: ["Camera permission blocked", "Allow camera access in the site settings, then retry. If this is an in-app browser, open the page in Safari or Chrome."],
-    SecurityError: ["Camera restricted", "Open this page in a browser that allows camera access. Check your device’s privacy settings, then retry."],
-    NotFoundError: ["No camera found", "Connect or enable a camera, then retry. You can also open this page on a phone."],
-    NotReadableError: ["Camera unavailable", "Close other apps using the camera, check your device’s camera settings, then retry."],
-    OverconstrainedError: ["Camera settings unavailable", "Try another camera or open this page on a phone."],
-    AbortError: ["Camera interrupted", "Check that your camera is connected and free, then retry."]
+    NotAllowedError: [t("Camera permission blocked", "没有摄像头权限"), t("Allow camera access in the site settings, then retry. If this is an in-app browser, open the page in Safari or Chrome.", "请在网站设置中允许使用摄像头，再重试。若在应用内打开，请改用 Safari 或 Chrome。")],
+    SecurityError: [t("Camera restricted", "摄像头访问受限"), t("Open this page in a browser that allows camera access. Check your device’s privacy settings, then retry.", "请换用允许访问摄像头的浏览器，检查设备的隐私设置后重试。")],
+    NotFoundError: [t("No camera found", "没有找到摄像头"), t("Connect or enable a camera, then retry. You can also open this page on a phone.", "请连接或启用摄像头后重试，也可以用手机打开本页。")],
+    NotReadableError: [t("Camera unavailable", "摄像头不可用"), t("Close other apps using the camera, check your device’s camera settings, then retry.", "请关闭正在使用摄像头的其他应用，检查设备的摄像头设置后重试。")],
+    OverconstrainedError: [t("Camera settings unavailable", "摄像头不支持当前设置"), t("Try another camera or open this page on a phone.", "请换一个摄像头，或用手机打开本页。")],
+    AbortError: [t("Camera interrupted", "摄像头连接中断"), t("Check that your camera is connected and free, then retry.", "请确认摄像头已连接，且没有其他应用在使用，再重试。")]
   };
-  fail(...reasons[error?.name] || ["Camera could not start", "Check your camera settings and close other video apps, then retry."]);
+  fail(...reasons[error?.name] || [t("Camera could not start", "无法开启摄像头"), t("Check your camera settings and close other video apps, then retry.", "请检查摄像头设置，关闭其他视频应用后重试。")]);
 }
 function trackerError() {
-  fail("Face tracking unavailable", "Check your connection and retry. Use an up-to-date browser with WebGL and hardware acceleration enabled.");
+  fail(t("Face tracking unavailable", "无法跟踪面部动作"), t("Check your connection and retry. Use an up-to-date browser with WebGL and hardware acceleration enabled.", "请检查网络后重试。使用最新版浏览器，并开启 WebGL 和硬件加速。"));
 }
 function deadline(s, ms, fn) {
   clearTimeout(s.deadline);
@@ -645,8 +664,8 @@ function useSession(s) {
 }
 async function start() {
   if (session || document.hidden) return;
-  if (!window.isSecureContext) return fail("Secure connection needed", "Open this page over HTTPS, then retry. Camera access is blocked on insecure pages.");
-  if (!navigator.mediaDevices?.getUserMedia) return fail("Camera access unavailable", "Open this page in an up-to-date browser such as Safari or Chrome. Check camera access in your device settings.");
+  if (!window.isSecureContext) return fail(t("Secure connection needed", "需要安全连接"), t("Open this page over HTTPS, then retry. Camera access is blocked on insecure pages.", "非安全页面无法使用摄像头。请用 HTTPS 打开本页后重试。"));
+  if (!navigator.mediaDevices?.getUserMedia) return fail(t("Camera access unavailable", "无法访问摄像头"), t("Open this page in an up-to-date browser such as Safari or Chrome. Check camera access in your device settings.", "请用最新版 Safari 或 Chrome 打开本页，并在设备设置中检查摄像头权限。"));
   const s = session = {
     coach: createCoach(),
     controller: new AbortController(),
@@ -658,10 +677,10 @@ async function start() {
     lastTick: -Infinity,
     missing: false
   };
-  setPhase("opening", "Allow camera access", "Choose Allow in the browser prompt. Your microphone stays off.");
+  setPhase("opening", t("Allow camera access", "请允许使用摄像头"), t("Choose Allow in the browser prompt. Your microphone stays off.", "在浏览器提示框中选择“允许”。麦克风会保持关闭。"));
   focus("cancel");
   if (matchMedia("(max-width:850px)").matches) window.scrollTo(0, 0);
-  deadline(s, 45e3, () => fail("Waiting for permission", "Check your browser’s camera permission, then retry."));
+  deadline(s, 45e3, () => fail(t("Waiting for permission", "等待授权"), t("Check your browser’s camera permission, then retry.", "请检查浏览器的摄像头权限后重试。")));
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
@@ -675,7 +694,7 @@ async function start() {
     const track = stream.getVideoTracks()[0];
     if (!track || track.readyState === "ended") return cameraError({ name: "NotFoundError" });
     const ended = () => {
-      if (useSession(s)) fail("Camera disconnected", "Reconnect the camera or close other video apps, then retry.");
+      if (useSession(s)) fail(t("Camera disconnected", "摄像头已断开"), t("Reconnect the camera or close other video apps, then retry.", "请重新连接摄像头，或关闭其他视频应用后重试。"));
     };
     track.addEventListener("ended", ended, { signal: s.controller.signal });
     stream.addEventListener("inactive", ended, { signal: s.controller.signal });
@@ -692,7 +711,7 @@ async function start() {
     return;
   }
   setPhase("loading");
-  hint("Loading the face model… Keep your face in view.");
+  hint(t("Loading the face model… Keep your face in view.", "正在载入面部模型…请保持面部入镜。"));
   deadline(s, 6e4, trackerError);
   try {
     const [vision, graphics] = await Promise.all([import("./vision/index.js"), import("./overlay.js")]);
@@ -706,7 +725,7 @@ async function start() {
     s.graphics = graphics;
     clearTimeout(s.deadline);
     setPhase("baseline");
-    hint("Look at the lens and relax your face.");
+    hint(t("Look at the lens and relax your face.", "看着镜头，放松面部。"));
     runFrames(s);
   } catch {
     if (useSession(s)) trackerError();
@@ -741,13 +760,13 @@ function runFrames(s) {
   schedule();
 }
 function faceIssue(points, view) {
-  if (!points || points.length < 478) return "Center your face in the mirror. Try more light.";
+  if (!points || points.length < 478) return t("Center your face in the mirror. Try more light.", "把脸移到画面中央，试着增加光线。");
   const { sx, sy } = view;
   const left = (points[234].x - 0.5) * sx + 0.5, right = (points[454].x - 0.5) * sx + 0.5;
   const top = (points[10].y - 0.5) * sy + 0.5, bottom = (points[152].y - 0.5) * sy + 0.5;
-  if (right - left < 0.17 || bottom - top < 0.23) return "Move a little closer to the camera.";
-  if (left < -0.05 || right > 1.05 || top < -0.06 || bottom > 1.06) return "Move back until your whole face is in view.";
-  if (phase === "baseline" && Math.abs((points[1].x - 0.5) * sx) > 0.21) return "Center your face and look toward the lens.";
+  if (right - left < 0.17 || bottom - top < 0.23) return t("Move a little closer to the camera.", "请稍微靠近镜头。");
+  if (left < -0.05 || right > 1.05 || top < -0.06 || bottom > 1.06) return t("Move back until your whole face is in view.", "请后退一点，让整张脸都入镜。");
+  if (phase === "baseline" && Math.abs((points[1].x - 0.5) * sx) > 0.21) return t("Center your face and look toward the lens.", "请把脸移到画面中央，看向镜头。");
   return "";
 }
 function lose(s, reason) {
@@ -764,9 +783,9 @@ function lose(s, reason) {
     meters();
     s.missing = true;
   }
-  words("cameraStatus", "Finding face");
+  words("cameraStatus", t("Finding face", "正在寻找面部"));
   hint(reason);
-  if (phase === "active") advice("Tracking and the timer will resume when your face is back in view.");
+  if (phase === "active") advice(t("Tracking and the timer will resume when your face is back in view.", "面部重新入镜后，会继续跟踪和计时。"));
 }
 function sample(s, result, now) {
   const view = s.graphics.projection(feed, stage);
@@ -786,27 +805,29 @@ function sample(s, result, now) {
     s.overlay.draw(points, view);
   }
   if (phase === "baseline") {
-    if (!s.coach.calibrate(result)) return lose(s, "Keep your face steady in good light.");
+    if (!s.coach.calibrate(result)) return lose(s, t("Keep your face steady in good light.", "请保持光线充足，脸部尽量不要移动。"));
     s.neutralTime += dt;
     const amount = Math.min(1, s.neutralTime / 2);
     $("calibration").firstElementChild.style.transform = "scaleX(" + amount + ")";
-    hint("Relax your face · Hold for " + Math.max(1, Math.ceil(2 - s.neutralTime)) + " s");
+    const count = Math.max(1, Math.ceil(2 - s.neutralTime));
+    hint(t("Relax your face · Hold for " + count + " s", "放松面部，再保持 " + count + " 秒"));
     if (amount === 1 && s.coach.ready()) {
       setPhase("active");
+      window.stmCue?.("start");
       if (document.activeElement === $("cancel") || document.activeElement === document.body) focus("pause");
-      hint(free ? "Start speaking when you’re ready." : "Try the line now.");
+      hint(free ? t("Start speaking when you’re ready.", "准备好了就开始说吧。") : t("Try the line now.", "现在说一遍台词。"));
     }
     return;
   }
   if (s.limit) dt = Math.min(dt, Math.max(0, s.limit - s.elapsed));
   const reading = s.coach.observe(result, dt, free ? null : prompts[index].id);
-  if (!reading.valid) return lose(s, "Keep your face steady in good light.");
+  if (!reading.valid) return lose(s, t("Keep your face steady in good light.", "请保持光线充足，脸部尽量不要移动。"));
   s.elapsed += dt;
   if (s.elapsed > 1.65 || s.hadGap) hint();
   meters(reading.meters);
   advice(reading.feedback);
   updateClock();
-  if (s.limit && s.elapsed >= s.limit - 1e-6) finish("Time’s up");
+  if (s.limit && s.elapsed >= s.limit - 1e-6) finish(t("Time’s up", "时间到"));
 }
 function pause() {
   if (phase !== "active") return;
@@ -817,7 +838,7 @@ function pause() {
   s.overlay?.clear();
   feed.pause();
   for (const track of s.stream.getVideoTracks()) track.enabled = false;
-  setPhase("paused", "Practice paused", "The timer and tracking are paused. The camera stays connected until you stop.");
+  setPhase("paused", t("Practice paused", "练习已暂停"), t("The timer and tracking are paused. The camera stays connected until you stop.", "已暂停计时和跟踪。结束练习后才会断开摄像头。"));
   focus("resume");
 }
 async function resume() {
@@ -837,7 +858,7 @@ async function resume() {
     if (useSession(s)) cameraError(err);
   }
 }
-function finish(reason = "Camera off") {
+function finish(reason = t("Camera off", "摄像头已关闭")) {
   if (!session) return;
   const data = session.coach.report();
   release();
@@ -846,7 +867,8 @@ function finish(reason = "Camera off") {
   words("tip", data.tip);
   const tenths = Math.round(data.seconds * 10);
   const elapsed = stamp(tenths / 10) + (tenths % 10 ? "." + tenths % 10 : "");
-  words("sessionDetails", reason + " · " + elapsed + " tracked");
+  words("sessionDetails", reason + " · " + t(elapsed + " tracked", "有效时长 " + elapsed));
+  window.stmCue?.("end");
   $("stats").replaceChildren();
   for (const metric of data.metrics) {
     const row = document.createElement("div");

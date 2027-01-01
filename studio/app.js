@@ -1,91 +1,148 @@
 import {$,$$,icon,esc,time} from '../assets/base.js'
 import {runRound} from '../assets/round.js'
-import {formats,plans,planBy,firstFor,assemble,wordsIn} from './plans.js'
-import {blank,content,nameOf,isOld,freshCopy,findIn,newLibrary} from './drafts.js'
+import {formats,plans,planBy,firstFor,assemble,measure,t,zh,jumpTitle} from './language.js'
+import {blank,hasWork,content,nameOf,isOld,freshCopy,findIn,newLibrary} from './drafts.js'
 const host=$('#app'),db=newLibrary()
+$('main h1').innerHTML=`${t('Speech Builder','演讲稿助手')}<svg class="studio-glyph" aria-hidden="true" viewBox="0 0 82 74" fill="none" stroke="#101012" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7">
+ <circle cx="41" cy="37" r="31" fill="#6433ff" stroke="none"/>
+ <g transform="rotate(-11 36 36)"><rect x="17" y="9" width="43" height="54" rx="6" fill="#101012"/><rect x="14" y="6" width="43" height="54" rx="6" fill="#fff"/><path d="M22 17h24M22 25h19M22 33h11M22 50q3-8 5-3t6-2"/></g>
+ <g transform="rotate(38 55 35)"><path d="M49 10h12v37l-6 11-6-11Z" fill="#ffe000"/><rect x="49" y="4" width="12" height="12" rx="3" fill="#ff439b"/><path d="M49 47h12l-6 11Z" fill="#fff"/><path d="M55 20v21"/></g>
+ <path fill="#ffe000" d="m7 48 3 7 6 2-6 2-3 7-2-7-4-2 4-2Z"/><path d="M66 53v10m-5-5h10" stroke="#101012"/></svg>`
+const say=which=>{try{window.stmCue?.(which)}catch{}}
+const secs=n=>t(n+' minute'+(n===1?'':'s'),n+' 分钟')
+const targetLabel=t('Target','目标')
+const languageTransfer='speaktoo.builder.language.v1'
+const rates={words:130,han:240}
+const speeds={han:[120,150,180,210,240,270,300,330,360],words:[90,100,110,120,130,140,150,160,170,180]}
+// Keep this tab's selection across a language switch even if another tab
+// edits a different draft. No speech content or title goes in the URL.
+function resumeSelection(){
+ try{
+  const selection=JSON.parse(sessionStorage.getItem(languageTransfer))
+  sessionStorage.removeItem(languageTransfer)
+  if(!selection||selection.to!==(zh?'zh':'en')||Math.abs(Date.now()-selection.at)>60000)return
+  const plan=planBy(selection.plan)
+  if(!plan||requested&&plan.id!==requested.id)return
+  for(const key of ['han','words'])if(speeds[key].includes(selection.rates?.[key]))rates[key]=selection.rates[key]
+  if(selection.id)return requested?undefined:db.getAll().find(x=>x.id===selection.id)
+  return {...blank(plan),step:selection.step,target:selection.target}
+ }catch{}
+}
 // A class link contains an outline identifier only. Never fill a shared
 // worksheet with the last student's work or send draft details in a URL.
 const requested=planBy(new URL(location.href).searchParams.get('outline'))
-let d=requested?blank(requested):db.current()||blank(firstFor('toast')),p,f,page,fields,rate=130
+let d=resumeSelection()||(requested?blank(requested):db.current()||blank(firstFor('toast'))),p,f,page,fields
+document.addEventListener('click',e=>{
+ if(!e.target.closest?.('.stm-lang')||db.needsBackup())return
+ try{sessionStorage.setItem(languageTransfer,JSON.stringify({id:d.updated?d.id:null,plan:d.plan,step:page,target:d.target,rates,to:zh?'en':'zh',at:Date.now()}))}catch{}
+},true)
+const rateLabel=which=>which==='han'?t('Chinese characters per minute','每分钟汉字数'):t('Words per minute','每分钟词数')
+function rateOptions(which){
+ const values=speeds[which]
+ return values.map(v=>`<option value="${v}" ${v===rates[which]?'selected':''}>${v} ${which==='han'?t('chars/min','字/分'):t('wpm','词/分')}</option>`).join('')
+}
+function speedControls(){
+ const {han,words}=measure(content(d))
+ const first=han||(!words&&zh)?'han':'words'
+ const controls=han&&words?['han','words']:[first]
+ const area=$('#speed-controls'),mode=controls.join(',')
+ if(area.dataset.mode===mode)return
+ area.dataset.mode=mode
+ area.innerHTML=controls.map((which,i)=>`<label>${t('Reading speed','朗读速度')}<select id="${i?'rate-words':'rate'}" data-rate="${which}" aria-label="${t('Reading speed','朗读速度')} · ${rateLabel(which)}">${rateOptions(which)}</select></label>`).join('')
+}
 const targetSec=()=>Math.round(Number(d.target)*60)
 const stat=(text=content(d))=>{
- const count=wordsIn(text)
- return `${count} word${count===1?'':'s'} · about ${time(Math.round(60*count/rate))}`
+ const {han,words,label}=measure(text)
+ return label+' · '+t('about ','约 ')+time(Math.round(60*(words/rates.words+han/rates.han)))
 }
 const formatName=key=>formats[key].name
-const labelOf=s=>s.replace(/\.$/,'')
-const formatButton=(key)=>`<button data-format="${key}" aria-pressed="${p.format===key}">${formatName(key)}</button>`
+const formatButton=(key)=>`<button data-format="${key}" aria-pressed="${p.format===key}">${icon({toast:'mic',explain:'lightbulb',persuade:'speech',bank:'book-open-text'}[key])}<span>${formatName(key)}</span></button>`
+function earlyActions(){
+ if(page>0)return action('resume',page>p.steps.length?t('Open script','查看讲稿'):t('Continue writing','继续写作'),'arrow-right','btn dark')
+ return action('opening',t('Write the opening','写第一段'),'pencil','btn dark')+action('resume',t('Plan & set time','构思与时长'),'timer','text-action')
+}
 const action=(key,title,svg,classes='btn small')=>`<button type="button" class="${classes}" data-action="${key}">${svg?icon(svg):''}${title}</button>`
-const printBtn=()=>action('print','Print worksheet','printer','text-action')
-const stepTitle=i=>i===0?'Plan your speech':i===p.steps.length+1?'Your script':p.steps[i-1].title
+const printBtn=()=>action('print',t('Print worksheet','打印练习单'),'printer','text-action')
+const stepTitle=i=>i===0?t('Plan your speech','构思演讲'):i===p.steps.length+1?t('Your script','完整讲稿'):p.steps[i-1].title
 const stepNumber=i=>i===0?icon('pencil'):i===p.steps.length+1?icon('book-open'):i
 const value=(key)=>esc(d.lines[key]||'')
 const counter=s=>s.fields.filter(k=>d.lines[k.key]?.trim()).length+' / '+s.fields.length
 function navigation(){
- return `<aside class="stepper"><div class="step-label"><strong>Worksheet</strong><span id="count"></span></div>
- <div class="step-progress"><div></div></div>
+ return `<aside class="stepper"><div class="step-label"><strong>${t('Worksheet','练习单')}</strong><span id="count"></span></div>
+ <div class="step-progress" aria-hidden="true"><div></div></div>
  <div class="step-list">${Array.from({length:p.steps.length+2},(_,i)=>`<button data-step="${i}" ${i===page?'aria-current="step"':''}><span class="step-icon">${stepNumber(i)}</span><span>${stepTitle(i)}</span><small>${i>0&&i<=p.steps.length?counter(p.steps[i-1]):''}</small></button>`).join('')}</div>
- <select id="jump" aria-label="Jump to a section">${Array.from({length:p.steps.length+2},(_,i)=>`<option value="${i}" ${page===i?'selected':''}>${i&&i<=p.steps.length?i+'. ':''}${stepTitle(i)}</option>`).join('')}</select>
- <div class="step-meta"><span id="word-count"></span><span>Target · ${time(targetSec())}</span></div>
- <div class="bottom-links">${printBtn()}${action('download-plan','Save worksheet','download','text-action')}
- <a class="text-action" target="_blank" rel="noopener" href="?outline=${p.id}" title="Open or share a blank copy of this structure. Your work stays in this browser.">${icon('arrow-up-right')} Blank worksheet link</a></div></aside>`
+ <select id="jump" aria-label="${t('Jump to a section','跳转到指定段落')}">${Array.from({length:p.steps.length+2},(_,i)=>`<option value="${i}" ${page===i?'selected':''}>${i&&i<=p.steps.length?i+'. ':''}${jumpTitle(stepTitle(i))}</option>`).join('')}</select>
+ <div class="step-meta"><span id="word-count"></span><span>${targetLabel} · ${time(targetSec())}</span></div>
+ <div class="bottom-links">${printBtn()}${action('download-plan',t('Save worksheet','保存练习单'),'download','text-action')}
+ <a class="text-action" target="_blank" rel="noopener" href="?outline=${p.id}${zh?'&amp;lang=zh':''}" title="${t('Open or share a blank copy of this structure. Your work stays in this browser.','打开或分享此结构的空白练习单。你写的内容只留在此浏览器中。')}">${icon('arrow-up-right')} ${t('Blank worksheet link','空白练习单链接')}</a></div></aside>`
 }
 function prewrite(){
  const bank=p.format==='bank'
  const times=bank?[1]:[1,2,3,4,5,6,7,8,9,10,12,15,18,20]
- return `<p class="eyebrow">Get started</p><h2 tabindex="-1">${p.name}</h2><p class="outline">${p.plan}</p>
+ return `<p class="eyebrow">${t('Get started','开始构思')}</p><h2 tabindex="-1">${p.name}</h2><p class="outline">${p.plan}</p>
  <p class="advice">${p.tip}</p>
- <div class="set-time group"><label for="target">Target length</label>${bank?'<b>1 minute</b>':`<select id="target">${times.map(n=>`<option value="${n}" ${n==d.target?'selected':''}>${n} minute${n===1?'':'s'}</option>`).join('')}</select>`}</div>
- <h3>Planning notes</h3>
- <p class="fine">These are just for you. Only the lines you write in the next steps go into your script.</p>
+ <div class="set-time group"><label for="target">${t('Target length','目标时长')}</label>${bank?'<b>'+secs(1)+'</b>':`<select id="target">${times.map(n=>`<option value="${n}" ${n==d.target?'selected':''}>${secs(n)}</option>`).join('')}</select>`}</div>
+ <h3>${t('Planning notes','构思笔记')}</h3>
+ <p class="fine">${t('These are just for you. Only the lines you write in the next steps go into your script.','这里可以随手记下想法。只有在后续段落中写下的话才会进入讲稿。')}</p>
  ${f.notes.map((n,i)=>`<label class="write-field">${n}<textarea rows="2" data-note="${i}" placeholder="${esc(f.hints[i])}">${esc(d.notes[i])}</textarea></label>`).join('')}`
 }
 function section(){
  const step=p.steps[page-1]
- return `<div class="row"><p class="eyebrow">Part ${page} of ${p.steps.length}</p><span class="time-chip">Aim for ${time(Math.round(targetSec()*step.weight/100))}</span></div>
+ return `<div class="row"><p class="eyebrow">${t('Part '+page+' of '+p.steps.length,'第 '+page+' 段，共 '+p.steps.length+' 段')}</p><span class="time-chip">${t('Aim for','目标')} ${time(Math.round(targetSec()*step.weight/100))}</span></div>
  <h2 tabindex="-1">${step.title}</h2><p class="advice">${step.coach}</p>
- <details class="example"><summary>${icon('lightbulb')} See an example ${icon('chevron-down')}</summary>
- <p>${step.fields.map(k=>esc(k.example)).join(' ')}</p></details>
- <p class="fine">Write what you’ll say out loud. Use as many sentences as you need. Skip any question that doesn’t fit.</p>
+ <details class="example"><summary>${icon('lightbulb')} ${t('See an example','查看示例')} ${icon('chevron-down')}</summary>
+ <p>${step.fields.map(k=>esc(k.example)).join(zh?'':' ')}</p></details>
+ <p class="fine">${t('Write what you’ll say out loud. Use as many sentences as you need. Skip any question that doesn’t fit.','写下你准备说出口的话。句数不限，不适合的问题可以跳过。')}</p>
  ${step.fields.map(k=>`<div class="write-field"><label for="field-${k.key}">${k.label}</label><textarea rows="3" data-field="${k.key}" id="field-${k.key}" placeholder="${esc(k.example)}">${value(k.key)}</textarea></div>`).join('')}
- ${p.format!=='bank'?action('insert','Insert a saved story','book-open-text','text-action insert-link'):''}`
+ ${p.format!=='bank'?action('insert',t('Insert a saved story','插入已保存的故事'),'book-open-text','text-action insert-link'):''}`
 }
 function scriptPage(){
- return `<p class="eyebrow">Read it aloud</p><h2 tabindex="-1">Your script</h2>
- <p class="advice">This draft brings your answers together in order. Add transitions, shorten long sentences and listen for a natural ending.</p>
+ return `<p class="eyebrow">${t('Read it aloud','大声读一遍')}</p><h2 tabindex="-1">${t('Your script','完整讲稿')}</h2>
+ <p class="advice">${t('This draft brings your answers together in order. Add transitions, shorten long sentences and listen for a natural ending.','讲稿已按顺序串起你的回答。加几句过渡，把长句改短，听听结尾是否自然。')}</p>
  <div class="script-state" id="script-state"></div>
- <label class="sr" for="script-text">Editable script</label>
- <textarea id="script-text" rows="13" placeholder="Your spoken lines will appear here. You can also type a script here.">${esc(content(d))}</textarea>
+ <label class="sr" for="script-text">${t('Editable script','可编辑的讲稿')}</label>
+ <textarea id="script-text" rows="13" placeholder="${t('Your spoken lines will appear here. You can also type a script here.','你在各段写下的内容会出现在这里。也可以在这里直接写讲稿。')}">${esc(content(d))}</textarea>
  <div class="script-stats row"><strong id="spoken"></strong>
- <label>Reading speed<select id="rate">${[90,100,110,120,130,140,150,160,170,180].map(v=>`<option value="${v}" ${rate===v?'selected':''}>${v} wpm</option>`).join('')}</select></label></div>
- <div class="buttons script-buttons">${action('rehearse','Rehearse · '+time(targetSec()),'play','btn dark')}${action('download','Save text','download')}${action('print-script','Print','printer')}</div>
- <p class="fine">Estimated speaking time uses words per minute. Pauses and gestures add time.</p>
- ${p.format==='bank'?'<p class="tips">'+icon('lightbulb')+'<span>Practice a different final line for three topics. To reuse this story, open a longer speech and choose <b>Insert a saved story</b> under any writing section.</span></p>':''}`
+ <div id="speed-controls"></div></div>
+ <div class="buttons script-buttons">${action('rehearse',t('Rehearse · ','计时排练 · ')+time(targetSec()),'play','btn dark')}${action('download',t('Save text','保存文本'),'download')}${action('print-script',t('Print','打印'),'printer')}</div>
+ <p class="fine">${t('Adjust the speed to match your voice. Chinese characters and words in other languages are timed separately. Allow extra time for pauses.','按你的语速调整估算值。汉字按字数、其他文字按词数分别计时。记得给停顿留出时间。')}</p>
+ ${p.format==='bank'?'<p class="tips">'+icon('lightbulb')+'<span>'+t('Practice a different final line for three topics. To reuse this story, open a longer speech and choose <b>Insert a saved story</b> under any writing section.','用三个不同的话题，各练一句结尾。想复用这个故事，打开一篇较长的演讲稿，在任意写作段落下选择<b>插入已保存的故事</b>。')+'</span></p>':''}`
 }
 function footer(){
  const end=page===p.steps.length+1,last=page===p.steps.length
- return `<div class="step-footer">${page?action('prev','Back','arrow-left','btn small plain'):'<span></span>'}${end?action('copy','Make a copy','copy'):action('next',last?'View script':page?'Next section':'Start writing','arrow-right','btn dark')}</div>`
+ return `<div class="step-footer">${page?action('prev',t('Back','上一步'),'arrow-left','btn small plain'):'<span></span>'}${end?action('copy',t('Make a copy','创建副本'),'copy'):action('next',last?t('View script','查看讲稿'):page?t('Next section','下一段'):t('Start writing','开始写作'),'arrow-right','btn dark')}</div>`
 }
+const compact=window.matchMedia('(max-width:860px)')
+function placeExports(){
+ const links=$('.bottom-links',host)
+ const destination=$(compact.matches?'#workbench':'.stepper',host)
+ if(links&&destination&&links.parentNode!==destination)destination.append(links)
+}
+compact.addEventListener?.('change',placeExports)
 function render(aim=false){
  p=planBy(d.plan);f=formats[p.format];fields=p.steps.flatMap(s=>s.fields)
  page=d.step=Math.min(Math.max(0,d.step||0),p.steps.length+1)
- host.innerHTML=`<div class="builder-lead row"><p class="lead">Build your speech one section at a time. Save short stories to reuse in an impromptu answer.</p>
- <div class="buttons">${action('library','My drafts','book-open')}${action('new','New','plus','btn small dark')}</div></div>
- <div class="formats" role="group" aria-label="Speech type">${Object.keys(formats).map(formatButton).join('')}</div>
+ host.innerHTML=`<div class="builder-lead row"><p class="lead">${t('Pick a structure. Write one section at a time, then rehearse your script.','选好结构，分段写下想说的话，再打开完整讲稿计时排练。')}</p>
+ <div class="buttons">${action('library',t('My drafts','我的草稿'),'book-open')}${action('new',t('New','新建'),'plus','btn small')}</div></div>
+ <div class="formats" role="group" aria-label="${t('Speech type','演讲类型')}">${Object.keys(formats).map(formatButton).join('')}</div>
  <div class="draft-head">
- <label>${p.format==='bank'?'Story':'Speech'} title<input id="draft-title" type="text" maxlength="90" value="${esc(d.title)}" placeholder="${f.defaultTitle}"></label>
- <label>Structure<select id="plan">${plans.filter(x=>x.format===p.format).map(q=>`<option value="${q.id}" ${p===q?'selected':''}>${q.name}</option>`).join('')}</select></label>
- ${p.format==='bank'?`<label>Topic tags<input id="tags" type="text" maxlength="200" placeholder="Courage, family, surprises" value="${esc(d.tags)}"></label>`:''}
+ <label>${p.format==='bank'?t('Story title','故事标题'):t('Speech title','演讲标题')}<input id="draft-title" type="text" maxlength="90" value="${esc(d.title)}" placeholder="${f.defaultTitle}"></label>
+ <label>${t('Structure','结构')}<select id="plan">${plans.filter(x=>x.format===p.format).map(q=>`<option value="${q.id}" ${p===q?'selected':''}>${q.name}</option>`).join('')}</select></label>
+ ${p.format==='bank'?`<label>${t('Topic tags','话题标签')}<input id="tags" type="text" maxlength="200" placeholder="${t('Courage, family, surprises','勇气、家人、惊喜')}" value="${esc(d.tags)}"></label>`:''}
  </div>
- <div class="draft-saved row"><p class="fine" id="stored"></p><p class="fine">Changing the structure starts a new draft.</p></div>
+ <div class="draft-saved row"><p class="fine" id="stored"></p><p class="fine">${t('Changing the structure starts a new draft.','切换结构将新建草稿。')}</p></div>
+ <div class="early-actions">${earlyActions()}</div>
  <div class="workbench" id="workbench">${navigation()}
- <section class="sheet">${page===0?prewrite():page>p.steps.length?scriptPage():section()}${footer()}</section></div>
- <p class="fine privacy">${icon('save')} Drafts stay in this browser on this device. Anyone who uses it may see them. Download a copy before clearing browser data or leaving a private window.</p>`
+ <section class="sheet" aria-labelledby="studio-section">${page===0?prewrite():page>p.steps.length?scriptPage():section()}${footer()}</section></div>
+ <p class="fine privacy">${icon('save')} ${t('Drafts stay in this browser on this device. Anyone who uses it may see them. Download a copy before clearing browser data or leaving a private window.','草稿只保存在这台设备的当前浏览器中。共用浏览器的人也可能看到。清除浏览器数据或关闭无痕窗口前，请先下载副本。')}</p>`
+ $('.sheet h2').id='studio-section'
+ placeExports()
  update()
- if(aim){
-   $('.sheet h2').focus({preventScroll:true})
-   $('#workbench').scrollIntoView({block:'start',behavior:'instant'})
- }
+ if(aim)focusWorksheet()
+}
+function focusWorksheet(){
+ $('.sheet h2').focus({preventScroll:true})
+ $(compact.matches?'#jump':'#workbench').scrollIntoView({block:'start',behavior:'instant'})
 }
 
 function update(){
@@ -95,33 +152,33 @@ function update(){
   if(url.searchParams.has('outline')){
    if(d.updated)url.searchParams.delete('outline')
    else url.searchParams.set('outline',d.plan)
-   if(url.href!==location.href)window.history.replaceState(null,'',url)
+   if(url.href!==location.href)window.history.replaceState(window.history.state,'',url)
   }
  }
  const filled=fields.filter(k=>d.lines[k.key]?.trim()).length
- $('#count').textContent=filled+' / '+fields.length+' lines'
+ $('#count').textContent=filled+' / '+fields.length+t(' lines',' 项')
  $('.step-progress div').style.width=100*filled/fields.length+'%'
  if(page>0&&page<=p.steps.length)$('[data-step="'+page+'"] small').textContent=counter(p.steps[page-1])
  $('#word-count').textContent=stat()
  $('#stored').textContent=db.status(d);$('#stored').classList.toggle('warning',db.needsBackup())
  if($('#draft-title').value!==d.title)$('#draft-title').value=d.title
  if($('#script-text')){
-  $('#spoken').textContent=stat()
+  $('#spoken').textContent=stat();speedControls()
   const stale=isOld(d),custom=d.script!==null
   $('#script-state').classList.toggle('changed',stale)
-  const state=stale?'Your worksheet has newer lines. Your edited script is still here.':custom?'Your script edits are saved separately from the worksheet.':'The script follows your worksheet until you edit it here.'
+  const state=stale?t('Your worksheet has newer lines. Your edited script is still here.','练习单有新内容，这里仍保留你编辑过的讲稿。'):custom?t('Your script edits are saved separately from the worksheet.','编辑后的讲稿与练习单分开保存。'):t('The script follows your worksheet until you edit it here.','直接编辑讲稿前，讲稿会随练习单同步更新。')
   if($('#script-state').dataset.state!==state){
    $('#script-state').dataset.state=state
-   $('#script-state').innerHTML=`<span>${state}</span>${custom&&assemble(d)?action('rebuild','Rebuild as a new copy','refresh-cw','text-action'):''}`
+   $('#script-state').innerHTML=`<span>${state}</span>${custom&&assemble(d)?action('rebuild',t('Rebuild as a new copy','按练习单重新生成一份副本'),'refresh-cw','text-action'):''}`
   }
   for(const name of ['download','print-script','rehearse'])$('[data-action="'+name+'"]').disabled=!content(d).trim()
  }
 }
 function commit(){db.save(d);update()}
-function go(step){d.step=step;db.save(d);render(true)}
+function go(step){if(step>page)say(step>p.steps.length?'success':'tap');d.step=step;db.save(d);render(true)}
 function openDraft(draft,scroll=true){
  d=draft
- if(d.updated)db.save(d)
+ if(d.updated||hasWork(d))db.save(d)
  render()
  if(scroll)$('.formats').scrollIntoView({block:'start',behavior:'instant'})
 }
@@ -143,8 +200,8 @@ host.addEventListener('input',storeText)
 host.addEventListener('change',event=>{
  const t=event.target
  if(t.id==='plan')openDraft(blank(planBy(t.value)),false)
- if(t.id==='target'){d.target=Number(t.value);db.save(d);$('.step-meta span:last-child').textContent='Target · '+time(targetSec());update()}
- if(t.id==='rate'){rate=Number(t.value);update()}
+ if(t.id==='target'){d.target=Number(t.value);db.save(d);$('.step-meta span:last-child').textContent=targetLabel+' · '+time(targetSec());update()}
+ if(t.dataset.rate){rates[t.dataset.rate]=Number(t.value);update()}
  if(t.id==='jump')go(Number(t.value))
 })
 function showLibrary(insert=false){
@@ -152,9 +209,9 @@ function showLibrary(insert=false){
  dialog.className='library-dialog';dialog.setAttribute('aria-labelledby','library-title')
  const items=db.getAll(),candidates=p.steps[page-1]?.fields||[]
  const initial=candidates.find(k=>!d.lines[k.key]?.trim())?.key||candidates.at(-1)?.key
- dialog.innerHTML=`<div class="row library-head"><h2 id="library-title">${insert?'Insert a story':'My drafts'}</h2><button aria-label="Close drafts" class="square">${icon('x')}</button></div>
- <div class="library-tools"><label><span class="sr">Search drafts</span><input type="search" placeholder="Search titles, topics or words" id="find-draft"></label>
- ${insert?`<label>Append to<select id="insert-in">${candidates.map(k=>`<option value="${k.key}" ${k.key===initial?'selected':''}>${k.label}</option>`).join('')}</select></label>`:`<label><span class="sr">Filter by speech type</span><select id="filter-drafts"><option value="">All types</option>${Object.keys(formats).map(k=>`<option value="${k}" ${p.format==='bank'&&k==='bank'?'selected':''}>${formatName(k)}</option>`).join('')}</select></label>`}
+ dialog.innerHTML=`<div class="row library-head"><h2 id="library-title">${insert?t('Insert a story','插入故事'):t('My drafts','我的草稿')}</h2><button aria-label="${t('Close drafts','关闭草稿列表')}" class="square">${icon('x')}</button></div>
+ <div class="library-tools"><label><span class="sr">${t('Search drafts','搜索草稿')}</span><input type="search" placeholder="${t('Search titles, topics or words','搜索标题、话题或正文')}" id="find-draft"></label>
+ ${insert?`<label>${t('Append to','追加到以下问题的回答末尾')}<select id="insert-in">${candidates.map(k=>`<option value="${k.key}" ${k.key===initial?'selected':''}>${k.label}</option>`).join('')}</select></label>`:`<label><span class="sr">${t('Filter by speech type','按演讲类型筛选')}</span><select id="filter-drafts"><option value="">${t('All types','全部类型')}</option>${Object.keys(formats).map(k=>`<option value="${k}" ${p.format==='bank'&&k==='bank'?'selected':''}>${formatName(k)}</option>`).join('')}</select></label>`}
  </div><p id="result-count" role="status"></p><div class="library-items"></div><div class="delete-check" hidden></div>`
  document.body.append(dialog)
  const get=q=>$(q,dialog),list=get('.library-items'),check=get('.delete-check'),search=get('#find-draft')
@@ -162,16 +219,16 @@ function showLibrary(insert=false){
  function show(){
   const format=insert?'bank':get('#filter-drafts').value
   const shown=findIn(items,search.value,format).filter(x=>!insert||content(x).trim())
-  get('#result-count').textContent=shown.length+' '+(shown.length===1?'draft':'drafts')+' in this view'
+  get('#result-count').textContent=t(shown.length+' '+(shown.length===1?'draft':'drafts')+' in this view','共 '+shown.length+' 份草稿')
   list.innerHTML=shown.map((x,i)=>{
     const plan=planBy(x.plan)
     return `<article class="saved-item"><p class="eyebrow">${formatName(plan.format)} · ${plan.name}</p><h3>${esc(nameOf(x))}</h3>
     ${x.tags?`<p class="saved-tags">${esc(x.tags)}</p>`:''}
     <p class="excerpt">${esc(content(x).slice(0,195))}${content(x).length>195?'…':''}</p>
-    <small>${wordsIn(content(x))} words · ${new Date(x.updated).toLocaleString('en',{dateStyle:'medium',timeStyle:'short'})}</small>
-    <div class="buttons"><button class="btn small dark" data-open="${i}">${insert?'Insert story':'Open'}</button>
-    ${insert?'':`<button class="text-action" data-remove="${i}">${icon('trash-2')} Delete</button>`}</div></article>`
-  }).join('')||`<div class="library-empty"><h3>${search.value?'No matches':insert?'Your story bank is empty':'No drafts here yet'}</h3><p>${search.value?'Try a shorter search.':insert?'Write a short story in Story bank. It will appear here once you’ve added spoken lines.':'Choose a structure and start writing. Your drafts will appear here.'}</p>${!search.value&&(insert||format==='bank')?action('story','Start a story','plus'):''}</div>`
+    <small>${measure(content(x)).label} · ${new Date(x.updated).toLocaleString(zh?'zh-CN':'en',{dateStyle:'medium',timeStyle:'short'})}</small>
+    <div class="buttons"><button class="btn small dark" data-open="${i}">${insert?t('Insert story','插入故事'):t('Open','打开')}</button>
+    ${insert?'':`<button class="text-action" data-remove="${i}">${icon('trash-2')} ${t('Delete','删除')}</button>`}</div></article>`
+  }).join('')||`<div class="library-empty"><h3>${search.value?t('No matches','没有找到匹配的草稿'):insert?t('Your story bank is empty','故事库里还没有可插入的故事'):t('No drafts here yet','这里还没有草稿')}</h3><p>${search.value?t('Try a shorter search.','试试更短的关键词。'):insert?t('Write a short story in Story bank. It will appear here once you’ve added spoken lines.','在故事库里写一个短故事。写下正文后，故事就会出现在这里。'):t('Choose a structure and start writing. Your drafts will appear here.','选好结构，开始写作。你的草稿会出现在这里。')}</p>${!search.value&&(insert||format==='bank')?action('story',t('Start a story','新建故事'),'plus'):''}</div>`
   list.onclick=e=>{
    const btn=e.target.closest('button')
    if(!btn)return
@@ -181,17 +238,17 @@ function showLibrary(insert=false){
     if(!insert){close();openDraft(x);return}
     const k=get('#insert-in').value,field=$('#field-'+k)
     field.value=[field.value.trimEnd(),content(x).trim()].filter(Boolean).join('\n\n')
-    close();field.focus();field.dispatchEvent(new Event('input',{bubbles:true}))
+    close();field.focus();field.dispatchEvent(new Event('input',{bubbles:true}));say('success')
     return
    }
    if(btn.hasAttribute('data-remove')){
     const x=shown[Number(btn.dataset.remove)]
     list.hidden=true;get('.library-tools').hidden=true;check.hidden=false
-    check.innerHTML=`<h3>Delete “${esc(nameOf(x))}”?</h3><p>This removes the draft from this browser. You can’t undo it.</p><div class="buttons">${action('cancel','Keep draft','arrow-left','btn small dark')}${action('confirm','Delete draft','trash-2')}</div><p role="status"></p>`
+    check.innerHTML=`<h3>${t('Delete “','要删除“')}${esc(nameOf(x))}${t('”?','”吗？')}</h3><p>${t('This removes the draft from this browser. You can’t undo it.','此操作将从当前浏览器中删除这份草稿，且无法撤销。')}</p><div class="buttons">${action('cancel',t('Keep draft','保留草稿'),'arrow-left','btn small dark')}${action('confirm',t('Delete draft','删除草稿'),'trash-2')}</div><p role="status"></p>`
     const back=()=>{check.hidden=true;list.hidden=false;get('.library-tools').hidden=false;show();search.focus()}
     get('[data-action=cancel]').onclick=back;get('[data-action=cancel]').focus()
     get('[data-action=confirm]').onclick=()=>{
-     if(!db.remove(x.id)){get('.delete-check [role=status]').textContent='Could not delete this draft. Check browser storage.';return}
+     if(!db.remove(x.id)){get('.delete-check [role=status]').textContent=t('Could not delete this draft. Check browser storage.','无法删除这份草稿。请检查浏览器存储设置。');return}
      items.splice(items.indexOf(x),1)
      if(x.id===d.id){d=blank(p);render()}
      back()
@@ -202,26 +259,26 @@ function showLibrary(insert=false){
  dialog.onclose=()=>dialog.remove();get('.square').onclick=close
  search.oninput=show
  if(!insert)get('#filter-drafts').onchange=show
- show();dialog.showModal();search.focus()
+ show();dialog.showModal();(window.matchMedia('(pointer: coarse)').matches?get('.square'):search).focus({preventScroll:true})
 }
 
 function worksheet(){
  let rows=[nameOf(d),f.name+' · '+p.name+' · '+time(targetSec()),p.plan,p.tip]
- if(d.tags)rows.push('Topics — '+d.tags)
- rows.push('','PLANNING NOTES')
+ if(d.tags)rows.push(t('Topics — ','话题 — ')+d.tags)
+ rows.push('',t('PLANNING NOTES','构思笔记'))
  f.notes.forEach((n,i)=>rows.push(n,d.notes[i]||'________________________',''))
  p.steps.forEach((s,i)=>{
   rows.push((i+1)+'. '+s.title+' · '+time(Math.round(targetSec()*s.weight/100)),s.coach,'')
   s.fields.forEach(k=>rows.push(k.label,d.lines[k.key]||'________________________',''))
  })
- if(content(d))rows.push('SCRIPT',content(d))
+ if(content(d))rows.push(t('SCRIPT','完整讲稿'),content(d))
  return rows.join('\n')
 }
 function saveText(scriptOnly){
  const body=scriptOnly?nameOf(d)+'\n\n'+content(d):worksheet()
  const blob=new Blob(['\uFEFF',body],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob)
  const anchor=document.createElement('a')
- anchor.href=url;anchor.download=(nameOf(d).replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').trim()||'Speech')+(scriptOnly?' - script':' - worksheet')+'.txt'
+ anchor.href=url;anchor.download=(nameOf(d).replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').trim()||t('Speech','演讲'))+(scriptOnly?t(' - script',' - 讲稿'):t(' - worksheet',' - 练习单'))+'.txt'
  document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 function printView(scriptOnly){
@@ -231,7 +288,7 @@ function printView(scriptOnly){
  const answer=(label,text)=>`<div class="print-field"><b>${esc(label)}</b>${text?.trim()?' <p>'+esc(text)+'</p>':'<div class="blank-lines"></div>'}</div>`
  out.innerHTML=`<p>Speak Too Much · ${formatName(p.format)} · ${time(targetSec())}</p><h1>${esc(nameOf(d))}</h1>${d.tags?'<p>'+esc(d.tags)+'</p>':''}`+
  (scriptOnly?`<div class="print-script">${esc(content(d))}</div>`:
- `<h2>${p.name}</h2><p>${p.plan}</p><p>${p.tip}</p><h3>Planning notes</h3>${f.notes.map((n,i)=>answer(n,d.notes[i])).join('')}
+ `<h2>${p.name}</h2><p>${p.plan}</p><p>${p.tip}</p><h3>${t('Planning notes','构思笔记')}</h3>${f.notes.map((n,i)=>answer(n,d.notes[i])).join('')}
  ${p.steps.map((s,i)=>`<section><h3>${i+1}. ${s.title} · ${time(Math.round(targetSec()*s.weight/100))}</h3><p>${s.coach}</p>${s.fields.map(k=>answer(k.label,d.lines[k.key])).join('')}</section>`).join('')}`)
  document.body.append(out)
  window.addEventListener('afterprint',()=>out.remove(),{once:true})
@@ -240,15 +297,15 @@ function printView(scriptOnly){
 function rehearse(){
  const script=content(d)
  if(!script.trim())return
- runRound({title:'Rehearsal',seconds:targetSec(),theme:'rehearsal',again:rehearse,
+ runRound({title:t('Rehearsal','计时排练'),seconds:targetSec(),theme:'rehearsal',again:rehearse,
    setup(stage){
-    stage.innerHTML=`<article class="reading"><p class="eyebrow">${esc(nameOf(d))} · Scroll as you speak</p><div>${esc(script)}</div></article>`
+    stage.innerHTML=`<article class="reading"><p class="eyebrow">${esc(nameOf(d))} · ${t('Scroll as you speak','边讲边滚动查看讲稿')}</p><div>${esc(script)}</div></article>`
     stage.tabIndex=0;stage.focus({preventScroll:true});stage.scrollTop=0
    },
-   finish:()=>`<p>${p.format==='bank'?'Could you finish the story and connect it to the question in one minute?':'Was there a moment you rushed? Try cutting a sentence before it so you can pause.'}</p>`})
+   finish:()=>`<p>${p.format==='bank'?t('Could you finish the story and connect it to the question in one minute?','你能在一分钟内讲完故事，并扣回题目吗？'):t('Was there a moment you rushed? Try cutting a sentence before it so you can pause.','有没有哪一处讲得太急？试着删掉前面的一句话，给自己留点停顿的时间。')}</p>`})
 }
 const handlers={
- next:()=>go(page+1),prev:()=>go(page-1),
+ next:()=>go(page+1),prev:()=>go(page-1),resume:focusWorksheet,opening:()=>go(1),
  library:()=>showLibrary(),insert:()=>showLibrary(true),
  new:()=>{openDraft(blank(p));$('#draft-title').focus({preventScroll:true})},
  copy:()=>openDraft(freshCopy(d)),

@@ -1,0 +1,31 @@
+{
+  "name": "Filler Check",
+  "short_name": "Filler Check",
+  "id": "/practice/filler-check/",
+  "scope": "/practice/filler-check/",
+  "start_url": "/practice/filler-check/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Find long pauses and check words like “um” and “but.” Use a microphone, tap to mark a word or check a transcript.",
+  "icons": [
+    {
+      "src": "/practice/art/fillers192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/fillers512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Logic Lens",
+  "short_name": "Logic Lens",
+  "id": "/practice/logic-lens/",
+  "scope": "/practice/logic-lens/",
+  "start_url": "/practice/logic-lens/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Catch a leap in logic and repair the claim. Mark the weak phrase, name the flaw and rebuild the claim.",
+  "icons": [
+    {
+      "src": "/practice/art/logic192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/logic512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

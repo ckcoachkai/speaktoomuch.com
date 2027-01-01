@@ -5,8 +5,8 @@
   "scope": "/practice/pace-lab/",
   "start_url": "/practice/pace-lab/",
   "display": "standalone",
-  "background_color": "#faf9f5",
-  "theme_color": "#faf9f5",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "description": "Read aloud, hit the pauses and find your rhythm. Choose a pace. Stress the marked words and tap after each line to see how your timing compares.",
   "icons": [
     {

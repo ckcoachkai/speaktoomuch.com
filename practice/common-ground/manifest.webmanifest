@@ -1,0 +1,31 @@
+{
+  "name": "Common Ground",
+  "short_name": "Common Ground",
+  "id": "/practice/common-ground/",
+  "scope": "/practice/common-ground/",
+  "start_url": "/practice/common-ground/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Uncover a hidden need and negotiate a fair trade. Ask about priorities, trade concessions and propose terms that work for both sides.",
+  "icons": [
+    {
+      "src": "/practice/art/deal192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/deal512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ]
+}

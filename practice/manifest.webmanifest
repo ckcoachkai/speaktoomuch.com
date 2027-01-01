@@ -5,9 +5,9 @@
   "scope": "/practice/",
   "start_url": "/practice/",
   "display": "standalone",
-  "background_color": "#faf9f5",
-  "theme_color": "#faf9f5",
-  "description": "Practice public speaking, debate, listening and clear communication with quick, free English and Chinese games. No sign-up.",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Play 16 bilingual speech, communication and debate games. Try six classroom tools and practice plans. No sign-up.",
   "icons": [
     {
       "src": "/practice/art/icon192.png",
@@ -41,17 +41,6 @@
       ]
     },
     {
-      "name": "Counterpoint",
-      "url": "/practice/counterpoint/",
-      "icons": [
-        {
-          "src": "/practice/art/counter192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
       "name": "Read the Room",
       "url": "/practice/read-the-room/",
       "icons": [
@@ -63,11 +52,22 @@
       ]
     },
     {
-      "name": "Cut to It",
-      "url": "/practice/cut-to-it/",
+      "name": "Debate Timer",
+      "url": "/practice/debate-timer/",
       "icons": [
         {
-          "src": "/practice/art/cut192.png",
+          "src": "/practice/art/timer192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Filler Check",
+      "url": "/practice/filler-check/",
+      "icons": [
+        {
+          "src": "/practice/art/fillers192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
