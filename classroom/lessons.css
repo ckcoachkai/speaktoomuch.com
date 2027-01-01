@@ -387,3 +387,9 @@ html:lang(zh) .lc-links strong{letter-spacing:normal}
   main .reach .qr{white-space:normal;text-wrap:balance}
  }
 }
+@media screen {
+ main .reach .qr{min-inline-size:127px;white-space:normal;text-wrap:balance;text-align:center}
+ main .hero .qr span{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+ main :is(.links,.film) a{min-inline-size:0;overflow-wrap:anywhere}
+ header.stm-special-header{flex-wrap:wrap}
+}
