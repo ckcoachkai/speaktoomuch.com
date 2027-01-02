@@ -172,7 +172,8 @@ button:enabled:active{transform:translateY(1px)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--s60-blue);outline-offset:2px;box-shadow:0 0 0 2px white}
 svg,img{display:block;flex:none}
 .ico{width:1.25em;height:1.25em;stroke-width:2}
-.load-error{padding:14px;text-align:center;color:#a12520}
+.load-error{padding:2px 8px;text-align:center;color:#a12520}
+.load-error a{display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center;vertical-align:middle}
 .toast{pointer-events:none;position:fixed;bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 6px));left:50%;transform:translate(-50%,12px);opacity:0;transition:.2s;background:var(--ink);color:white;border-radius:16px;padding:10px 18px;width:max-content;max-width:92vw;font-size:.96rem;z-index:5;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(hover:hover){
@@ -333,7 +334,7 @@ dialog p,.details{color:var(--muted);line-height:1.42}
 }
 @media(max-width:363px),(max-height:525px){
  .home main{padding-inline:0}
- #launch-meta{gap:4px}
+ .home #launch-meta{gap:4px}
  #intro-help,#tools-home,#s60lang{font-size:.89rem}
  #s60lang,#intro-help{padding-inline:7px}
  .machine-panel button,#level button,#more a,#s60intro,#level-note{font-size:.9rem}
@@ -353,7 +354,7 @@ dialog p,.details{color:var(--muted);line-height:1.42}
  #s60intro{line-height:1.2}
  .home #setup{gap:5px}
  #level{gap:2px;padding:1px}
- #level-note{display:none}
+ body:not(.loading-topics) #level-note{display:none}
  #level button{font-size:.87rem}
  #style-picker,#mix button{min-height:44px;font-size:.89rem;padding:4px 7px}
  #mix #find{min-width:44px}
@@ -567,6 +568,9 @@ dialog{container:panel / inline-size}
  #style-picker{grid-template-columns:minmax(0,1fr) auto}
  #style-picker strong{grid-column:1}
  #style-picker .ico:last-child{grid-column:2}
+}
+@container screen (max-width:20rem){
+ #intro-help:lang(en) .ico{display:none}
 }
 @container screen (max-width:18rem){
  .home #launch-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}

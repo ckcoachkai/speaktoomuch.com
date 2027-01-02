@@ -6,6 +6,8 @@ const t=window.stmT||((en,zh)=>ZH?zh:en);
 const locale=ZH?'zh-Hans':'en';
 document.documentElement.lang=locale;
 const decks=window.Speak60Decks||=Object.create(null);
+// Keep one request per topic file. A late response is still useful. Only
+// the latest choice can set the active level or release a queued spin.
 const loading=new Map();
 function deck(name){
  if(decks[name])return Promise.resolve(decks[name]);
@@ -13,16 +15,17 @@ function deck(name){
   const pending=new Promise((resolve,reject)=>{
    const el=document.createElement('script');
    el.src=(name==='hard'?'./challenges':'./deck-'+name)+'.js?v=1';
+   el.fetchPriority=name==='hints'?'auto':'high';
    const finish=()=>{
-    clearTimeout(timeout);el.onload=el.onerror=null;el.remove();
+    el.onload=el.onerror=null;el.remove();
     if(decks[name])resolve(decks[name]);
     else reject(Error('Missing topic collection '+name));
    };
-   const timeout=setTimeout(finish,12000);
    el.onload=el.onerror=finish;document.head.append(el);
   });
   loading.set(name,pending);
-  pending.catch(()=>loading.delete(name));
+  const settled=()=>loading.delete(name);
+  pending.then(settled,settled);
  }
  return loading.get(name);
 }
@@ -70,7 +73,7 @@ function setupPage(){
  if(!ZH)return;
  document.querySelector('meta[name="description"]').content='按下按钮抽题，开口即兴演讲。提供计时、中英文提示和适合一年级至十二年级及成人的 1,300 道开放题。';
  const texts={
-  mixName:'全部主题','tools-home':'← 演讲练习','speak-now':'现在开讲',finish:'提前结束',
+  edition:'随机组合题目',mixName:'全部主题','tools-home':'← 演讲练习','speak-now':'现在开讲',finish:'提前结束',
   'category-name':'主题',simple:'简单',harder:'标准',hard:'困难',questions:'按年级',help:'提示',source:'出处','ready-label':'准备',
   'grades-title':'选择年级','grades-note':'每个级别有 100 道开放题','settings-title':'设置',defaults:'恢复默认',
   's60-language-label':'语言','intro-title':'怎么玩',selectAll:'清空',apply:'完成',
@@ -386,6 +389,19 @@ const page=(v2,mode,g)=>'?'+(params.has('lang')?'lang='+t('en','zh')+'&':'')+(de
 const levels=['simple','harder','hard','q'];
 const levelButtons=[$('simple'),$('harder'),$('hard'),$('questions')];
 const levelButton=mode=>levelButtons[levels.indexOf(mode)];
+function showEdition(mode,g=0){
+ const edition=$('edition'),mixed=edition2&&mode!=='q'&&mode!=='hard';
+ edition.hidden=mode==='q';
+ $('grade').hidden=mode!=='q';
+ if(mode==='q'){
+   $('gradeName').textContent=gradeLabel(g);
+   $('grade').setAttribute('aria-label',t('Change level, ','切换级别，当前为')+gradeLabel(g));
+ }
+ edition.href=page(!mixed,mode==='simple'?'simple':'harder');
+ edition.textContent=mixed?t('Classic topics','经典题库'):t('Mix a random topic','随机组合题目');
+ edition.title=mixed?t('Classic topics','经典题库'):t('Build questions from a million combinations','从一百万种组合里抽题');
+ document.title=t('One-Minute Speech','一分钟演讲')+' · '+(mode==='q'?gradeLabel(g):mixed?t('Topic mixer','组合题库'):'Speak Too Much');
+}
 const grades=$('grades');
 levelButtons[0].onclick=()=>switchLevel('simple');
 levelButtons[1].onclick=()=>switchLevel('harder');
@@ -397,12 +413,18 @@ for(let g=1;g<=13;g++){
  b.type='button';b.dataset.grade=g;
  b.textContent=g===13?t('Adults','成人'):g;
  b.setAttribute('aria-label',gradeLabel(g));
- b.onclick=()=>{grades.close();switchLevel('q',g)};
+ b.onclick=()=>{
+  grades.close();
+  // A grade picked from a live round may take time to arrive. Show
+  // its setup and wait for an explicit draw instead of timing in a dialog.
+  if(!atHome()&&(!qMode||g!==grade))goHome();
+  void switchLevel('q',g);
+ };
  $('grade-list').append(b);
 }
 function openGrades(){
  if(launchPending||grades.open||restoring||changing&&!atHome())return;
- skipReveal();if(active())toggle();
+ cancelWait();skipReveal();if(active())toggle();
  for(const button of $('grade-list').children)button.setAttribute('aria-pressed',String(qMode&&+button.dataset.grade===grade));
  grades.showModal();
  const choice=grades.querySelector('[aria-pressed="true"]')||$('grade-list').firstElementChild;
@@ -421,36 +443,23 @@ function reflectLevel(){
   t('Everyday questions and big ideas.','从日常小事聊到抽象概念。');
  body.classList.toggle('question-mode',qMode);
  body.classList.toggle('million',expanded);
- const edition=$('edition');
- edition.hidden=qMode;
- $('grade').hidden=!qMode;
- if(qMode){
-   $('gradeName').textContent=gradeLabel(grade);
-   $('grade').setAttribute('aria-label',t('Change level, ','切换级别，当前为')+gradeLabel(grade));
- }
- document.title=t('One-Minute Speech','一分钟演讲')+' · '+(qMode?gradeLabel(grade):expanded?t('Topic mixer','组合题库'):'Speak Too Much');
+ showEdition(level,grade);
  search.placeholder=qMode?t('Search this level','搜索本级别题目'):expanded?t('Keyword or number','关键词或题号'):t('Search prompts','搜索题目');
  search.setAttribute('aria-label',qMode?t('Search all questions for '+gradeLabel(grade),'搜索'+gradeLabel(grade)+'的全部题目'):expanded?t('Search by keyword or question number','按关键词或题号搜索'):t('Search prompts','搜索题目'));
- edition.href=page(!expanded,simple?'simple':'harder');
- edition.textContent=expanded?t('Classic topics','经典题库'):t('Mix a random topic','随机组合题目');
- edition.title=expanded?t('Classic topics','经典题库'):t('Build questions from a million combinations','从一百万种组合里抽题');
 }
 let questionLoad;
 function questionData(){
  if(typeof Speak60Questions!=='undefined')return Promise.resolve(Speak60Questions);
  if(!questionLoad)questionLoad=new Promise((resolve,reject)=>{
    const el=document.createElement('script');
-   el.src='./questions.js?v=1';
+   el.src='./questions.js?v=1';el.fetchPriority='high';
    const fail=()=>{questionLoad=null;el.remove();reject(Error('Questions unavailable'))};
    el.onload=()=>typeof Speak60Questions==='undefined'?fail():resolve(Speak60Questions);
    el.onerror=fail;
    document.head.append(el);
  });
- // questions.js declares a global constant. Keep just one script in flight,
- // even if a slow response outlives our on-screen waiting period.
- let limit;
- const timeout=new Promise((_,reject)=>{limit=setTimeout(()=>reject(Error('Questions timed out')),12000)});
- return Promise.race([questionLoad,timeout]).finally(()=>clearTimeout(limit));
+ // questions.js defines a global constant. Never execute a second copy.
+ return questionLoad;
 }
 async function questionBank(g){
  const [{families,themes},translated]=await Promise.all([questionData(),ZH?deck('grade'):null]);
@@ -510,7 +519,7 @@ const intro=$('intro');
 let helpPrior='ready';
 $('intro-help').onclick=()=>{
  if(launchPending||restoring)return;
- $('intro-go').disabled=!ready&&!changing;
+ cancelWait();$('intro-go').disabled=!ready&&!changing;
  intro.showModal();
 };
 $('close-intro').onclick=()=>intro.close();
@@ -540,7 +549,22 @@ function chooseCategories(ids){
  write('selected',all?['all']:selected);
  write('position',[category,null]);
 }
-let queued=false,launchTimer,restoring=false;
+let queued=false,launchTimer,restoring=null,retryBank=null,slowTopics=false;
+function paintLaunch(){
+ const spin=spins(settings),button=$('launch');
+ button.classList.toggle('queued',queued);
+ button.querySelector('.launch-type').textContent=retryBank?t('RETRY','重试'):queued?t('WAIT','等待'):spin?t('SPIN','抽题'):t('DRAW','抽题');
+ button.setAttribute('aria-label',retryBank?t('Retry and draw a topic','重试并抽题'):queued?t('Cancel the pending draw','取消等待抽题'):spin?t('Spin for a topic','转动抽题'):t('Draw a topic','直接抽题'));
+}
+function waitingNote(){
+ paintLaunch();
+ $('level-note').textContent=queued?t('Starting when ready. Tap again to cancel.','题目加载后自动抽取，再点一次取消。'):
+  slowTopics?t('Still loading. You can change levels.','题目还在加载，可以先换个难度。'):t('Loading topics…','正在加载题目……');
+}
+function cancelWait(){
+ if(!queued)return;
+ queued=false;waitingNote();
+}
 function goHome(){
  if(!ready||launchPending||changing)return;
  cancelReveal();body.classList.add('home');
@@ -564,9 +588,11 @@ function push(){
  unlock();
  if(changing){
   queued=!queued;
-  $('launch').classList.toggle('queued',queued);
-  $('level-note').textContent=queued?t('Waiting for topics. Tap again to cancel.','题目加载后自动抽取，再点一次取消。'):t('Loading topics…','正在加载题目……');
+  waitingNote();
   return;
+ }
+ if(retryBank){
+   queued=true;void switchLevel(retryBank.mode,retryBank.g);return;
  }
  if(!ready)return;
  launchPending=true;quiet();music(false);
@@ -681,7 +707,8 @@ function reflectStructure(){
 }
 const styleDialog=$('structures');
 function openStyles(){
- if(!ready||launchPending||changing||phase==='drawing')return;
+ if(launchPending||restoring||phase==='drawing'||!atHome()&&(!ready||changing))return;
+ cancelWait();
  if(active())toggle();
  const home=atHome(),after=!home&&(phase==='done'||phase==='help'&&helpPrior==='done'),live=!home&&!after;
  const picked=home?preference:structureId;
@@ -752,11 +779,11 @@ async function loadDevice(){
   dismiss.onclick=()=>{
    device=null;params.delete('device');target.remove();
    try{const q=new URL(location.href);q.searchParams.delete('device');history.replaceState(null,'',q.href)}catch{}
-   if(ready)reflectLevel();$('launch').focus({preventScroll:true});
+   if(ready&&!changing)reflectLevel();$('launch').focus({preventScroll:true});
   };
   target.append(details,rule,link,dismiss);
   $('setup').prepend(target);
-  if(ready)reflectLevel();
+  if(ready&&!changing)reflectLevel();
   if(phase==='help')showHint();
  };
  document.head.append(script);
@@ -827,8 +854,7 @@ function applySettings(){
  const {speech,prep,auto}=settings,spin=spins(settings);
  showInstructions(spin,auto,prep);
  const launch=spin?t('Spin for a topic','转动抽题'):t('Draw a topic','直接抽题');
- $('launch').querySelector('.launch-type').textContent=spin?t('SPIN','抽题'):t('DRAW','抽题');
- $('launch').setAttribute('aria-label',launch);
+ paintLaunch();
  $('next').querySelector('span').textContent=spin?t('Spin again','再抽一题'):t('New topic','换一题');
  $('intro-go').querySelector('span').textContent=spin?t('Spin now','现在抽题'):t('Draw now','直接抽题');
  $('s60intro').textContent=auto?
@@ -871,7 +897,7 @@ $('dismiss').onclick=()=>dialog.close();
 for(const sheet of [dialog,intro,grades,styleDialog,panel])sheet.addEventListener('close',syncMusic);
 for(const gear of document.querySelectorAll('.gear'))gear.onclick=()=>{
  if(launchPending||restoring)return;
- skipReveal();
+ cancelWait();skipReveal();
  if(active())toggle();
  quiet();music(false);
  fillSettings({...settings,music:!!call('getMusic')});dialog.showModal();
@@ -989,13 +1015,17 @@ function showHint(){
  guide.scrollTop=0;
  fit();
  if(card.delayed){
-  deck('hints').then(()=>{
-   if(current===card&&phase==='help')showHint();
-  }).catch(()=>{
-   if(current!==card||phase!=='help')return;
-   $('english').textContent=t('Think of one moment that comes to mind.','');
+  const suggest=()=>{
+   if(current!==card||phase!=='help'||!card.delayed)return;
+   $('english').textContent=t('Think of one moment that comes to mind.',card.en);
    $('chinese').textContent=t('','想想这道题让你联想到了哪个瞬间。');fit();
-  });
+  };
+  const pause=setTimeout(suggest,4000);
+  deck('hints').then(()=>{
+   if(current!==card||phase!=='help')return;
+   supplyHint(card);
+   if(card.delayed)suggest();else showHint();
+  }).catch(suggest).finally(()=>clearTimeout(pause));
  }
 }
 function explain(){
@@ -1061,25 +1091,40 @@ $('bookmark').onclick=()=>{
  syncBookmark();
  toast(bookmarkData()?.id===topic.id?t('Topic, timing and self-check saved here.','题目、用时和自评已保存在本机。'):t('Saved for this visit only.','仅在本次访问中收藏。'));
 };
+// A saved prompt can live in a different deck. A new action on the setup
+// screen takes precedence even when that file arrives much later.
+function cancelRestore(){
+ if(!restoring)return;
+ restoring=null;changing=false;
+ $('resume-saved').querySelector('span').textContent=t('Retry saved topic','再练收藏题');
+ $('mix').removeAttribute('aria-busy');
+}
+document.addEventListener('click',e=>{
+ if(restoring&&e.target.closest('button,a')&&!e.target.closest('#resume-saved'))cancelRestore();
+},true);
 $('resume-saved').onclick=async()=>{
+ if(restoring){cancelRestore();return}
  if(!ready||!atHome()||changing||launchPending||!savedTopic)return;
  const o={...savedTopic};
  unlock();
- changing=restoring=true;
- body.setAttribute('aria-busy','true');
+ changing=true;restoring=o;
+ $('mix').setAttribute('aria-busy','true');
+ $('resume-saved').querySelector('span').textContent=t('Loading · Cancel','加载中 · 取消');
  try{
    const bank=await bankFor(o.mode,o.grade,o.expanded);
+   if(restoring!==o)return;
    const card=o.expanded?bank.collection.at(Number(o.id.slice(1))):bank.library.find(c=>c.id===o.id);
    if(!card||card.id!==o.id){forgetBookmark();toast(t('That topic is no longer available.','这道题已下架。'));return}
    edition2=o.expanded;
    await setBank(o.mode,o.grade);
+   if(restoring!==o)return;
    try{history.replaceState(null,'',page(edition2,level,grade))}catch{}
    chooseCard(card,o.take&&{...o.take,style:o.style});
- }catch{toast(t('Could not load that topic. Try again.','暂时无法加载这道题，请重试。'))}
- finally{body.removeAttribute('aria-busy');changing=restoring=false}
+ }catch{if(restoring===o)toast(t('Could not load that topic. Try again.','暂时无法加载这道题，请重试。'))}
+ finally{if(restoring===o)cancelRestore()}
 };
 window.addEventListener('storage',e=>{
- if(e.key===bookmarkKey||!e.key){bookmarkedTake=null;savedTopic=bookmarkData();syncBookmark()}
+ if(e.key===bookmarkKey||!e.key){cancelRestore();bookmarkedTake=null;savedTopic=bookmarkData();syncBookmark()}
 });
 syncBookmark();
 
@@ -1524,7 +1569,7 @@ $('next').onclick=draw;
 $('restart').onclick=()=>{reset();begin()};
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
-    queued=false;$('launch').classList.remove('queued');
+    cancelRestore();cancelWait();
     clearTimeout(launchTimer);launchPending=false;$('setup').inert=false;$('launch').classList.remove('pressed');
     if(phase==='drawing')skipReveal();
     if(active())toggle();
@@ -1658,6 +1703,7 @@ let usingPointer=false;
 document.addEventListener('pointerdown',()=>{usingPointer=true});
 document.addEventListener('keydown',e=>{
  if(['Tab','Enter','Escape'].includes(e.key)||e.code==='Space'||['q','n'].includes(e.key.toLowerCase()))usingPointer=false;
+ if(restoring&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.repeat&&['Escape','n','q'].includes(e.key))cancelRestore();
  if(grades.open||styleDialog.open||changing||dialog.open||panel.open||intro.open||e.altKey||e.metaKey||e.ctrlKey||e.repeat||!ready||launchPending)return;
  if(e.key.toLowerCase()==='q'){e.preventDefault();openGrades();return}
  if(e.key.toLowerCase()==='n'){e.preventDefault();atHome()?push():draw();return}
@@ -1707,13 +1753,15 @@ function localizeClassic(card,simple,translated){
 }
 function supplyHint(card){
  if(!card?.delayed||!decks.hints)return;
- const {group,index}=card,[en,zh]=decks.hints.hints[group][index];
+ const {group,index}=card,pair=decks.hints.hints?.[group]?.[index];
+ if(!Array.isArray(pair)||pair.length<2){delete decks.hints;return}
+ const [en,zh]=pair;
  const addToSearch=ZH&&!card.zh;
  if(ZH&&group==='chengyu'){
   card.en=(card.alt?'“'+card.alt+'” · ':'')+en;
   card.zh=zh;
  }else if(ZH){
-  card.zh=card.zh||decks.hints.tips[group]?.[index]||zh;
+  card.zh=card.zh||decks.hints.tips?.[group]?.[index]||zh;
  }else{
   card.en=en;card.zh=zh;
  }
@@ -1765,8 +1813,17 @@ async function bankFor(mode,g=0,mixed=edition2){
  if(wantsQ&&!validGrade(g))throw Error('Invalid grade');
  const bankKey=wantsQ?'q'+g:mode==='hard'?'hard':(mixed?'mixed.':'classic.')+mode;
  if(!banks.has(bankKey)){
-   const data=await (wantsQ?questionBank(g):mode==='hard'?loadHard():mixed?loadMillion(easy):loadClassic(easy));
-   banks.set(bankKey,data);
+   try{
+     const data=await (wantsQ?questionBank(g):mode==='hard'?loadHard():mixed?loadMillion(easy):loadClassic(easy));
+     banks.set(bankKey,data);
+   }catch(error){
+     // An incomplete file can set a global before it fails. Rebuild only
+     // the requested collection on retry. Keep other in-flight loads.
+     const keys=wantsQ?['grade']:mode==='hard'?['hard']:mixed?[easy?'mix-kids':'mix']:
+      easy?['easy']:ZH?['topics','chinese']:['topics'];
+     for(const key of keys)if(!loading.has(key))delete decks[key];
+     throw error;
+   }
  }
  return banks.get(bankKey);
 }
@@ -1790,38 +1847,59 @@ async function setBank(mode,g=0,job=loadGeneration){
  if(live)draw();
 }
 async function switchLevel(mode,g=0,initial=false){
- if(launchPending||restoring||!initial&&!changing&&mode===level&&g===grade)return;
+ if(launchPending||restoring||ready&&!initial&&!changing&&mode===level&&g===grade)return;
  const job=++loadGeneration;
- changing=true;
- body.setAttribute('aria-busy','true');
+ changing=true;retryBank=null;slowTopics=false;
+ $('mix').setAttribute('aria-busy','true');
  body.classList.add('loading-topics');
- $('loadError').hidden=true;
+ const notice=$('loadError'),again=notice.querySelector('a');
+ notice.hidden=true;
+ again.href=page(edition2,mode,g);
+ again.onclick=null;
  $('launch').disabled=$('intro-go').disabled=false;
- ['browse','find','resume-saved','style-picker'].forEach(id=>$(id).disabled=true);
- $('level-note').textContent=t('Loading topics…','正在加载题目……');
+ ['browse','find','resume-saved'].forEach(id=>$(id).disabled=true);
+ showEdition(mode,g);
+ waitingNote();
+ // A slow deck is not a failed one. If the connection stalls, offer a
+ // fresh navigation for exactly this selection without detaching the script.
+ const slow=setTimeout(()=>{if(job===loadGeneration){slowTopics=true;waitingNote()}},5500);
+ const stuck=setTimeout(()=>{
+   if(job!==loadGeneration)return;
+   notice.firstChild.nodeValue=t('Still waiting for topics. ','仍在等待题目。');
+   again.href=page(edition2,mode,g);
+   again.textContent=t('Reload this level','重新加载当前难度');
+   notice.hidden=false;
+ },25000);
  levelButtons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===levelButton(mode))));
  try{
    await setBank(mode,g,job);
    if(job!==loadGeneration)return;
+   notice.hidden=true;
    if(!initial)try{history.replaceState(null,'',page(edition2,level,grade))}catch{}
  }catch{
    if(job!==loadGeneration)return;
    queued=false;
    if(ready){
-    reflectLevel();
-    toast(t('Could not load that level. Tap again to retry.','无法加载这个级别，请再点一次。'));
+    notice.hidden=true;reflectLevel();
+    toast(t('Could not load that level. Tap it again to retry.','无法加载这个级别，请再点一次。'));
    }else{
-    $('loadError').hidden=false;
-    $('level-note').textContent=t('Try a different level or reload.','试试其他难度，或重新加载。');
-    $('launch').disabled=$('intro-go').disabled=true;
+    retryBank={mode,g};
+    notice.firstChild.nodeValue=t('Topics could not load. ','暂时无法加载题目。');
+    again.textContent=t('Try again','重试');
+    again.onclick=e=>{e.preventDefault();$('launch').focus({preventScroll:true});void switchLevel(mode,g)};
+    notice.hidden=false;
+    $('level-note').textContent=t('Try again or choose another level.','请重试或选择其他难度。');
+    $('intro-go').disabled=true;
    }
  }finally{
+   clearTimeout(slow);clearTimeout(stuck);
    if(job===loadGeneration){
-    changing=false;
-    body.removeAttribute('aria-busy');body.classList.remove('loading-topics');
-    ['browse','find','resume-saved','style-picker'].forEach(id=>$(id).disabled=!ready);
-    $('launch').classList.remove('queued');applySettings();
-    if(ready&&queued){queued=false;push()}
+    const start=queued&&ready;
+    changing=false;queued=false;
+    $('mix').removeAttribute('aria-busy');body.classList.remove('loading-topics');
+    ['browse','find','resume-saved'].forEach(id=>$(id).disabled=!ready);
+    applySettings();
+    if(start)push();
    }
  }
 }
@@ -1835,10 +1913,9 @@ async function init(){
   openGrades();return;
  }
  await switchLevel(mode,mode==='q'?firstGrade:0,true);
- if(mode==='q'&&!ready&&!changing)await switchLevel('harder',0,true);
 
 }
-window.addEventListener('pagehide',()=>{clearTimeout(timer);clearTimeout(launchTimer);launchPending=false;queued=false;cancelReveal();quiet();music(false)});
+window.addEventListener('pagehide',()=>{clearTimeout(timer);clearTimeout(launchTimer);launchPending=false;cancelRestore();cancelWait();cancelReveal();quiet();music(false)});
 window.addEventListener('pageshow',e=>{
  if(e.persisted){
   for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
