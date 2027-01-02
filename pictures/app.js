@@ -289,7 +289,7 @@ function reveal(retry){
  }
  function retryButton(){return `<button class="btn small retry-photo">${icon('refresh-cw')} ${t('Retry loading','重新加载')}</button>`}
  function wireActions(){
-  $('.redraw',stage).onclick=()=>{cue();fresh()}
+  $('.redraw',stage).onclick=()=>{cue('turn');fresh()}
   const reload=$('.retry-photo',stage)
   if(reload)reload.onclick=()=>{cue();fresh(true)}
  }
@@ -324,7 +324,7 @@ function reveal(retry){
    frame.onclick=()=>{pause();showPhoto(src)}
    decorate(frame,src)
   }
-  if(pair)$('.swap',stage).onclick=()=>{cue();choose()}
+  if(pair)$('.swap',stage).onclick=()=>{cue('turn');choose()}
   wireActions()
   for(const d of $$('details',stage))d.ontoggle=()=>{if(d.open)pause()}
   $('.speak-now',stage).onclick=speak

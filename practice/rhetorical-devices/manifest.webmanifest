@@ -1,0 +1,46 @@
+{
+  "name": "Rhetorical Devices",
+  "short_name": "Rhetorical Devices",
+  "id": "/practice/rhetorical-devices/",
+  "scope": "/practice/rhetorical-devices/",
+  "start_url": "/practice/rhetorical-devices/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "Learn 50 ways to make a line memorable. See examples, take short quizzes and review later.",
+  "icons": [
+    {
+      "src": "/practice/art/rhetoric192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/practice/art/rhetoric512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "lang": "en",
+  "categories": [
+    "education",
+    "games",
+    "productivity"
+  ],
+  "name_localized": {
+    "zh": "修辞练习",
+    "zh-Hans": "修辞练习",
+    "zh-CN": "修辞练习"
+  },
+  "short_name_localized": {
+    "zh": "修辞练习",
+    "zh-Hans": "修辞练习",
+    "zh-CN": "修辞练习"
+  },
+  "description_localized": {
+    "zh": "学会 50 种让人记住你说的话的修辞手法。看例句，做小测，隔段时间再复习。",
+    "zh-Hans": "学会 50 种让人记住你说的话的修辞手法。看例句，做小测，隔段时间再复习。",
+    "zh-CN": "学会 50 种让人记住你说的话的修辞手法。看例句，做小测，隔段时间再复习。"
+  }
+}

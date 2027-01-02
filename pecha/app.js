@@ -1,7 +1,7 @@
 import {$,$$,icon,options,val,startBtn,retry,t} from '../assets/base.js'
 import {switchState} from '../pictures/transfer.js'
 import {loadSlides,remember} from './deck.js'
-import {play} from './play.js'
+import {play} from './play.js?v=32'
 export {deck} from './deck.js'
 
 const cue=()=>{try{window.stmCue?.('tap')}catch{}}

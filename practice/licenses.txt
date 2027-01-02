@@ -1,3 +1,5 @@
+Original instrumental loops and acoustic snare created with Sound. Edited and mixed for these activities. Other game effects use original procedural audio.
+
 English narration for Listen & Retell from Sound’s public VoiceCaster library. Edited for pacing, volume and pronunciation.
 
 react

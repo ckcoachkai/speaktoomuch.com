@@ -7,7 +7,7 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Play 16 bilingual speech, communication and debate games. Try six classroom tools and practice plans. No sign-up.",
+  "description": "Play 16 bilingual speech, communication and debate games. Learn 50 rhetorical devices or try six classroom tools and practice plans. No sign-up.",
   "icons": [
     {
       "src": "/practice/art/icon192.png",
@@ -39,9 +39,9 @@
     "zh-CN": "表达练习"
   },
   "description_localized": {
-    "zh": "用英语或中文练习演讲、沟通和辩论。提供 16 款游戏、6 款工具和四周练习计划，无需注册。",
-    "zh-Hans": "用英语或中文练习演讲、沟通和辩论。提供 16 款游戏、6 款工具和四周练习计划，无需注册。",
-    "zh-CN": "用英语或中文练习演讲、沟通和辩论。提供 16 款游戏、6 款工具和四周练习计划，无需注册。"
+    "zh": "用英语或中文练习演讲、沟通和辩论。提供 16 款游戏、50 种修辞练习、6 款工具和四周练习计划，无需注册。",
+    "zh-Hans": "用英语或中文练习演讲、沟通和辩论。提供 16 款游戏、50 种修辞练习、6 款工具和四周练习计划，无需注册。",
+    "zh-CN": "用英语或中文练习演讲、沟通和辩论。提供 16 款游戏、50 种修辞练习、6 款工具和四周练习计划，无需注册。"
   },
   "shortcuts": [
     {

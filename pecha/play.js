@@ -179,7 +179,7 @@ export function play(slides,focus,newPhotos,setRound){
      $('.number',stage).setAttribute('aria-label',[position,alt,hint].join(' '))
      $('.slide-cue',stage).textContent=hint
      markButton(stage)
-     if(index)cue('tap')
+     if(index)cue('turn')
     }
     $('.mini-track span',stage).style.transform='scaleX('+(1-(elapsed%perSlide)/perSlide)+')'
     if(prev!==next){prev=next;$('.left',stage).textContent=next+t('s',' 秒')}

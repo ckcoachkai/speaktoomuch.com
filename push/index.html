@@ -2,65 +2,85 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src data:; base-uri 'none'; form-action 'none'">
-  <script src="/assets/locale.js"></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <script defer src="/assets/locale.js?v=32"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Practice impromptu speaking with a timer, bilingual help and 1,300 open-ended questions for grades 1–12 and adults.">
   <title>One-Minute Speech · Speak Too Much</title>
   <link rel="icon" href="/practice/icons/push-192.png">
-  <!-- A self-contained practice screen. No editorial-theme.css overrides. -->
   <link rel="canonical" href="https://speaktoomuch.com/push/">
-  <link rel="stylesheet" href="/assets/language.css">
-  <link rel="stylesheet" href="./practice.css?v=4">
-  <script defer src="./library.js?v=1"></script>
-  <script defer src="./app.js?v=4"></script>
+  <link rel="stylesheet" href="/assets/language.css?v=32">
+  <link rel="stylesheet" href="./practice.css?v=6">
+  <script defer src="/assets/practice-audio.js"></script>
+  <script defer src="./app.js?v=5"></script>
 </head>
 <body data-phase="ready" class="home">
   <main>
     <div class="practice">
       <div id="launch-meta">
         <a href="/practice/?tab=speech" id="tools-home" aria-label="Back to speech practice">← Speech</a>
-        <button type="button" id="sound" aria-label="Sound effects" aria-pressed="false"><i data-icon="mute"></i></button>
+        <button id="intro-help" aria-haspopup="dialog"><i data-icon="whatif"></i><span>How to play</span></button>
         <button id="s60lang" class="s60-lang" type="button" lang="zh-Hans">中文</button>
         <button class="gear" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 2.7 2 .9 2.5-1.3 2.2 3.6-2 2 .2 2.4 2.2 1.8-1.9 3.8-2.8-.8-2.1 1.5-.6 3.1h-4.6l-.7-3-2.2-1.4-2.7.9-2-3.9 2.2-2 .1-2.2-2-2L4.7 4.4l2.6 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
       </div>
       <section id="launchpad" class="tool">
         <h1 id="title"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDQwIDQwIj48cGF0aCBmaWxsPSIjZmZlMDAwIiBkPSJNMCAwaDQwdjQwSDB6Ii8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOCA4KSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTExMjIyIiBzdHJva2Utd2lkdGg9IjIuMTUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTMgOGg1bDEwLTV2MTZMOCAxNEgzWiIgZmlsbD0id2hpdGUiLz48cGF0aCBkPSJNOCA4djZtLTMgMCAyIDdoNGwtMi02bTEyLTZ2NCIvPjwvZz48L3N2Zz4=" width="48" height="48" alt="">One-Minute Speech</h1>
-        <p id="s60intro">Draw a topic. Think for 5s, then speak for 60s.</p>
-        <ol id="plan">
-          <li><span>State your point</span><small>“I think…”</small><time>10s</time></li>
-          <li><span>Give a real example</span><small>“One time…”</small><time>40s</time></li>
-          <li><span>Say why it matters</span><small>“That’s why…”</small><time>10s</time></li>
-        </ol>
+        <p id="s60intro">Spin for a topic. Think for 5s. Speak for 60s.</p>
       </section>
-      <div class="toolbar">
-        <button id="categories" title="Change categories" aria-haspopup="dialog"><i data-icon="grid"></i><span id="category-name">Topics</span><i data-icon="chevron"></i></button>
-        <nav id="level" aria-label="Practice mode">
+      <section id="machine" aria-label="Speak 60">
+        <div class="brand" lang="en" aria-hidden="true">Speak<span>60</span></div>
+        <div class="button-frame">
+          <svg class="rays" aria-hidden="true" viewBox="0 0 440 275" fill="currentColor">
+              <path d="M62 30c-3-6 4-10 8-5l23 36q1 3-2 2ZM33 55c-6-5 1-12 7-9l40 29q1 2-2 2ZM33 90c-7-1-4-11 3-9l39 9q2 2-1 3Z"/>
+              <path class="star big" d="M370 7q2 24 21 26-18 3-21 25-3-22-22-25 20-2 22-26Z"/>
+              <path class="star small" d="M399 48q2 15 13 17-11 2-13 16-2-14-14-16 12-2 14-17Z"/>
+              <path class="star" d="M54 186q2 20 19 23-17 3-19 23-3-20-20-23 17-3 20-23Z"/>
+              <path d="m371 192 39 13c6 2 3 12-4 9l-36-19q-2-3 1-3Zm-8 12 24 24c4 5-3 11-7 5l-20-27q0-3 3-2Z"/>
+            </svg>
+          <button class="launch" id="launch" aria-label="Spin for a topic" aria-describedby="s60intro" disabled>
+            <span class="launch-base"></span>
+            <span class="launch-cap"><span class="launch-type">SPIN</span></span>
+          </button>
+        </div>
+        <div class="machine-panel">
+          <button type="button" id="sound" aria-label="Sound effects" aria-pressed="false"><i data-icon="mute"></i><span>Effects off</span></button>
+          <button type="button" id="music" aria-label="Setup music" aria-pressed="false"><i data-icon="music"></i><span>Music off</span></button>
+        </div>
+      </section>
+      <section id="setup" aria-label="Choose your round">
+        <div id="level" role="group" aria-label="Difficulty">
           <button type="button" id="simple" title="Easy topics for grades 1–6" aria-pressed="false">Easy</button>
           <button type="button" id="harder" title="Standard topics" aria-pressed="true">Standard</button>
+          <button type="button" id="hard" title="Situations with a twist" aria-pressed="false">Hard</button>
           <button type="button" id="questions" title="Open-ended questions by grade" aria-haspopup="dialog" aria-controls="grades" aria-pressed="false">By grade</button>
-        </nav>
-        <div class="count"><button class="help" id="help" aria-expanded="false" aria-controls="guide">Hint</button></div>
-      </div>
-      <div id="mix">
-        <button id="browse" aria-haspopup="dialog" aria-controls="panel" aria-expanded="false"><i data-icon="grid"></i><span id="mixName">All topics</span><i data-icon="chevron"></i></button>
-        <button id="find" aria-label="Search prompts" title="Search prompts" aria-haspopup="dialog"><i data-icon="search"></i></button>
-      </div>
-      <div id="draw-actions">
-        <button id="launch" class="primary action" disabled><i data-icon="shuffle"></i><span class="launch-type">Draw a topic</span></button>
+        </div>
+        <p id="level-note" role="status"></p>
+        <div id="mix">
+          <button id="browse" aria-haspopup="dialog" aria-controls="panel" aria-expanded="false"><i data-icon="grid"></i><span id="mixName">All topics</span><i data-icon="chevron"></i></button>
+          <button id="find" aria-label="Search prompts" title="Search prompts" aria-haspopup="dialog"><i data-icon="search"></i></button>
+        </div>
+        <button id="style-picker" aria-haspopup="dialog" aria-controls="structures">
+          <i data-icon="deck"></i><span id="structure-label">Structure</span><strong id="style-name">Freestyle</strong><i data-icon="chevron"></i>
+        </button>
         <div id="saved-row" hidden>
           <button id="resume-saved"><i data-icon="bookmark"></i><span>Retry saved topic</span></button>
           <button id="forget" aria-label="Forget saved topic"><i data-icon="close"></i></button>
         </div>
         <div id="more">
-          <button id="intro-help" aria-haspopup="dialog"><i data-icon="whatif"></i><span>How to play</span></button>
           <a id="edition" href="?edition=2">Mix a random topic</a>
           <button id="grade" aria-haspopup="dialog" aria-controls="grades" hidden><span id="gradeName"></span><i data-icon="chevron"></i></button>
         </div>
+      </section>
+      <div class="toolbar">
+        <button type="button" id="home" title="Back to setup" aria-label="Back to setup"><i data-icon="home"></i></button>
+        <button id="categories" title="Change categories" aria-haspopup="dialog"><i data-icon="grid"></i><span id="category-name">Topics</span><i data-icon="chevron"></i></button>
+        <button id="round-sound" aria-label="Sound effects" aria-pressed="false"><i data-icon="mute"></i></button>
+        <button class="help" id="help" aria-expanded="false" aria-controls="guide">Hint</button>
       </div>
       <section class="stack" aria-label="Speaking prompt">
         <div class="card">
+          <div class="spinner" hidden aria-hidden="true"><div id="ribbon"></div><div class="target"></div></div>
           <div class="faces" id="faces">
           <div class="slot" id="slot">
             <div id="reel">
@@ -82,19 +102,20 @@
               <h1 id="subject"></h1>
               <p id="english" lang="en"></p>
               <p id="chinese" lang="zh-Hans"></p>
+              <p id="starter" hidden></p>
             </div>
           </section>
           </div>
         </div>
       </section>
       <section class="clock-area" aria-label="Speech timer">
-        <div id="pace-strip" role="list" aria-label="Suggested structure"><span role="listitem"></span><span role="listitem"></span><span role="listitem"></span></div>
+        <div id="pace-strip" role="list" aria-label="Suggested structure" hidden><span role="listitem"></span><span role="listitem"></span><span role="listitem"></span></div>
         <div class="clock">
-          <div class="wave" aria-hidden="true"></div>
           <div class="clock-readout"><span id="ready-label" hidden>Get ready</span><time id="clock" role="timer" aria-label="One minute remaining" datetime="PT60S">01:00</time></div>
-          <div class="wave" aria-hidden="true"></div>
+          <div id="meter" aria-hidden="true"><div></div></div>
         </div>
-        <div id="mark-actions">
+        <span id="clock-state" class="visually-hidden" role="status"></span>
+        <div id="mark-actions" hidden>
           <p id="mark-tip"></p>
           <button id="mark-next" type="button" hidden></button>
           <span id="mark-times" role="status"></span>
@@ -107,7 +128,10 @@
             <div id="part-bar" aria-hidden="true"><span></span><span></span><span></span></div>
             <p id="part-times"></p>
           </div>
-          <p id="ask-review"></p>
+          <div class="question-row">
+            <p id="ask-review"></p>
+            <button id="listener" aria-pressed="false"><i data-icon="listener"></i><span>Listener</span></button>
+          </div>
           <div id="checks" role="group" aria-labelledby="ask-review">
             <button aria-pressed="false"></button><button aria-pressed="false"></button><button aria-pressed="false"></button>
           </div>
@@ -115,21 +139,31 @@
         </section>
         <div class="controls">
           <button class="primary action" id="start"><i data-icon="play"></i><span>Start timer</span></button>
-          <button class="secondary action" id="next"><i data-icon="shuffle"></i><span>New topic</span></button>
+          <button class="secondary action" id="next"><i data-icon="shuffle"></i><span>Spin again</span></button>
         </div>
         <div id="extras" hidden>
           <button id="follow"><i data-icon="slang"></i><span>20s follow-up</span></button>
           <button id="bookmark" aria-pressed="false"><i data-icon="bookmark"></i><span>Save topic</span></button>
         </div>
       </section>
-      <div class="foot"><button type="button" id="home" title="Back to setup" aria-label="Back to setup"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H15v-7H9v7H3z"/></svg></button><button class="gear" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 2.7 2 .9 2.5-1.3 2.2 3.6-2 2 .2 2.4 2.2 1.8-1.9 3.8-2.8-.8-2.1 1.5-.6 3.1h-4.6l-.7-3-2.2-1.4-2.7.9-2-3.9 2.2-2 .1-2.2-2-2L4.7 4.4l2.6 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
+      <div class="foot">
+        <button id="round-style" aria-haspopup="dialog" aria-controls="structures"><i data-icon="deck"></i><span>Freestyle</span></button>
         <button id="speak-now" hidden>Speak now</button>
         <button id="finish" hidden>Finish early</button>
-        <button id="restart" hidden><i data-icon="history"></i> Restart timer</button>
+        <button id="restart" hidden><i data-icon="history"></i><span> Restart timer</span></button>
         <div class="status" id="status" role="status"></div>
+        <button class="gear" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 2h4l.7 2.7 2 .9 2.5-1.3 2.2 3.6-2 2 .2 2.4 2.2 1.8-1.9 3.8-2.8-.8-2.1 1.5-.6 3.1h-4.6l-.7-3-2.2-1.4-2.7.9-2-3.9 2.2-2 .1-2.2-2-2L4.7 4.4l2.6 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.6"/></svg></button>
       </div>
     </div>
   </main>
+  <dialog id="structures" aria-labelledby="style-title" aria-describedby="style-note">
+    <div class="dialog-head">
+      <h2 id="style-title">Speaking structure</h2>
+      <button id="close-style" aria-label="Close structure picker"><i data-icon="close"></i></button>
+    </div>
+    <p id="style-note"></p>
+    <div id="style-list"></div>
+  </dialog>
   <dialog id="grades" aria-labelledby="grades-title" aria-describedby="grades-note">
     <div class="dialog-head">
       <h2 id="grades-title">Choose a grade</h2>
@@ -137,7 +171,7 @@
     </div>
     <p id="grades-note">100 open-ended questions per level</p>
     <div id="grade-list"></div>
-    <p class="grade-tip">Tap Hint for a suggestion and the question in Chinese.</p>
+    <p class="grade-tip">Open Hint for ideas and the question in Chinese.</p>
   </dialog>
   <dialog id="settings" aria-labelledby="settings-title">
 <form id="options">
@@ -147,20 +181,22 @@
 <label>Spin speed<select name="speed"></select></label>
 <label>Prep time<select name="prep"></select></label>
 <label>Speaking time<select name="speech"></select></label>
-<label>Auto-start timer<input name="auto" type="checkbox"></label>
+<label>Start automatically<input name="auto" type="checkbox"></label>
 <label>Sound effects<input name="sound" type="checkbox"></label>
+<label>Music during setup<input name="music" type="checkbox"></label>
 <div class="s60-switch"><span id="s60-language-label">Language</span><button id="s60lang-settings" type="button" class="s60-lang" lang="zh-Hans">中文</button></div>
 <p>Timing changes apply to the next round.</p>
 <div class="actions-row"><button type="button" class="reset" id="defaults">Reset defaults</button><button type="submit" class="save">Save</button></div>
 </form></dialog>
 <dialog id="intro" aria-labelledby="intro-title">
     <div class="dialog-head"><h2 id="intro-title">How to play</h2><button id="close-intro" aria-label="Close help"><i data-icon="close"></i></button></div>
-    <p>Draw a topic. When the countdown ends, start talking. Tap Hint for ideas in English and Chinese.</p>
-    <p>Try this order. “I prefer mornings. Today I finished my homework before breakfast. That left my afternoon free.”</p>
-    <p>The blue bar suggests when to move on. To time your own parts, tap when you start your example and again when you start your ending.</p>
-    <p>Tick what you included. Retry or reveal a 20-second follow-up. Save topic keeps one topic, total time and self-check on this device.</p>
-    <p>Easy suits grades 1–6. By grade includes adults. The topic mixer builds questions from combinations. Use Settings to change the timer.</p>
-    <button class="primary action" id="intro-go"><i data-icon="shuffle"></i>Draw a topic</button>
+    <ol id="steps">
+      <li><b>Spin for a topic.</b> Turn on sound for a drumroll. Tap Skip spin if you want the topic right away.</li>
+      <li><b>Speak your way.</b> Freestyle has no required steps. Choose a structure if you want timed cues.</li>
+      <li><b>Start when the prep clock ends.</b> Hint pauses the timer. Open Settings to change the time or start manually.</li>
+      <li><b>Try another take.</b> Check what worked, ask a listener or try a 20-second follow-up. Save one topic and its self-check on this device.</li>
+    </ol>
+    <button class="primary action" id="intro-go"><i data-icon="shuffle"></i><span>Spin now</span></button>
   </dialog>
   <dialog aria-labelledby="dialog-title" id="panel">
     <div class="dialog-head">
