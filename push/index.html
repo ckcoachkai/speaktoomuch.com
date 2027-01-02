@@ -11,7 +11,7 @@
   <link rel="icon" href="/practice/icons/push-192.png">
   <link rel="canonical" href="https://speaktoomuch.com/push/">
   <link rel="stylesheet" href="/assets/language.css?v=33">
-  <link rel="stylesheet" href="./practice.css?v=7">
+  <link rel="stylesheet" href="./practice.css?v=8">
   <script defer src="/assets/practice-audio.js"></script>
   <script defer src="./app.js?v=6"></script>
 </head>
@@ -72,12 +72,7 @@
           <button id="grade" aria-haspopup="dialog" aria-controls="grades" hidden><span id="gradeName"></span><i data-icon="chevron"></i></button>
         </div>
       </section>
-      <div class="toolbar">
-        <button type="button" id="home" title="Back to setup" aria-label="Back to setup"><i data-icon="home"></i></button>
-        <button id="categories" title="Change categories" aria-haspopup="dialog"><i data-icon="grid"></i><span id="category-name">Topics</span><i data-icon="chevron"></i></button>
-        <button id="round-sound" aria-label="Sound effects" aria-pressed="false"><i data-icon="mute"></i></button>
-        <button class="help" id="help" aria-expanded="false" aria-controls="guide">Hint</button>
-      </div>
+      <div class="round-wordmark" lang="en">SPEAKTOOMUCH<span>.COM</span></div>
       <section class="stack" aria-label="Speaking prompt">
         <div class="card">
           <div class="spinner" hidden aria-hidden="true"><div id="ribbon"></div><div class="target"></div></div>
@@ -108,6 +103,16 @@
           </div>
         </div>
       </section>
+      <div class="toolbar">
+        <div class="round-pair round-nav">
+          <button type="button" id="home" title="Back to setup" aria-label="Back to setup"><i data-icon="home"></i></button>
+          <button id="categories" title="Change categories" aria-haspopup="dialog"><i data-icon="grid"></i><span id="category-name">Topics</span><i data-icon="chevron"></i></button>
+        </div>
+        <div class="round-pair round-help">
+          <button id="round-sound" aria-label="Sound effects" aria-pressed="false"><i data-icon="mute"></i></button>
+          <button class="help" id="help" aria-expanded="false" aria-controls="guide">Hint</button>
+        </div>
+      </div>
       <section class="clock-area" aria-label="Speech timer">
         <div id="pace-strip" role="list" aria-label="Suggested structure" hidden><span role="listitem"></span><span role="listitem"></span><span role="listitem"></span></div>
         <div class="clock">
