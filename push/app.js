@@ -1028,6 +1028,24 @@ function showHint(){
   }).catch(suggest).finally(()=>clearTimeout(pause));
  }
 }
+// Keep keyboard focus visible at large text sizes without jumping past the prompt.
+function focusRound(id){
+ if(usingPointer)return;
+ const control=$(id);
+ control.focus({preventScroll:true});
+ keepVisible(control);
+}
+function keepVisible(control){
+ if(usingPointer||document.activeElement!==control)return;
+ const {top,bottom}=control.getBoundingClientRect();
+ if(top<5||bottom>innerHeight-5)window.scrollBy({top:top<5?top-5:bottom-innerHeight+5,behavior:'instant'});
+}
+// Firefox can leave a partly visible button clipped when Tab moves to it.
+document.addEventListener('focusin',event=>{
+ const el=event.target;
+ if(!usingPointer&&!atHome()&&el instanceof HTMLElement&&el.matches('.practice button'))
+  requestAnimationFrame(()=>keepVisible(el));
+});
 function explain(){
  if(!current||atHome())return;
  if(phase==='help'){flip(false);state(!remaining?'done':helpPrior==='ready'?'ready':'paused');return}
@@ -1035,7 +1053,7 @@ function explain(){
  if(active())tick();
  clearTimeout(timer);quiet();helpPrior=phase;
  state('help');flip(true);showHint();
- if(!usingPointer)$('start').focus({preventScroll:true});
+ focusRound('start');
 }
 $('help').onclick=explain;
 $('source').onclick=()=>{if(active())toggle()};
@@ -1207,12 +1225,12 @@ $('mark-next').onclick=()=>{
  if(phase!=='running')return;
  marks.push(Math.round((SPEECH-remaining)/1000));
  renderMarks();
- if(marks.length===2&&!usingPointer)$('mark-undo').focus({preventScroll:true});
+ if(marks.length===2)focusRound('mark-undo');
 };
 $('mark-undo').onclick=()=>{
  if(!['running','paused'].includes(phase)||!marks.length)return;
  marks.pop();renderMarks();
- if(!usingPointer)$(phase==='running'?'mark-next':'start').focus({preventScroll:true});
+ focusRound(phase==='running'?'mark-next':'start');
 };
 function renderPartReview(){
  const label=checkLabels();
@@ -1346,7 +1364,7 @@ function chooseCard(card,savedTake){
  if(savedTake)attempts[0].push({...savedTake,fromBookmark:true});
  present(card);
  if(settings.auto)begin();else state('ready');
- if(!usingPointer)$('start').focus({preventScroll:true});
+ focusRound('start');
 }
 $('follow').onclick=()=>{
  if(phase!=='done'||!topic||changing)return;
@@ -1355,12 +1373,12 @@ $('follow').onclick=()=>{
  if(inReply&&!followUp)followUp=makeFollowUp(topic);
  reset();present(inReply?followUp:topic,false);
  if(settings.auto)begin();else state('ready');
- if(!usingPointer)$('start').focus({preventScroll:true});
+ focusRound('start');
 };
 $('speak-now').onclick=()=>{
  if(phase!=='preparing')return;
  clearTimeout(timer);remaining=SPEECH;begin();
- if(!usingPointer)$('start').focus({preventScroll:true});
+ focusRound('start');
 };
 $('finish').onclick=()=>{
  if(phase!=='running')return;
@@ -1434,7 +1452,7 @@ function nextCard(){
  return fresh[Math.floor(Math.random()*fresh.length)];
 }
 function afterReveal(){
- if(!usingPointer)$('start').focus({preventScroll:true});
+ focusRound('start');
 }
 function draw(){
  if(skipReveal()||!ready||document.hidden)return;
@@ -1491,6 +1509,15 @@ function state(s){
  const wasDone=phase==='done';
  const wasDrawing=phase==='drawing';
  body.dataset.phase=phase=s;syncWake();
+ // During the spin the prompt heading is hidden. Give the visible title its role until reveal.
+ if(wasDrawing||s==='drawing'){
+  const wordmark=document.querySelector('.round-wordmark');
+  if(s==='drawing'){
+   wordmark?.setAttribute('role','heading');wordmark?.setAttribute('aria-level','1');
+  }else{
+   wordmark?.removeAttribute('role');wordmark?.removeAttribute('aria-level');
+  }
+ }
  window.stmBusy?.(!['ready','done'].includes(s));
  const [a,b,msg]={
    drawing:['close',t('Skip spin','跳过动画'),''],
@@ -1513,7 +1540,7 @@ function state(s){
  $('review').hidden=$('extras').hidden=s!=='done';
  if(s==='done'){
   renderReview();
-  if(!usingPointer)$('summary').focus({preventScroll:true});
+  focusRound('summary');
  }
  $('status').textContent=msg;updateClock();
  $('clock-state').textContent={

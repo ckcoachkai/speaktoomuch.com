@@ -91,7 +91,7 @@ function timeOption(n){
 }
 
 function setup(){
- host.innerHTML=`<p class="lead">${t('Talk about each photo out loud. A new one appears every <b>20 seconds</b>.','看图开讲。每 <b>20 秒</b>自动换图，跟着新画面继续说。')}</p>
+ host.innerHTML=`<p class="lead">${t('Speak for <b>20 seconds</b> per photo.','每张图讲 <b>20 秒</b>，时间到自动换图。')}</p>
  <div class="pecha-start">
   <div class="level-list">${options('level',t('What will you practice?','今天练什么？'),stages.map((s,i)=>[i,`<b aria-hidden="true">${i+1}</b>${s.label}`]),0)}</div>
   <div class="coach-cue" aria-live="polite" aria-atomic="true"></div>
